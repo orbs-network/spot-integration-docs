@@ -2,24 +2,24 @@
 
 Integrate Perpetual Hub into your app through REST, WebSocket updates, and on-chain collateral deposits. These examples run on your backend and do not require a Perpetual Hub SDK.
 
-Start with the overview, then follow the connection, signing, funding, and trading steps in order. The default partner is `global` on Arbitrum One, using the production endpoints below. Use the assigned lane configuration consistently and confirm funding instructions with the Orbs team before depositing collateral.
+Start with the overview, then follow the connection, signing, funding, and trading steps in order. Always use `global` as the backend partner ID. Create your Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/) and send it as the referral code for the trading account. The examples use Arbitrum One.
 
 ## Overview & Setup
 
 **API version:** v1  
-**Guide updated:** 16 November 2026
+**Guide updated:** 3 December 2026
 
 **Default deployment:** Arbitrum One, Global lane (`global:42161`)
 
 **Audience:** partner engineers integrating a server-side trading account
 
-When no partner is specified, use `global`: REST `https://perps-api.orbs.network`, WebSocket `wss://perps-api.orbs.network/ws`, routing header `X-Partner-Chain-Key: global:42161`, and rollup contract `0xd2c8793397036f6D2F60A93D3eB28295a3F1B102` for both the EIP-712 domain and deposits. See the [Global connection values and readiness notes](/perps/api#connection-and-conventions). This deployment uses real USDC on Arbitrum One; confirm funding instructions before the first deposit.
+On Arbitrum One, use REST `https://perps-api.orbs.network`, WebSocket `wss://perps-api.orbs.network/ws`, routing header `X-Partner-Chain-Key: global:42161`, and rollup contract `0xd2c8793397036f6D2F60A93D3eB28295a3F1B102` for both the EIP-712 domain and deposits. See the [Global connection values and readiness notes](/perps/api#connection-and-conventions). This deployment uses real USDC on Arbitrum One; confirm funding instructions before the first deposit.
 
 This guide explains how to integrate without the Perpetual Hub UI or a Perpetual Hub SDK. Use HTTPS for account and trading requests, WebSocket for live updates, and your chain's JSON-RPC interface for collateral deposits.
 
 ### Account model
 
-Your integration operates one partner-controlled wallet address as one trading account within your assigned partner and chain. That account has one net position per symbol. All orders, collateral, fees, funding, profit/loss and liquidation exposure belong to that account.
+Your integration operates one partner-controlled wallet address as one trading account on the selected chain under `global`. That account has one net position per symbol. All orders, collateral, fees, funding, profit/loss and liquidation exposure belong to that account.
 
 Your customer accounting and any allocation across other trading providers remain in your system. Funding a customer balance in your system does not fund this trading account: collateral must be deposited separately into the assigned Perpetual Hub contract.
 
@@ -41,9 +41,9 @@ Backend REST calls require no CORS headers or browser-origin allowlisting. Backe
 
 ### First successful integration
 
-1. Receive the onboarding values listed in [connection](/perps/api#connection-and-conventions).
+1. Create your Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/) and confirm the selected chain and contracts in [Connection](/perps/api#connection-and-conventions).
 2. Verify `/api/v1/config`, obtain the enabled symbol list, and confirm the selected symbol's execution rules.
-3. Register a session key with an account-wallet-signed login.
+3. Verify the trading wallet’s affiliate link, then register a session key. Follow the [wallet signing steps](/perps/api#signing-and-sessions).
 4. Subscribe to market data and authenticated account updates.
 5. Approve collateral and call the deposit contract. Wait for the account API to show usable collateral.
 6. Set leverage, submit a small order, and confirm the resulting position and fill history.
@@ -55,7 +55,7 @@ An HTTP success response is not interchangeable with a fill or a completed walle
 
 ### Endpoint index
 
-All paths below are relative to your assigned HTTPS base URL. Always send `X-Partner-Chain-Key`.
+All paths below are relative to your assigned HTTPS base URL. Send `X-Partner-ID: global`, `X-Chain-ID` and the matching `X-Partner-Chain-Key` on every REST request.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -63,6 +63,9 @@ All paths below are relative to your assigned HTTPS base URL. Always send `X-Par
 | GET | `/api/v1/markets` | Market catalogue |
 | GET | `/api/v1/risk-config` | Public leverage, margin-bracket and trading-fee information |
 | POST | `/api/v1/auth/login` | Register or replace the account's session key |
+| GET | `/api/v1/referrals/check/{code}?partnerId=global` | Check whether your Affiliate ID is registered |
+| GET | `/api/v1/referrals/user/{address}?partnerId=global` | Read the trading account wallet’s current referral link |
+| POST | `/api/v1/referrals/link` | Link a consenting wallet to a registered Affiliate ID |
 | GET | `/api/v1/prices` | Latest cached mark-price values |
 | GET | `/api/v1/market-data` | Display prices, 24-hour statistics and funding-rate information |
 | GET | `/api/v1/leverage/allowed?symbol=SYMBOL` | Currently allowed leverage |
@@ -93,14 +96,14 @@ This guide forms a self-contained partner handoff. No other repository documenta
 
 ### Global deployment: Arbitrum One
 
-Use **`global`** as the default partner, with chain ID **`42161`** and partner-chain key **`global:42161`**. The literal partner ID `default` identifies a separate lane; it is not an alias for `global`. Route every request with `X-Partner-Chain-Key: global:42161` and use Global's contract below for both the EIP-712 signing domain and collateral deposits. When integrating an assigned partner, replace the complete lane configuration together: signatures, deposits and state are scoped to that partner and chain.
+Use `global` as the backend partner on every supported chain. Build the partner-chain key as `global:<chainId>` for REST routing and WebSocket subscriptions. Bind signatures to that same partner and chain. The table gives the production values for Arbitrum One.
 
-| Value | Global default | Use |
+| Value | Arbitrum One | Use |
 |---|---|---|
 | HTTPS base URL | `https://perps-api.orbs.network` | Prefix for REST paths |
 | WebSocket URL | `wss://perps-api.orbs.network/ws` | Complete streaming URL |
 | Backend WebSocket Origin | Your agreed, allowlisted origin | Obtain approval for the exact origin before connecting; the environment example below uses `https://perps.orbs.network` |
-| Partner ID | `global` | Default partner for these examples |
+| Partner ID | `global` | Fixed backend partner ID |
 | Chain ID | `42161` | Arbitrum One |
 | Partner-chain key | `global:42161` | REST routing and WebSocket subscription selection |
 | EIP-712 verifying contract | `0xd2c8793397036f6D2F60A93D3eB28295a3F1B102` | Global signature domain |
@@ -121,7 +124,7 @@ export WS_URL='wss://perps-api.orbs.network/ws'
 export WS_ORIGIN='https://perps.orbs.network'
 export PARTNER_ID='global'
 export CHAIN_ID='42161'
-export PARTNER_CHAIN_KEY='global:42161'
+export PARTNER_CHAIN_KEY="${PARTNER_ID}:${CHAIN_ID}"
 export VERIFYING_CONTRACT='0xd2c8793397036f6D2F60A93D3eB28295a3F1B102'
 export DEPOSIT_CONTRACT='0xd2c8793397036f6D2F60A93D3eB28295a3F1B102'
 export COLLATERAL_TOKEN='0xaf88d065e77c8cC2239327C5EDb3A432268e5831'
@@ -141,10 +144,12 @@ These public reads do not establish completed deposit, trade, withdrawal, or Web
 
 ```bash
 curl --fail-with-body "$API_BASE_URL/api/v1/config" \
+  -H "X-Partner-ID: $PARTNER_ID" \
+  -H "X-Chain-ID: $CHAIN_ID" \
   -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
 ```
 
-For JSON writes, also send `Content-Type: application/json`. Keep routing, signatures, wallet identity and contract configuration consistent throughout a flow. Select a different partner or chain using a separately configured client context.
+For JSON writes, also send `Content-Type: application/json`. Keep routing, signatures, wallet identity and contract configuration consistent throughout a flow. When switching chains, load the contracts for the new chain and rebuild the routing key and signing domain with `global`.
 
 REST requests in this guide do not use an API-key header or bearer access token. Write authorizations are signatures in the request body; private WebSocket subscriptions have their own signed message. Login registers a signing session rather than returning a bearer token.
 
@@ -271,7 +276,7 @@ Validate decimal precision before conversion; do not silently round a partner's 
 
 ### Time and identifiers
 
-Generate a fresh timestamp immediately before signing. Login, trading, cancellation, leverage and withdrawal timestamps must be no more than 30 seconds old and no more than 2 seconds ahead of service time. Initial WebSocket-auth timestamps allow a five-minute difference. Keep the signing host's clock synchronized.
+Generate a fresh timestamp immediately before signing. Login, trading, cancellation, leverage and withdrawal timestamps must be no more than 30 seconds old and no more than 2 seconds ahead of service time. WebSocket authentication and referral linking allow a five-minute difference. Keep the signing host's clock synchronized.
 
 Generate a distinct `requestId` for each new order, cancellation or withdrawal intent, for example with `crypto.randomUUID()`. Persist the exact signed payload and ID before submission. Reusing an ID is not a general-purpose idempotency guarantee; see [reliability](/perps/api#reliability-and-acceptance).
 
@@ -281,6 +286,7 @@ Generate a distinct `requestId` for each new order, cancellation or withdrawal i
 
 | Action | Signer used in this guide |
 |---|---|
+| Permanently link an Affiliate ID | Account wallet |
 | Register or replace a session | Account wallet |
 | Create, cancel or replace an order; change leverage | Registered session key |
 | Subscribe to account WebSocket channels | Registered session key |
@@ -312,11 +318,11 @@ All types below include:
 import { sha256, stringToHex } from 'viem';
 
 const partnerChainKeyHash = sha256(
-  stringToHex(`partner_chain:${process.env.PARTNER_ID.trim()}:${process.env.CHAIN_ID.trim()}`),
+  stringToHex(`partner_chain:global:${process.env.CHAIN_ID.trim()}`),
 );
 ```
 
-This is SHA-256 of the UTF-8 string shown, **not keccak256**, and the literal `partner_chain:` prefix is required. Use the assigned partner ID and decimal chain ID. The HTTP header uses `PARTNER_ID:CHAIN_ID` without that prefix.
+This is SHA-256 of the UTF-8 string shown, **not keccak256**, and the literal `partner_chain:` prefix is required. On Arbitrum One, hash `partner_chain:global:42161` and send `global:42161` in the routing header.
 
 ### Complete typed-data definitions
 
@@ -345,6 +351,13 @@ const TYPES = {
       "name": "timestamp",
       "type": "uint256"
     }
+  ],
+  "LinkReferralCode": [
+    { "name": "partnerChainKeyHash", "type": "bytes32" },
+    { "name": "user", "type": "address" },
+    { "name": "partnerId", "type": "string" },
+    { "name": "code", "type": "string" },
+    { "name": "timestamp", "type": "uint256" }
   ],
   "WebSocketAuth": [
     {
@@ -553,6 +566,31 @@ const TYPES = {
 };
 ```
 
+### Link the trading account to your affiliate
+
+Create a Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/). Use the submitted ID as `code` throughout this flow. Trim it, convert it to uppercase, and validate it against `^[A-Z0-9_-]{1,30}$`. In the Perpetual Hub frontend, configure this value as `VITE_AFFILIATE_ID`.
+
+1. Check the registered code with `GET /api/v1/referrals/check/{code}?partnerId=global` using the same three routing headers as other REST calls. For a submitted ID of `example_dex1`, request `/api/v1/referrals/check/EXAMPLE_DEX1?partnerId=global`. Continue only when the response contains `valid: true`. A failed request leaves registration unknown.
+2. Read `GET /api/v1/referrals/user/{address}?partnerId=global` for the **trading account wallet**. If `linkedCode.code` already matches, attribution is confirmed. If it differs, preserve the existing link and report the mismatch. Only a successful summary with no linked code is eligible for linking. A code owner cannot link their own wallet to that code.
+3. Explain that the link is permanent and obtain the wallet owner’s explicit consent. Have the account wallet sign `LinkReferralCode` using the field order above. Send the same code, account address, partner ID, and Unix millisecond timestamp in the JSON body. After these checks and consent, pass the verified, normalized code to this function. It uses the `sign` and `api` helpers from the server-side example below.
+
+```javascript
+async function submitConsentedReferralLink(code) {
+  const partnerId = 'global';
+  const timestamp = Date.now();
+  const signature = await sign(accountWallet, 'LinkReferralCode', {
+    partnerId, user, code, timestamp: BigInt(timestamp),
+  });
+  return api('/api/v1/referrals/link', 'POST', {
+    partnerId, user, code, timestamp, signature,
+  });
+}
+```
+
+A successful link returns HTTP 201 with `partnerId`, `userAddress`, `code`, `referrerAddress`, and `linkedAt`. After a timeout or `409 REFERRAL_LINK_EXISTS`, reread the wallet summary and confirm the stored code matches. The signed referral link supplies attribution for the account. Order bodies and order signatures use the trading fields documented below.
+
+The Perpetual Hub frontend requires a verified matching link before enabling trading or opening orders. Existing sessions can still cancel orders and submit reduce-only exits.
+
 ### Session registration flow
 
 Generate a secp256k1 session key in your signing service. `sessionPublicKey` is the **full uncompressed 65-byte public key**, encoded as `0x04…`; it is not the 20-byte address. Preserve the exact public-key string used in the signed login.
@@ -575,7 +613,7 @@ Illustrative body:
 }
 ```
 
-The login typed message uses `user`; the REST field is named `address`. Routing is supplied through `X-Partner-Chain-Key`. Do not send the session private key.
+The login typed message uses `user`; the REST field is named `address`. Send the three routing headers from [Connection](/perps/api#connection-and-conventions). Do not send the session private key.
 
 Successful response fields relevant to the client:
 
@@ -583,8 +621,8 @@ Successful response fields relevant to the client:
 {
   "success": true,
   "partnerChainKey": "global:42161",
-  "partnerId": "PARTNER_ID",
-  "chainId": "CHAIN_ID",
+  "partnerId": "global",
+  "chainId": "42161",
   "sessionExpiresAt": 1800604800000
 }
 ```
@@ -601,7 +639,7 @@ import { sha256, stringToHex, parseUnits } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
 const API_BASE_URL = process.env.API_BASE_URL.replace(/\/$/, '');
-const PARTNER_ID = process.env.PARTNER_ID.trim();
+const PARTNER_ID = 'global';
 const CHAIN_ID = process.env.CHAIN_ID.trim();
 const PARTNER_CHAIN_KEY = `${PARTNER_ID}:${CHAIN_ID}`;
 const accountWallet = privateKeyToAccount(process.env.ACCOUNT_PRIVATE_KEY);
@@ -623,6 +661,8 @@ async function api(path, method = 'GET', body) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {
+      'X-Partner-ID': PARTNER_ID,
+      'X-Chain-ID': CHAIN_ID,
       'X-Partner-Chain-Key': PARTNER_CHAIN_KEY,
       'Content-Type': 'application/json',
     },
@@ -694,6 +734,7 @@ async function buildLimitOrder() {
 }
 
 // Explicit application sequence (these calls register/submit when uncommented):
+// Confirm the wallet’s affiliate link as described above.
 // await registerSession();
 // const request = await buildLimitOrder();
 // Persist request here before submission.
@@ -1031,7 +1072,7 @@ A disappearance from `pendingWithdrawals` alone does not prove receipt. Use the 
 
 ## Trading
 
-Use one partner-owned account address for this integration. The account has a net position per symbol; orders are not independent strategy subaccounts. Your backend must reconcile the shared position before submitting concurrent strategy actions. Use the partner-chain headers and signing domain assigned during onboarding, and follow [Signing](/perps/api#signing-and-sessions) for wallet and delegated-session signatures.
+Use one partner-owned account address for this integration. The account has a net position per symbol; orders are not independent strategy subaccounts. Your backend must reconcile the shared position before submitting concurrent strategy actions. Use the `global` routing headers and the signing domain for the selected chain, and follow [Signing](/perps/api#signing-and-sessions) for wallet and delegated-session signatures.
 
 Paths below are relative to your assigned API origin. Replace `<ACCOUNT_ADDRESS>`, `<SYMBOL>`, `<ORDER_ID>` and signature placeholders before sending requests. Examples are illustrative, not executable signed requests; timestamps must be fresh and signatures must cover the exact values submitted.
 
@@ -1318,7 +1359,7 @@ Retain the exact signed request and correlation ID until its outcome is resolved
 
 ## Account and History
 
-By default, use `X-Partner-Chain-Key: global:42161` and `https://perps-api.orbs.network`; see the connection values and Deployment readiness notes in [Connection and Conventions](/perps/api#connection-and-conventions). The account is shared by all of your backend's trading processes and has one net position per symbol. There is no strategy or subaccount selector in these endpoints.
+On Arbitrum One, use `X-Partner-Chain-Key: global:42161` and `https://perps-api.orbs.network`; see the connection values and Deployment readiness notes in [Connection and Conventions](/perps/api#connection-and-conventions). The account is shared by all of your backend's trading processes and has one net position per symbol. There is no strategy or subaccount selector in these endpoints.
 
 All paths below are relative to your assigned API origin. `<ACCOUNT_ADDRESS>`, `<SYMBOL>`, and `<REQUEST_ID>` are placeholders. These are read endpoints; reading a risk estimate or an allowed amount does not reserve trading capacity.
 
@@ -1639,7 +1680,7 @@ Do not reuse the order-response `1e18` price parser for this endpoint: these pri
 
 ### Connect and subscribe
 
-Connect to `wss://perps-api.orbs.network/ws` using the environment values in [Connection](/perps/api#connection-and-conventions). Subscription payloads must use `global:42161`. Use text JSON messages. The subscription payload carries the partner-chain selection; do not assume REST headers select the WebSocket context.
+Connect to `wss://perps-api.orbs.network/ws` using the environment values in [Connection](/perps/api#connection-and-conventions). Send `global:<chainId>` as the subscription’s `partnerChainKey`, for example `global:42161` on Arbitrum One. Use text JSON messages. The subscription payload carries the partner-chain selection; do not assume REST headers select the WebSocket context.
 
 Your backend must send the exact `Origin` agreed and allowlisted during onboarding. This is required for both public and private streams, even though backend REST calls need no CORS headers. Set it in the opening handshake, not in a subscription message:
 
@@ -1940,11 +1981,12 @@ For transaction cash flows, count each accepted deposit or withdrawal request on
 
 ### Integration acceptance checklist
 
-Run read-only checks against the default `global:42161` lane first. Global uses real USDC on Arbitrum One; use Global's contract and production endpoints from [Connection and Conventions](/perps/api#connection-and-conventions). Complete funded acceptance after confirming current funding instructions, limits, and origin allowlisting, as described in that step's Deployment readiness notes.
+For the Arbitrum One deployment, run read-only checks against `global:42161` first. Global uses real USDC on Arbitrum One; use Global's contract and production endpoints from [Connection and Conventions](/perps/api#connection-and-conventions). Complete funded acceptance after confirming current funding instructions, limits, and origin allowlisting, as described in that step's Deployment readiness notes.
 
 | Scenario | Expected verification |
 |---|---|
 | Configuration | HTTPS routing, RPC chain, deposit contract, verifying contract and collateral match onboarding |
+| Affiliate attribution | Check registered and pending codes, an unavailable check, matching and conflicting wallet links, owner consent or rejection, and recovery after an uncertain link response. Confirm existing sessions can cancel and reduce exposure. |
 | Unit conversion | Global Arbitrum USDC uses six native decimals and `1e6` REST balances; legacy HTTP order prices use `1e6`, exact `…Decimal` fields use plain decimals, and signed prices use `1e18`. Verify eighteen-decimal token conversion separately if adding another deployment |
 | Exact price | Fine-tick entry, trigger and bracket prices survive signing and round-trip reads without truncation; conflicting legacy/decimal values return `PRICE_CONFLICT` |
 | Session registration | Wallet login succeeds; trading and private streaming use the registered session |

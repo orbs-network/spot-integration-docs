@@ -264,6 +264,7 @@ try {
     assert.deepEqual([...getIntegrationAgentReferencePaths(guide.id, 'embedded')], embeddedReferences[guide.id], `${guide.id}: wrong embedded integration reference scope`);
     const document = buildIntegrationInstructions({ guide, siteUrl, partnerConfig });
     instructionDocuments.add(document);
+    assert(document.includes('https://launch.orbs.network/'), `${guide.id}: missing Launch Portal link`);
     const embeddedPrompt = buildIntegrationAgentPrompt({ guide, siteUrl, partnerConfig }, 'embedded');
     assert(document.includes(embeddedPrompt), `${guide.id}: missing implementation task`);
     assert(/included below/i.test(embeddedPrompt), `${guide.id}: implementation task must identify its included reference material`);
@@ -357,6 +358,8 @@ try {
   assert.equal(perpsResponse.status, 200, 'Perps must ignore even malformed Spot parameters');
   const perps = await perpsResponse.text();
   assert(!perps.includes('spot-only-sentinel'), 'Perps must ignore Spot query context');
+  assert(prompts.get('perps-api').includes('global as the backend partner ID'), 'Perps prompt must specify global routing');
+  assert(prompts.get('perps-api').includes('/api/v1/referrals/link'), 'Perps prompt must direct the agent to wallet referral linking');
   assert.equal(createIntegrationInstructionsResponse(['unknown'], new Request(`${origin}/unknown/llms.txt`)).status, 404);
   assert.equal(createIntegrationInstructionsResponse(['swap', 'unknown'], new Request(`${origin}/swap/unknown/llms.txt`)).status, 404);
   const indexRoute = loadServerModule('app/llms.txt/route.ts', dependencies);

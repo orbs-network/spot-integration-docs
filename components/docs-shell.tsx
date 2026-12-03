@@ -866,10 +866,14 @@ function DocsShellContent({
             <span>
               <strong>Ready to Implement?</strong>
               <small>{activeGuide.product === "perps"
-                ? "Use Global by default, or obtain your assigned partner-chain configuration from the Orbs team."
-                : "Use your DEX partner ID if you have one; otherwise, use external."}</small>
+                ? "Use global as the backend partner and link the trading wallet to your Perps Affiliate ID."
+                : "Use your confirmed Spot partner ID, or external while awaiting confirmation."}</small>
             </span>
             <span className="resource-links">
+              <a href="https://launch.orbs.network/" rel="noreferrer" target="_blank">
+                {activeGuide.product === "perps" ? "Create a Perps affiliate" : "Create a Spot partner"}
+                <ExternalLink aria-hidden="true" size={15} />
+              </a>
               <a href={resources.sourceHref} rel="noreferrer" target="_blank">
                 <Github aria-hidden="true" size={15} />
                 View Source

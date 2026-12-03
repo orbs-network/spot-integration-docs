@@ -1,6 +1,12 @@
 # Integration Documentation Review
 
-Updated: 17 November 2026.
+## Portal onboarding review · 3 December 2026
+
+Reviewed Spot partner setup and Perps affiliate attribution against `orbs-network/agent-skills` at `ccc05430abe69e34617d03918b4a11dfa3fdd65e`. The guides link to the [Orbs Launch Portal](https://launch.orbs.network/). Spot uses the confirmed partner ID or the external fallback. Perps uses `global` for routing and signing, and sends the normalized Affiliate ID in the referral check and the wallet-authorized link. The Perps typed-data fields were also checked against the backend’s `buildLinkReferralCodeTypedData`.
+
+All four downloads and documented SDK imports and client members passed the source-contract check against `spot-ui` commit `b748c3d3b0c7e88739e67427eb9244384a3af287` (core `2.2.13`, React `2.2.11`). Generation, lint, typecheck, and the production build passed. The seven guide pages, their Markdown routes, and their AI handoffs served the portal link. Perps handoffs retained global routing when opened with Spot query parameters. Lint reported four existing warnings in saved Playwright artifacts.
+
+## Spot SDK review · 17 November 2026
 
 The Spot guides and examples were compared with a fresh GitHub `orbs-network/spot-ui` master snapshot at `9278795a70a152b5272e67dd469aab8e55d2b534`: `packages/spot-ui`, `packages/spot-react`, their public source exports, READMEs, integration skills, and signing tests. Both package manifests declare version `2.2.6`. The source working tree was clean; SDK dependencies were installed only in the temporary snapshot for validation. This review describes the selected source rather than asserting which APIs are already published.
 

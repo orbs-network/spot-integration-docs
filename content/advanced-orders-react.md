@@ -26,7 +26,7 @@ Have these app values available before connecting the SDK:
 - A connected wallet account and chain, with RPC reads and wallet transactions on that same chain.
 - Input/output token addresses and decimals, plus the chain’s wrapped-native token.
 - The input-token balance, gas balance, a current quote for the full input amount, and token USD prices.
-- Your existing DEX partner enum, or `Partners.External`. The provider must initialize successfully for that partner and chain before submission.
+- The SDK’s `Partners` member for your confirmed Spot partner. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `Partners.External` while awaiting confirmation. The provider must initialize successfully for that partner and chain before submission.
 
 The installation commands below list the packages to add. Your existing wallet, token registry, quote, balance, and price sources supply these values.
 
