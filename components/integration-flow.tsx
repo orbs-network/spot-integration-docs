@@ -15,10 +15,10 @@ const FLOWS: Record<GuideProductId, {
 }> = {
   perps: {
     title: "How a Perps integration works",
-    note: "Confirm the assigned lane is ready before funding. Order admission, execution, and withdrawal payout are separate states to reconcile.",
+    note: "Verify the selected chain and contracts before funding. Order admission, execution, and withdrawal payout are separate states to reconcile.",
     steps: [
-      { owner: "Your backend", title: "Connect the lane", detail: "Verify the partner-chain key, contracts, and market rules." },
-      { owner: "Account wallet", title: "Register a session", detail: "Sign the login; use the session for trading and private updates." },
+      { owner: "Your backend", title: "Connect the lane", detail: "Use global as the partner on the selected chain." },
+      { owner: "Account wallet", title: "Link affiliate & sign in", detail: "Confirm the wallet’s affiliate link, then sign the session login." },
       { owner: "Wallet · Contract", title: "Deposit collateral", detail: "Approve and deposit, then wait for usable account credit." },
       { owner: "Your backend · API", title: "Sign & trade", detail: "Submit signed orders and track positions, fills, and fees." },
       { owner: "Your backend · RPC", title: "Reconcile & withdraw", detail: "Resolve pending actions and confirm the final wallet payout." },

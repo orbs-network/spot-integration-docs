@@ -18,7 +18,7 @@ import { createClient, Partners } from "@orbs-network/spot-ui";
 const client = await createClient(Partners.External, 137);
 ```
 
-Use your configured partner and chain in place of these sample values. `createClient` loads and validates the protocol configuration, including the approval spender and signing data. If configuration is unavailable, resolve it with [Orbs support](https://t.me/dTWAPSupportGroup).
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use your existing confirmed ID. Select its matching `Partners` value and the connected chain. Use `Partners.External` while awaiting confirmation. `createClient` loads and validates the protocol configuration, including the approval spender and signing data. If configuration is unavailable, resolve it with [Orbs support](https://t.me/dTWAPSupportGroup).
 
 Your app supplies wallet access, token metadata, balances, and the chain's wrapped-native-token address. React apps can import the same public SDK functions and types through `@orbs-network/spot-react`. Swaps use these client methods without a provider; `AdvancedOrdersProvider` is for TWAP, limit, stop-loss, and take-profit forms.
 

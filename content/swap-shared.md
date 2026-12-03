@@ -143,7 +143,7 @@ Quote USD totals are optional decimal strings for the complete amount. Standalon
 
 ### Partner Configuration
 
-Use your existing partner's `Partners` enum member, or `Partners.External` where available. `await createClient(partner, chainId)` resolves the spender, signing data, and adapter for that pair.
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/), or use your existing confirmed Spot partner ID. Select the matching `Partners` enum member in the SDK. Use `Partners.External` until you have a confirmed ID. `await createClient(partner, chainId)` resolves the spender, signing data, and adapter for that pair.
 
 The SDK uses order-sink v2 for quotes and signed orders. Client configuration, quoting, submission, and lookups use the captured service; URL query parameters in your page do not select another backend.
 

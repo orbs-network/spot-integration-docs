@@ -12,7 +12,7 @@ This path requires no Orbs runtime package. Have a connected wallet, RPC reads/w
 
 Implement in this order: configuration fetch, strategy derivation, the `create-order-flow.ts` and `order-types.ts` files, history, then cancellation. The host owns strategy math, protocol field validation, HTTP requests, and wallet transactions.
 
-Use your existing DEX partner ID, or `"external"`. Fetch its configuration for the connected chain; signing and approval use the returned protocol addresses. Orders spend ERC-20 tokens: when native currency is selected, wrap it first and use the chain’s wrapped-native address in the order.
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or reuse your existing confirmed ID. Use `"external"` while an ID is pending. An unknown ID can return fallback configuration but fail the history query. Fetch configuration for the confirmed partner or `"external"` on the connected chain for signing and approval. Orders spend ERC-20 tokens: when native currency is selected, wrap it first and use the chain’s wrapped-native address in the order.
 
 The API-only integration uses these HTTP and on-chain operations:
 

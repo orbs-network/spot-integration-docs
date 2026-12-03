@@ -89,7 +89,7 @@ export function buildIntegrationInstructions(params: IntegrationAgentPromptParam
     "## Reference conventions",
     "",
     source.product === "perps"
-      ? "Use the following canonical guide and its complete code examples. Resolve the Perpetual Hub partner/chain lane and account credentials from the project and trusted API configuration. Keep the lane's routing header, endpoints, collateral configuration, and signing domain together. Example accounts, identifiers, and amounts must be adapted to the application."
+      ? "Use the following canonical guide and its complete code examples. Use global as the backend partner on the selected chain. Use the Portal Affiliate ID as the referral code in the account-wallet linking flow. Verify the chain’s endpoints, collateral configuration, and signing domain together. Example accounts, identifiers, and amounts must be adapted to the application."
       : choosingMethod
         ? "Use the shared overview below for product behavior and prerequisites. Implementation details and code examples are in the chosen method's handoff. Resolve the actual partner and chains from the project and trusted configuration; selected URL context describes the requested scope and does not validate protocol configuration."
       : "Use the following canonical guides and reference files together. Code examples retain their sample configuration; resolve the actual partner, chains, accounts, token addresses, and credentials from the project and trusted configuration before adapting them. Selected URL context describes the requested integration scope and does not validate protocol configuration. Match the configuration's partner and signing chain IDs before enabling submission.",

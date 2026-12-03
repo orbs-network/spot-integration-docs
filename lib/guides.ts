@@ -89,7 +89,7 @@ export const GUIDE_SOURCES = [
     route: "/swap/shared",
     segments: ["swap", "shared"],
     stepOrder: [],
-    updatedAt: "2026-11-17",
+    updatedAt: "2026-12-03",
     variantLabel: "Overview & Setup",
   },
   {
@@ -111,7 +111,7 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/shared",
     segments: ["advanced-orders", "shared"],
     stepOrder: [],
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-03",
     variantLabel: "Overview & Setup",
   },
 
@@ -150,7 +150,7 @@ export const GUIDE_SOURCES = [
     route: "/swap",
     segments: ["swap"],
     stepOrder: [],
-    updatedAt: "2026-11-17",
+    updatedAt: "2026-12-03",
     variantLabel: "TypeScript SDK",
   },
   {
@@ -196,7 +196,7 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/react",
     segments: ["advanced-orders", "react"],
     stepOrder: [],
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-03",
     variantLabel: "React SDK",
   },
   {
@@ -227,7 +227,7 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/typescript",
     segments: ["advanced-orders", "typescript"],
     stepOrder: [],
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-03",
     variantLabel: "TypeScript SDK",
   },
   {
@@ -268,7 +268,7 @@ export const GUIDE_SOURCES = [
       "cancel-order-sink-orders",
       "operational-checklist",
     ],
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-03",
     variantLabel: "API Only",
   },
 
@@ -283,7 +283,7 @@ export const GUIDE_SOURCES = [
     route: "/perps/api",
     segments: ["perps", "api"],
     stepOrder: [],
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-03",
     variantLabel: "Direct API",
   },
 ] as const satisfies readonly GuideSource[];

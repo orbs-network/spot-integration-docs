@@ -70,7 +70,7 @@ const PROMPTS = {
     goal: "Integrate Perpetual Hub using the Perps Direct API in my existing application.",
     references: ["/perps/api"],
     implementation:
-      "Use the assigned partner/chain lane and verify its configuration, markets, and trading rules from the API. Implement server-side account signing and sessions, collateral deposit/withdrawal flows, order controls, positions/history, and live updates with reconnect and reconciliation. Preserve exact decimal order prices and sign their 1e18 values; keep quantity, collateral, and legacy price scales distinct. Retain each order's requestId for controlled retry/replay, reconcile unknown outcomes before new intents, and deduplicate WebSocket fillId against REST trade id. Keep account signing secrets on the server. Distinguish order admission, execution, account credit, and wallet payout. The sample lane is illustrative; resolve the actual lane from project configuration or ask me. Follow this API guide without adding a Spot SDK or Spot partner configuration.",
+      "Always use global as the backend partner ID for REST routing, WebSocket subscriptions, and signing on the selected chain. Create a Perps Affiliate ID at https://launch.orbs.network/ and send it as the normalized referral code. Check registration and the trading wallet’s existing link. For an unlinked wallet, obtain owner consent, wallet-sign LinkReferralCode, and POST the signed code to /api/v1/referrals/link. Preserve existing links and verify matching attribution before opening orders. Implement server-side account signing and sessions, collateral deposit/withdrawal flows, order controls, positions/history, and live updates with reconnect and reconciliation. Preserve exact decimal order prices and sign their 1e18 values; keep quantity, collateral, and legacy price scales distinct. Retain each order's requestId for controlled retry/replay, reconcile unknown outcomes before new intents, and deduplicate WebSocket fillId against REST trade id. Keep account signing secrets on the server. Distinguish order admission, execution, account credit, and wallet payout. Verify the selected chain, contracts, markets, and trading rules from the API. Follow this API guide without adding a Spot SDK or Spot partner configuration.",
   },
 } as const satisfies Record<GuideId, IntegrationPromptDefinition>;
 
@@ -145,7 +145,7 @@ export function buildIntegrationAgentPrompt({
     ? undefined
     : partnerConfig
       ? `Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner ?? partnerConfig.partner)}${partnerConfig.chainId === undefined ? "" : `, chainId ${partnerConfig.chainId}`}. Use this scope, fetch its trusted protocol configuration, and confirm support; the selection does not prove activation.`
-      : "Resolve the Spot partner and supported chains from project configuration. Ask only for values that cannot be established; sample partner, chain, wallet, and token values in the guide are examples.";
+      : "Resolve the Spot partner and supported chains from project configuration. Create a Spot partner at https://launch.orbs.network/ if one is needed. Until an ID is confirmed, use external. Verify the partner and chain before submission.";
   return [
     definition.goal,
     references,
