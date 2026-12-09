@@ -568,7 +568,7 @@ const TYPES = {
 
 ### Link the trading account to your affiliate
 
-Create a Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/). Use the submitted ID as `code` throughout this flow. Trim it, convert it to uppercase, and validate it against `^[A-Z0-9_-]{1,30}$`. In the Perpetual Hub frontend, configure this value as `VITE_AFFILIATE_ID`.
+Create a Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/). Use the submitted ID as `code` throughout this flow. Trim it, convert it to uppercase, and validate it against `^[A-Z0-9_-]{1,30}$`. In the Perpetual Hub frontend, configure this value as `VITE_DEX_ID`.
 
 1. Check the registered code with `GET /api/v1/referrals/check/{code}?partnerId=global` using the same three routing headers as other REST calls. For a submitted ID of `example_dex1`, request `/api/v1/referrals/check/EXAMPLE_DEX1?partnerId=global`. Continue only when the response contains `valid: true`. A failed request leaves registration unknown.
 2. Read `GET /api/v1/referrals/user/{address}?partnerId=global` for the **trading account wallet**. If `linkedCode.code` already matches, attribution is confirmed. If it differs, preserve the existing link and report the mismatch. Only a successful summary with no linked code is eligible for linking. A code owner cannot link their own wallet to that code.
