@@ -17,8 +17,8 @@ const FLOWS: Record<GuideProductId, {
     title: "How a Perps integration works",
     note: "Verify the selected chain and contracts before funding. Order admission, execution, and withdrawal payout are separate states to reconcile.",
     steps: [
-      { owner: "Your backend", title: "Connect the lane", detail: "Use global as the partner on the selected chain." },
-      { owner: "Account wallet", title: "Link affiliate & sign in", detail: "Confirm the wallet’s affiliate link, then sign the session login." },
+      { owner: "Your backend", title: "Connect the lane", detail: "Use global for new integrations and keep the confirmed routing ID for existing ones." },
+      { owner: "Account wallet", title: "Link affiliate & sign in", detail: "Verify the Portal DEX ID as the wallet’s referral code, then sign the session login." },
       { owner: "Wallet · Contract", title: "Deposit collateral", detail: "Approve and deposit, then wait for usable account credit." },
       { owner: "Your backend · API", title: "Sign & trade", detail: "Submit signed orders and track positions, fills, and fees." },
       { owner: "Your backend · RPC", title: "Reconcile & withdraw", detail: "Resolve pending actions and confirm the final wallet payout." },

@@ -10,44 +10,9 @@ const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const CHAIN_ID_PATTERN = /^[1-9][0-9]*$/;
 const HEX_PATTERN = /^0x(?:[0-9a-fA-F]{2})*$/;
 const PARTNER_PATTERN = /^[a-zA-Z0-9._ -]+$/;
-const PARTNER_SEPARATOR_PATTERN = /[\s._-]+/g;
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
-const PARTNER_ENUM_BY_ID: Readonly<Record<string, string>> = {
-  agent: "Partners.Agent",
-  arbidex: "Partners.Arbidex",
-  blackhole: "Partners.Blackhole",
-  chronos: "Partners.Chronos",
-  dragon: "Partners.Dragon",
-  ef: "Partners.EfficientFrontier",
-  efficientfrontier: "Partners.EfficientFrontier",
-  ginco: "Partners.Ginco",
-  ht: "Partners.HtDigital",
-  htdigital: "Partners.HtDigital",
-  katana: "Partners.Katana",
-  kodiak: "Partners.Kodiak",
-  lynex: "Partners.Lynex",
-  nami: "Partners.Nami",
-  newera: "Partners.Newera",
-  omni: "Partners.Omni",
-  pancake: "Partners.Pancake",
-  pangolin: "Partners.Pangolin",
-  quick: "Partners.Quick",
-  quickswap: "Partners.Quick",
-  ramses: "Partners.Ramses",
-  ring: "Partners.Ring",
-  shadow: "Partners.Shadow",
-  spark: "Partners.Spark",
-  spooky: "Partners.Spooky",
-  sushiswap: "Partners.Sushiswap",
-  swapx: "Partners.Swapx",
-  teafi: "Partners.Teafi",
-  thena: "Partners.Thena",
-  external: "Partners.External",
-  utila: "Partners.Utila",
-  yowie: "Partners.Yowie",
-};
 
 const DIRECT_API_PLACEHOLDERS = {
   adapter: "0x8888888888888888888888888888888888888888",
@@ -141,10 +106,6 @@ function requirePartner(value: unknown): string {
   return value.trim();
 }
 
-function normalizePartner(value: string): string {
-  return value.toLowerCase().replace(PARTNER_SEPARATOR_PATTERN, "");
-}
-
 function requireShare(value: unknown): number {
   if (
     !Number.isInteger(value) ||
@@ -227,7 +188,7 @@ export async function fetchPartnerDocumentationConfig(
     throw new Error("Partner configuration does not match the requested chain");
   }
 
-  if (normalizePartner(resolvedPartner) !== normalizePartner(request.partner)) {
+  if (resolvedPartner.toLowerCase() !== request.partner.toLowerCase()) {
     throw new Error(
       `Orders Sink resolved ${resolvedPartner} instead of ${request.partner}`,
     );
@@ -262,11 +223,9 @@ export function personalizeDocumentationMarkdown(
   markdown: string,
   config: PartnerDocumentationContext,
 ): string {
-  const partnerDeclaration = `const partner = ${JSON.stringify(config.requestedPartner)};`;
-  const partnerJson = `"partner": ${JSON.stringify(config.requestedPartner)}`;
-  const partnerEnum =
-    PARTNER_ENUM_BY_ID[normalizePartner(config.requestedPartner)] ??
-    PARTNER_ENUM_BY_ID[normalizePartner(config.partner)];
+  const partnerId = config.chainId === undefined ? "external" : config.requestedPartner;
+  const partnerDeclaration = `const partner = ${JSON.stringify(partnerId)};`;
+  const partnerJson = `"partner": ${JSON.stringify(partnerId)}`;
   return replaceAll(
     markdown,
     new Map([
@@ -274,10 +233,9 @@ export function personalizeDocumentationMarkdown(
         'const partner = "external"; // Replace with the partner name supplied by Orbs.',
         partnerDeclaration,
       ],
+      ['createClient("external", 137)', `createClient(${JSON.stringify(partnerId)}, ${config.chainId ?? 137})`],
+      ['createClient("external",', `createClient(${JSON.stringify(partnerId)},`],
       ['const partner = "external";', partnerDeclaration],
-      ...(partnerEnum
-        ? [["const partner = Partners.External;", `const partner = ${partnerEnum};`] as const]
-        : []),
       ['"partner": "external"', partnerJson],
       ["?partner={partner}", `?partner=${encodeURIComponent(config.requestedPartner)}`],
       ...(config.chainId !== undefined
@@ -293,8 +251,10 @@ function createPartnerContextFile(
 ): ReferenceFile {
   const context = {
     chainId: config.chainId,
-    partner: config.requestedPartner,
+    partner: config.chainId === undefined ? "external" : config.requestedPartner,
+    requestedPartner: config.requestedPartner,
     partnerName: config.partner,
+    configurationStatus: config.chainId === undefined ? "unverified sample" : "partner and chain matched",
     ...(guideId === "advanced-orders-direct" && config.chainId !== undefined
       ? {
           ordersSink: {
@@ -317,9 +277,6 @@ export function personalizeReferenceExample(
   example: ReferenceExample,
   config: PartnerDocumentationContext,
 ): ReferenceExample {
-  const partnerEnum =
-    PARTNER_ENUM_BY_ID[normalizePartner(config.requestedPartner)] ??
-    PARTNER_ENUM_BY_ID[normalizePartner(config.partner)];
   const commonReplacements = new Map<string, string>(config.chainId !== undefined ? [
     ["const chainId = 137;", `const chainId = ${config.chainId};`],
     ["chain: \"137\"", `chain: \"${config.chainId}\"`],
@@ -366,8 +323,9 @@ export function personalizeReferenceExample(
 
   const files = example.files.map((file) => {
     const partner =
-      file.kind === "response" ? config.partner : config.requestedPartner;
+      config.chainId === undefined ? "external" : file.kind === "response" ? config.partner : config.requestedPartner;
     const fileReplacements = new Map(commonReplacements);
+    fileReplacements.set('createClient("external",', `createClient(${JSON.stringify(partner)},`);
     fileReplacements.set("exchange=external", `exchange=${encodeURIComponent(partner)}`);
     fileReplacements.set('exchange: "external"', `exchange: ${JSON.stringify(partner)}`);
     fileReplacements.set("partner=external", `partner=${encodeURIComponent(partner)}`);
@@ -379,12 +337,6 @@ export function personalizeReferenceExample(
       "const partner = \"external\";",
       `const partner = ${JSON.stringify(partner)};`,
     );
-    if (partnerEnum) {
-      fileReplacements.set(
-        "const partner = Partners.External;",
-        `const partner = ${partnerEnum};`,
-      );
-    }
     fileReplacements.set(
       "partner: \"external\"",
       `partner: ${JSON.stringify(partner)}`,

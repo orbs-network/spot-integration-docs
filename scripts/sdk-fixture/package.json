@@ -1,0 +1,10 @@
+{
+  "name": "spot-download-contracts",
+  "private": true,
+  "dependencies": {
+    "@orbs-network/spot-react": "2.2.13",
+    "@orbs-network/spot-ui": "2.2.15",
+    "@types/react": "^19.0.0",
+    "viem": "^2.0.0"
+  }
+}

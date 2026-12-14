@@ -18,13 +18,16 @@ const signature = `0x${'3'.repeat(130)}`;
 // Receipt waiting is a host contract; insufficient confirmed allowance must stop
 // preparation, while uncertain submission must retain the original signed intent.
 for (const code of [REFERENCE_EXAMPLES['swap:submit-swap'].files[0].code, sources.swap]) {
-  const example = load(code);
+  const example = load(code, { require: () => ({
+    OrderStatus: { Completed: 'COMPLETED', Cancelled: 'CANCELLED', Expired: 'EXPIRED' },
+    isQuoteFresh: q => Date.now() - q.receivedAt >= 0 && Date.now() - q.receivedAt <= 20000 }) });
   function scenario({ nativeInput = true, insufficient = false, uncertain = false, rejectSign = false } = {}) {
     const calls = [];
     const accepted = { id: 'v2-order', chainId: 137, deadline: Date.now() + 180000, status: 'OPEN' };
-    const quote = { request: { inToken: account, inAmount: '1000000' }, minimumAmountOut: '900' };
-    const prepared = { order: {}, quote: { ...quote, minimumAmountOut: '950' }, signingRequest: {
-      signerAddress: account, typedData: { domain: {}, types: {}, primaryType: 'Order', message: {} },
+    const quote = { receivedAt: Date.now(), requestedOutAmount: "900", request: { partner: 'external', chainId: 137, inToken: account, inAmount: '1000000' }, minimumAmountOut: '900' };
+    const order = { deadline: String(Math.floor(Date.now() / 1000) + 180), witness: { input: { amount: '1000000' }, output: { limit: '900' } } };
+    const prepared = { order, quote, signingRequest: {
+      signerAddress: account, typedData: { domain: {}, types: {}, primaryType: 'Order', message: order },
     } };
     const failure = new Error('Unknown acceptance');
     const attempt = {};
@@ -33,6 +36,8 @@ for (const code of [REFERENCE_EXAMPLES['swap:submit-swap'].files[0].code, source
     let reviewed;
     const params = {
       quote, account, nativeInput, attempt,
+      saveAttempt: async snapshot => { params.persisted = structuredClone(snapshot); },
+      onWeakerQuote: quote => { params.weaker = quote; },
       assertCurrent: () => { if (!current) throw new Error('Obsolete review'); },
       onPrepared: snapshot => { calls.push('review'); reviewed = snapshot; },
       wallet: {
@@ -61,6 +66,7 @@ for (const code of [REFERENCE_EXAMPLES['swap:submit-swap'].files[0].code, source
           assert.equal(options.quote.request.inAmount, '1000000');
           assert.equal(options.quote.minimumAmountOut, '900');
           assert.equal(options.account, account);
+          prepared.quote = options.quote;
           return prepared;
         },
         submitSwap: async (order, originalSignature) => {
@@ -68,6 +74,7 @@ for (const code of [REFERENCE_EXAMPLES['swap:submit-swap'].files[0].code, source
           assert.equal(order, prepared.order, 'Submit the exact prepared order');
           assert.equal(originalSignature, signature, 'Preserve the original signature');
           assert.equal(attempt.signature, signature, 'Retain the signature before posting');
+          assert.equal(params.persisted.signature, signature);
           if (uncertain) throw failure;
           return accepted;
         },
@@ -93,6 +100,45 @@ for (const code of [REFERENCE_EXAMPLES['swap:submit-swap'].files[0].code, source
   assert.equal(uncertain.attempt.signature, signature);
   assert.equal(uncertain.attempt.order, undefined);
   assert.equal(uncertain.calls.filter(call => call === 'submit').length, 1, 'Never auto-resubmit an uncertain intent');
+
+  assert.equal(example.swapSubmissionStatus(undefined), 'submission unknown');
+  for (const [status, label] of Object.entries({ OPEN: 'accepted/pending', COMPLETED: 'filled', CANCELLED: 'cancelled', EXPIRED: 'expired' })) {
+    assert.equal(example.swapSubmissionStatus({ status }), label);
+  }
+  const restored = structuredClone(uncertain.params.persisted);
+  await assert.rejects(example.executeSpotSwap({ ...uncertain.params, attempt: restored }), /Recover/);
+  const matching = { ...uncertain.accepted, rawOrder: { signature } };
+  const unrelated = { rawOrder: { signature: hash } };
+  let orders = [unrelated];
+  const lookup = { chainId: 137, partner: 'external', getOrders: async ({ account: original }) => { assert.equal(original, account); return { orders }; } };
+  assert.equal(await example.lookupSwapAttempt(lookup, restored), undefined);
+  await assert.rejects(example.lookupSwapAttempt({ ...lookup, chainId: 56 }, restored), /original partner/);
+  orders = [unrelated, matching];
+  assert.equal(await example.lookupSwapAttempt(lookup, restored), matching);
+  for (const minimum of ['899', '900']) {
+    const expired = scenario();
+    expired.params.quote.receivedAt -= 21000;
+    expired.params.client.getQuote = async request => {
+      assert.equal(request.inAmount, '1000000');
+      assert.equal(request.outAmount, undefined);
+      return { ...expired.params.quote, receivedAt: Date.now(), minimumAmountOut: minimum };
+    };
+    if (minimum === '899') {
+      await assert.rejects(example.executeSpotSwap(expired.params), /lower minimum/);
+      assert.equal(expired.params.weaker.minimumAmountOut, minimum);
+      assert(!expired.calls.includes('sign'));
+    } else {
+      await example.executeSpotSwap(expired.params);
+    }
+  }
+  const aged = scenario();
+  aged.params.onPrepared = prepared => { prepared.quote = { ...prepared.quote, receivedAt: 0 }; };
+  await assert.rejects(example.executeSpotSwap(aged.params), /Prepared quote/);
+  assert(!aged.calls.includes('sign'));
+  const late = scenario();
+  late.prepared.order.deadline = '1';
+  await assert.rejects(example.executeSpotSwap(late.params), /deadline/);
+  assert(!late.calls.includes('submit'));
 
   const rejected = scenario({ rejectSign: true });
   await assert.rejects(example.executeSpotSwap(rejected.params), /Wallet rejected/);
@@ -141,6 +187,7 @@ const invalidInputs = [
   [{ triggerLower: '1' }, /triggers/],
   [{ dstToken: account }, /tokens must differ/],
 ];
+config.partner = 'External'; // Partner display casing returned by the live config endpoint.
 const badConfigs = [null, {}];
 for (const [path, value] of [
   [['domain', 'chainId'], 56],
@@ -226,6 +273,11 @@ for (const code of [
     assert.equal(walletCalls, 0, 'Invalid configuration must fail before wallet operations');
   }
   responseConfig = config;
+  await assert.rejects(api.fetchDefaultPermitData('confirmed-dex', 137), /different partner/);
+  responseConfig = { ...config, partner: 'unrequested' };
+  await assert.rejects(api.submitOrdersSinkOrder({ orderInput: input, wTokenAddress: wrappedToken }), /different partner/);
+  assert.equal(walletCalls, 0);
+  responseConfig = config;
   const noReferral = structuredClone(config);
   noReferral.order.witness.exchange.ref = `0x${'0'.repeat(40)}`;
   build({}, noReferral); // Optional referral can be zero.
@@ -261,9 +313,13 @@ assert.equal(historyUrls.length, 1, 'Missing exchange must fail before a history
 const historyExample = REFERENCE_EXAMPLES['advanced-orders-direct:fetch-order-sink-orders'];
 for (const partner of ['external', 'ginco']) {
   const personalized = personalizeReferenceExample('advanced-orders-direct', historyExample, {
-    partner, requestedPartner: partner,
+    partner, requestedPartner: partner, chainId: 137,
+    addresses: { adapter: account, executor: account, reactor: account, ref: account, rePermit: account, spender: account },
+    exchange: { data: "0x", share: 0 },
   });
   const request = personalized.files.find(file => file.kind === 'request');
+  const unverified = personalizeReferenceExample('advanced-orders-direct', historyExample, { partner, requestedPartner: partner });
+  assert(unverified.files.find(file => file.kind === 'request').code.includes('exchange: "external"'));
   const urls = [];
   const requestApi = load(request.code, {
     fetch: async url => {

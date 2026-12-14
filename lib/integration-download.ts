@@ -23,7 +23,10 @@ export async function buildIntegrationTypeScript(
   const notes = [
     `${guide.title} — integration source`,
     `Source: ${sourceUrl}`,
-    "Canonical examples merged into one module. Supply the documented host imports and dependencies.",
+    config?.chainId === undefined
+      ? "Sample configuration. Partner activation on the selected chain is unverified. Use external for development."
+      : `Configuration fetched for ${config.partner} on chain ${config.chainId}. Use the ID confirmed in Launch Portal.`,
+    "Reference code with sample values. Verify partner activation and chain configuration before use. Canonical examples merged into one module. Supply the documented host imports and dependencies.",
     "Browser examples require an injected wallet and active-chain RPC configuration.",
     "Follow the guide for installation, input validation, and acceptance checks.",
     `Shared reference: /${guide.product}/shared`,

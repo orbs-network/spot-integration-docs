@@ -1,12 +1,29 @@
 # Advanced Orders · Overview & Setup
 
-Start here if you are new to Advanced Orders. This page explains the product and the app data you need before writing integration code.
+Preview a schedule using sample values, then choose the SDK or API guide for your application.
 
-1. Read **Product Overview** to confirm this is the behavior you need.
-2. Work through the setup requirements in this guide. Here, **host app** means the application you are adding Orbs to.
-3. Choose one implementation guide: [React SDK](/advanced-orders/react) for React apps, [TypeScript SDK](/advanced-orders/typescript) for other JavaScript/TypeScript apps, or [API Only](/advanced-orders/direct) when you need to construct protocol requests yourself. You do not need to complete every method.
+## Preview your first TWAP
 
-Keep this page available for chain, amount-unit, fee, and lifecycle details as you build.
+Install `@orbs-network/spot-ui@2.2.15` to run this local preview with illustrative prices and a sample balance. It splits 100 input tokens into four trades ten minutes apart.
+
+```ts
+import { calculateOrder, OrderType, TimeUnit } from "@orbs-network/spot-ui";
+
+const preview = calculateOrder({
+  orderType: OrderType.TWAP, inputTokenDecimals: 6, outputTokenDecimals: 6,
+  quotedOutputAmountRaw: "100000000", inputBalanceRaw: "100000000",
+  inputTokenUsdPrice: "1", outputTokenUsdPrice: "1",
+  minTradeSizeUsd: 5, priceProtectionPercent: 3,
+  userInput: {
+    inputAmountUi: "100", isMarketOrder: true, tradeCount: 4,
+    tradeInterval: { value: 10, unit: TimeUnit.Minutes },
+    orderDuration: { value: 1, unit: TimeUnit.Hours },
+  },
+});
+console.log(preview.trades.totalTrades, preview.trades.inputAmountPerTrade.ui);
+```
+
+Expect four trades of 25 input tokens each. Use the [React SDK](/advanced-orders/react) for a provider-backed form, the [TypeScript SDK](/advanced-orders/typescript) for your own form, or [API Only](/advanced-orders/direct) to build the same schedule without an SDK dependency.
 
 ## Product Overview
 
@@ -49,7 +66,7 @@ The SDK has no network registry. The host supplies chain labels, RPC endpoints, 
 
 | Requirement | Supplied by | Ready when |
 | --- | --- | --- |
-| Partner | Your confirmed Spot partner ID from the [Orbs Launch Portal](https://launch.orbs.network/), or `"external"` / `Partners.External` | Partner configuration is available for the connected chain. |
+| Partner | Your confirmed Spot partner ID from the [Orbs Launch Portal](https://launch.orbs.network/), or `"external"` | Partner configuration is available for the connected chain. |
 | RPC, chain, account | Host wallet/network layer | Reads, writes, signer, and configured client use the same chain and account. |
 | Tokens and wrapped-native token | Host token registry | Addresses and decimals are correct for that chain. |
 | Input balance and gas | Host balance layer / connected wallet | The full input is available, with gas for wrapping, approval, and later cancellation. |
@@ -58,7 +75,7 @@ The SDK has no network registry. The host supplies chain labels, RPC endpoints, 
 | Protocol addresses and fee reference | Trusted partner configuration / SDK | RePermit, reactor, and exchange adapter are resolved rather than guessed. |
 | History UI | Host application | The user can find a submitted order, inspect progress, and request cancellation. |
 
-No private key belongs in frontend configuration. The host wallet supplies signing and transaction access. Use your existing DEX partner ID, or `"external"` / `Partners.External`, and obtain protocol addresses from its configuration. Fee estimates shown in your UI must follow the agreed partner terms; they do not change the signed execution amounts.
+No private key belongs in frontend configuration. The host wallet supplies signing and transaction access. Use your existing DEX partner ID, or `"external"`, and obtain protocol addresses from its configuration. Fee estimates shown in your UI must follow the agreed partner terms; they do not change the signed execution amounts.
 
 If the application has no trading services, build the missing host layer for the requested order types: wallet connection, a verified chain/token registry, raw balances, current quotes and one-token USD prices, and review/progress controls. An existing router is unnecessary; `client.getQuote` can supply the market quote, with its current `netAmountOut` mapped to the advanced form's `quotedOutputAmountRaw`. Keep loading/failed balances unavailable rather than displaying a fabricated zero. Preserve native gas and normalize native input to the chain's verified wrapped token. Reuse the existing app's framework, wallet, state, and numeric libraries.
 
@@ -237,7 +254,7 @@ A missing display estimate does not establish that an order has no fees. Show es
 
 ### Partner Configuration
 
-Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/), or reuse your existing confirmed Spot partner ID. Send that ID in API requests and use its matching `Partners` enum member in the SDKs. While an ID is unconfirmed, use `"external"` in API requests or `Partners.External` in the SDKs.
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/), or reuse your existing confirmed Spot partner ID. Send that ID in API requests and pass the same string to the SDKs. For example, a partner confirmed as `my-dex` on Polygon passes `"my-dex"` to the provider or client for chain 137. While an ID is unconfirmed, use `"external"` for development until the ID is confirmed on the selected chain.
 
 | Integration | Configuration |
 | --- | --- |

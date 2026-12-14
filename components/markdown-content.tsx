@@ -271,12 +271,14 @@ function renderInline(
 }
 
 export function MarkdownContent({
+  sectionId,
   highlightQuery,
   markdown,
   partnerRequest,
 }: {
   highlightQuery?: string;
   markdown: string;
+  sectionId?: string;
   partnerRequest?: PartnerDocumentationRequest;
 }) {
   const blocks = useMemo(() => parseBlocks(markdown), [markdown]);
@@ -287,7 +289,7 @@ export function MarkdownContent({
         if (block.type === "heading") {
           const Heading = block.level >= 4 ? "h3" : "h2";
           return (
-            <Heading key={index}>
+            <Heading key={index} id={sectionId ? `${sectionId}--${block.text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}` : undefined}>
               {renderInline(block.text, highlightQuery, partnerRequest)}
             </Heading>
           );

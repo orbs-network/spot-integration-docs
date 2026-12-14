@@ -25,8 +25,8 @@ export function DownloadIntegrationButton({guide, partnerConfig}: {guide: Guide;
       setStatus("idle");
     } catch { setStatus("failed"); }
   };
-  return <button aria-label={status === "loading" ? "Preparing integration download" : status === "failed" ? "Download failed, retry integration download" : "Download integration"} title="Download the full integration as a TypeScript source reference" className="page-action-primary integration-download" type="button" disabled={status === "loading"} onClick={() => void download()}>
+  return <button aria-label={status === "loading" ? "Preparing integration download" : status === "failed" ? "Download failed, retry integration download" : "Download reference code"} title="Download the full integration as a TypeScript source reference" className="page-action-primary integration-download" type="button" disabled={status === "loading"} onClick={() => void download()}>
     <Download aria-hidden="true" size={14} />
-    <span>{status === "loading" ? "Preparing file…" : status === "failed" ? "Retry integration download" : "Download integration"}</span>
+    <span>{status === "loading" ? "Preparing file…" : status === "failed" ? "Retry integration download" : "Download reference code"}</span>
   </button>;
 }

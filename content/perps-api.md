@@ -2,7 +2,7 @@
 
 Integrate Perpetual Hub into your app through REST, WebSocket updates, and on-chain collateral deposits. These examples run on your backend and do not require a Perpetual Hub SDK.
 
-Start with the overview, then follow the connection, signing, funding, and trading steps in order. Always use `global` as the backend partner ID. Create your Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/) and send it as the referral code for the trading account. The examples use Arbitrum One.
+Start with the overview, then follow the connection, signing, funding, and trading steps in order. New integrations use `global` for routing. Existing integrations keep their confirmed routing ID for REST, WebSocket subscriptions and signing. Verify your Perps DEX ID in the [Orbs Launch Portal](https://launch.orbs.network/) and send it as the referral code for the trading account. The examples use the new-integration routing ID `global` on Arbitrum One. For example, a verified DEX ID of `EXAMPLE_DEX1` goes in referral field `code` while the routing header stays `global:42161`.
 
 ## Overview & Setup
 
@@ -19,7 +19,7 @@ This guide explains how to integrate without the Perpetual Hub UI or a Perpetual
 
 ### Account model
 
-Your integration operates one partner-controlled wallet address as one trading account on the selected chain under `global`. That account has one net position per symbol. All orders, collateral, fees, funding, profit/loss and liquidation exposure belong to that account.
+Your integration operates one partner-controlled wallet address as one trading account on the selected chain under its confirmed routing ID. That account has one net position per symbol. All orders, collateral, fees, funding, profit/loss and liquidation exposure belong to that account.
 
 Your customer accounting and any allocation across other trading providers remain in your system. Funding a customer balance in your system does not fund this trading account: collateral must be deposited separately into the assigned Perpetual Hub contract.
 
@@ -41,7 +41,7 @@ Backend REST calls require no CORS headers or browser-origin allowlisting. Backe
 
 ### First successful integration
 
-1. Create your Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/) and confirm the selected chain and contracts in [Connection](/perps/api#connection-and-conventions).
+1. Verify your Perps DEX ID in the [Orbs Launch Portal](https://launch.orbs.network/) and confirm the selected chain and contracts in [Connection](/perps/api#connection-and-conventions).
 2. Verify `/api/v1/config`, obtain the enabled symbol list, and confirm the selected symbol's execution rules.
 3. Verify the trading wallet’s affiliate link, then register a session key. Follow the [wallet signing steps](/perps/api#signing-and-sessions).
 4. Subscribe to market data and authenticated account updates.
@@ -55,7 +55,7 @@ An HTTP success response is not interchangeable with a fill or a completed walle
 
 ### Endpoint index
 
-All paths below are relative to your assigned HTTPS base URL. Send `X-Partner-ID: global`, `X-Chain-ID` and the matching `X-Partner-Chain-Key` on every REST request.
+All paths below are relative to your assigned HTTPS base URL. Send your confirmed `X-Partner-ID` (`global` for new integrations), `X-Chain-ID` and the matching `X-Partner-Chain-Key` on every REST request.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -63,9 +63,9 @@ All paths below are relative to your assigned HTTPS base URL. Send `X-Partner-ID
 | GET | `/api/v1/markets` | Market catalogue |
 | GET | `/api/v1/risk-config` | Public leverage, margin-bracket and trading-fee information |
 | POST | `/api/v1/auth/login` | Register or replace the account's session key |
-| GET | `/api/v1/referrals/check/{code}?partnerId=global` | Check whether your Affiliate ID is registered |
+| GET | `/api/v1/referrals/check/{code}?partnerId=global` | Check whether your DEX ID is registered |
 | GET | `/api/v1/referrals/user/{address}?partnerId=global` | Read the trading account wallet’s current referral link |
-| POST | `/api/v1/referrals/link` | Link a consenting wallet to a registered Affiliate ID |
+| POST | `/api/v1/referrals/link` | Link a consenting wallet to a registered DEX ID |
 | GET | `/api/v1/prices` | Latest cached mark-price values |
 | GET | `/api/v1/market-data` | Display prices, 24-hour statistics and funding-rate information |
 | GET | `/api/v1/leverage/allowed?symbol=SYMBOL` | Currently allowed leverage |
@@ -96,14 +96,14 @@ This guide forms a self-contained partner handoff. No other repository documenta
 
 ### Global deployment: Arbitrum One
 
-Use `global` as the backend partner on every supported chain. Build the partner-chain key as `global:<chainId>` for REST routing and WebSocket subscriptions. Bind signatures to that same partner and chain. The table gives the production values for Arbitrum One.
+Use the confirmed backend partner for existing integrations and `global` for new integrations. Build the partner-chain key as `<backendPartner>:<chainId>` for REST routing and WebSocket subscriptions. Bind signatures to that same partner and chain. The table gives the production values for Arbitrum One.
 
 | Value | Arbitrum One | Use |
 |---|---|---|
 | HTTPS base URL | `https://perps-api.orbs.network` | Prefix for REST paths |
 | WebSocket URL | `wss://perps-api.orbs.network/ws` | Complete streaming URL |
 | Backend WebSocket Origin | Your agreed, allowlisted origin | Obtain approval for the exact origin before connecting; the environment example below uses `https://perps.orbs.network` |
-| Partner ID | `global` | Fixed backend partner ID |
+| Partner ID | `global` | Backend routing ID for new integrations |
 | Chain ID | `42161` | Arbitrum One |
 | Partner-chain key | `global:42161` | REST routing and WebSocket subscription selection |
 | EIP-712 verifying contract | `0xd2c8793397036f6D2F60A93D3eB28295a3F1B102` | Global signature domain |
@@ -149,7 +149,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/config" \
   -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
 ```
 
-For JSON writes, also send `Content-Type: application/json`. Keep routing, signatures, wallet identity and contract configuration consistent throughout a flow. When switching chains, load the contracts for the new chain and rebuild the routing key and signing domain with `global`.
+For JSON writes, also send `Content-Type: application/json`. Keep routing, signatures, wallet identity and contract configuration consistent throughout a flow. When switching chains, load the contracts for the new chain and rebuild the routing key and signing domain with the confirmed routing ID.
 
 REST requests in this guide do not use an API-key header or bearer access token. Write authorizations are signatures in the request body; private WebSocket subscriptions have their own signed message. Login registers a signing session rather than returning a bearer token.
 
@@ -286,7 +286,7 @@ Generate a distinct `requestId` for each new order, cancellation or withdrawal i
 
 | Action | Signer used in this guide |
 |---|---|
-| Permanently link an Affiliate ID | Account wallet |
+| Permanently link an DEX ID | Account wallet |
 | Register or replace a session | Account wallet |
 | Create, cancel or replace an order; change leverage | Registered session key |
 | Subscribe to account WebSocket channels | Registered session key |
@@ -318,7 +318,7 @@ All types below include:
 import { sha256, stringToHex } from 'viem';
 
 const partnerChainKeyHash = sha256(
-  stringToHex(`partner_chain:global:${process.env.CHAIN_ID.trim()}`),
+  stringToHex(`partner_chain:${process.env.PARTNER_ID.trim()}:${process.env.CHAIN_ID.trim()}`),
 );
 ```
 
@@ -568,7 +568,7 @@ const TYPES = {
 
 ### Link the trading account to your affiliate
 
-Create a Perps Affiliate ID in the [Orbs Launch Portal](https://launch.orbs.network/). Use the submitted ID as `code` throughout this flow. Trim it, convert it to uppercase, and validate it against `^[A-Z0-9_-]{1,30}$`. In the Perpetual Hub frontend, configure this value as `VITE_DEX_ID`.
+Create a Perps DEX ID in the [Orbs Launch Portal](https://launch.orbs.network/). Use the submitted ID as `code` throughout this flow. Trim it, convert it to uppercase, and validate it against `^[A-Z0-9_-]{1,30}$`. In the Perpetual Hub frontend, configure this value as `VITE_DEX_ID`.
 
 1. Check the registered code with `GET /api/v1/referrals/check/{code}?partnerId=global` using the same three routing headers as other REST calls. For a submitted ID of `example_dex1`, request `/api/v1/referrals/check/EXAMPLE_DEX1?partnerId=global`. Continue only when the response contains `valid: true`. A failed request leaves registration unknown.
 2. Read `GET /api/v1/referrals/user/{address}?partnerId=global` for the **trading account wallet**. If `linkedCode.code` already matches, attribution is confirmed. If it differs, preserve the existing link and report the mismatch. Only a successful summary with no linked code is eligible for linking. A code owner cannot link their own wallet to that code.
@@ -639,7 +639,8 @@ import { sha256, stringToHex, parseUnits } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
 const API_BASE_URL = process.env.API_BASE_URL.replace(/\/$/, '');
-const PARTNER_ID = 'global';
+const PARTNER_ID = process.env.PARTNER_ID; // Set global for new integrations, or the existing confirmed routing ID.
+if (!PARTNER_ID) throw new Error('Set PARTNER_ID for the selected deployment');
 const CHAIN_ID = process.env.CHAIN_ID.trim();
 const PARTNER_CHAIN_KEY = `${PARTNER_ID}:${CHAIN_ID}`;
 const accountWallet = privateKeyToAccount(process.env.ACCOUNT_PRIVATE_KEY);
@@ -1072,7 +1073,7 @@ A disappearance from `pendingWithdrawals` alone does not prove receipt. Use the 
 
 ## Trading
 
-Use one partner-owned account address for this integration. The account has a net position per symbol; orders are not independent strategy subaccounts. Your backend must reconcile the shared position before submitting concurrent strategy actions. Use the `global` routing headers and the signing domain for the selected chain, and follow [Signing](/perps/api#signing-and-sessions) for wallet and delegated-session signatures.
+Use one partner-owned account address for this integration. The account has a net position per symbol; orders are not independent strategy subaccounts. Your backend must reconcile the shared position before submitting concurrent strategy actions. Use the confirmed partner routing headers and the signing domain for the selected chain, and follow [Signing](/perps/api#signing-and-sessions) for wallet and delegated-session signatures.
 
 Paths below are relative to your assigned API origin. Replace `<ACCOUNT_ADDRESS>`, `<SYMBOL>`, `<ORDER_ID>` and signature placeholders before sending requests. Examples are illustrative, not executable signed requests; timestamps must be fresh and signatures must cover the exact values submitted.
 
@@ -1680,7 +1681,7 @@ Do not reuse the order-response `1e18` price parser for this endpoint: these pri
 
 ### Connect and subscribe
 
-Connect to `wss://perps-api.orbs.network/ws` using the environment values in [Connection](/perps/api#connection-and-conventions). Send `global:<chainId>` as the subscription’s `partnerChainKey`, for example `global:42161` on Arbitrum One. Use text JSON messages. The subscription payload carries the partner-chain selection; do not assume REST headers select the WebSocket context.
+Connect to `wss://perps-api.orbs.network/ws` using the environment values in [Connection](/perps/api#connection-and-conventions). Send `<backendPartner>:<chainId>` as the subscription’s `partnerChainKey`, for example `global:42161` on Arbitrum One. Use text JSON messages. The subscription payload carries the partner-chain selection; do not assume REST headers select the WebSocket context.
 
 Your backend must send the exact `Origin` agreed and allowlisted during onboarding. This is required for both public and private streams, even though backend REST calls need no CORS headers. Set it in the opening handshake, not in a subscription message:
 

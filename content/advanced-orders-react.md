@@ -6,7 +6,9 @@ Use `AdvancedOrdersProvider` for TWAP, limit, stop-loss, and take-profit forms. 
 
 Follow this guide in order; setup requirements and implementation details are included as you need them. The goal is to create one order, track its fills in history, and cancel an open order. Order creation does not mean the trade has filled.
 
-## Quickstart
+## Integration Setup
+
+Start with [Preview your first TWAP](/advanced-orders/shared#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
 
 ### Implementation Order
 
@@ -26,7 +28,7 @@ Have these app values available before connecting the SDK:
 - A connected wallet account and chain, with RPC reads and wallet transactions on that same chain.
 - Input/output token addresses and decimals, plus the chain’s wrapped-native token.
 - The input-token balance, gas balance, a current quote for the full input amount, and token USD prices.
-- The SDK’s `Partners` member for your confirmed Spot partner. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `Partners.External` while awaiting confirmation. The provider must initialize successfully for that partner and chain before submission.
+- The confirmed Spot partner ID string for the selected chain. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. The provider must initialize successfully for that partner and chain before submission.
 
 The installation commands below list the packages to add. Your existing wallet, token registry, quote, balance, and price sources supply these values.
 
@@ -68,7 +70,7 @@ Create `advanced-order-form.tsx` to connect host values to one provider. The com
 "use client";
 
 import { useMemo } from "react";
-import { type Callbacks, type SpotErrorFallbackProps, type MarketQuote, OrderType, Partners, AdvancedOrdersProvider, type Token } from "@orbs-network/spot-react";
+import { type Callbacks, type SpotErrorFallbackProps, type MarketQuote, OrderType, AdvancedOrdersProvider, type Token } from "@orbs-network/spot-react";
 import { useDexDerivedData } from "./use-dex-derived-data";
 import { useWalletInteractions } from "./use-wallet-interactions";
 import { SpotFormContent } from "./spot-form-content";
@@ -140,8 +142,8 @@ export function AdvancedOrderForm({ orderType }: { orderType: OrderType }) {
     [dex.refetchBalances],
   );
 
-  // Use Partners.External, or the partner provided by the Orbs team.
-  const partner = Partners.External;
+  // Use "external", or the partner provided by the Orbs team.
+  const partner = "external";
 
   return (
     <AdvancedOrdersProvider
@@ -183,7 +185,7 @@ For a native/wrapped-native pair, the provider derives the 1:1 relationship usin
 
 | Prop | Contract |
 | --- | --- |
-| `partner` | Required `Partners` value. Use `Partners.External` unless Orbs provides another member. |
+| `partner` | Confirmed Launch Portal ID string for this chain. Use `"external"` during development. |
 | `orderType` | Required `OrderType`: `TWAP`, `LIMIT`, `STOP_LOSS`, or `TAKE_PROFIT`. |
 | `inputAmountUi` | Required user-facing input decimal string. |
 | `priceProtectionPercent` | Required finite percentage from 0 through 50; `3` means 3% signed oracle protection. |
@@ -1154,7 +1156,7 @@ Store `historyKey` as list/selection identity and resolve the current object fro
 
 ## Integration Checklist
 
-- Default to `Partners.External`; use another enum only when Orbs supplies it.
+- Default to `"external"`; switch to the Portal ID string once confirmed for this chain.
 - Pass the host's `wrappedNativeToken`; `spot-react` has no network registry.
 - Pass required `inputBalanceRaw` and `inputTokenUsdPrice`, using `undefined` only while their values are unavailable.
 - Keep current tokens, input, quote freshness, wallet state, controls, navigation, translations, and modal ownership in the DEX.

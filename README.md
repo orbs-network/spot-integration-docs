@@ -8,7 +8,7 @@ Standalone documentation for integrating Orbs products into an existing DEX or s
 - **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/advanced-orders-shared.md#product-overview).
 - **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/perps-api.md).
 
-Create a Spot partner ID for Swap and Advanced Orders or a Perps Affiliate ID for Perpetual Hub in the [Orbs Launch Portal](https://launch.orbs.network/). Perps always uses `global` for routing and signing. Send the Perps Affiliate ID as the referral code when linking the trading wallet.
+Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perpetual Hub in the [Orbs Launch Portal](https://launch.orbs.network/). New Perps integrations use `global` for routing and signing. Existing integrations keep their confirmed routing ID. Send the Perps DEX ID as the referral code when linking the trading wallet.
 
 ## Guides
 
@@ -18,7 +18,7 @@ Create a Spot partner ID for Swap and Advanced Orders or a Perps Affiliate ID fo
 - Advanced Orders React SDK: `AdvancedOrdersProvider`, `OrderType`, focused hooks, execution lifecycle, and order history with `@orbs-network/spot-react`.
 - Perps Direct API: connection, EIP-712 signing and sessions, deposits and withdrawals, trading, account history, streaming, and reliability at `/perps/api`.
 
-The Spot handoffs follow GitHub `spot-ui` master at `9278795a70a152b5272e67dd469aab8e55d2b534` (both SDK manifests `2.2.6`, reviewed 17 November 2026). This identifies the reviewed source, not which APIs are already published to npm. Use the skill bundled with the installed SDK version and verify `manifest.json.sdkVersion` before adapting examples:
+Spot downloads target published `@orbs-network/spot-ui@2.2.15` and `@orbs-network/spot-react@2.2.13`. Earlier published declarations require a partner enum. The 14 December 2026 source review used Spot UI commit `68780da091500130c61abcb5c0243ee857fd9a11`. Use the skill bundled with the installed SDK version and verify `manifest.json.sdkVersion` before adapting examples:
 
 | Integration | Bundled skill |
 | --- | --- |
@@ -29,7 +29,7 @@ The Spot handoffs follow GitHub `spot-ui` master at `9278795a70a152b5272e67dd469
 
 Paths are relative to the resolved package under `node_modules`; React's swap skill ships with its `spot-ui` dependency. Older releases without the bundle need the named repository skill from a matching release or checkout. For Spot advanced orders without an SDK, use the shared [spot-api-integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/spot-api-integration/SKILL.md) with the API-only guide; it does not cover direct swap quotes.
 
-The Perps API has no SDK. Its [integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-api-integration/SKILL.md) and condensed API reference live in the shared `agent-skills` repository. Portal onboarding and referral attribution were reviewed against `agent-skills` commit `ccc0543` on 3 December 2026. See the [integration review](INTEGRATION-REVIEW.md) for the Spot SDK versions and validation scope. When `content/perps-api.md` changes, update that reference in the same change.
+The Perps API has no SDK. Its [integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-api-integration/SKILL.md) and condensed API reference live in the shared `agent-skills` repository. Portal onboarding and referral attribution were reviewed against `agent-skills` commit `3227a32` on 14 December 2026. See the [integration review](INTEGRATION-REVIEW.md) for the Spot SDK versions and validation scope. When `content/perps-api.md` changes, update that reference in the same change.
 
 ## Local Development
 
@@ -56,6 +56,8 @@ yarn deploy
 ```bash
 yarn lint
 yarn typecheck
+npm ci --prefix scripts/sdk-fixture --ignore-scripts
+node scripts/check-integration-downloads.mjs --published
 yarn build
 # Optional: validate downloads and inline SDK references against the local source.
 SPOT_UI_SOURCE=../spot-ui node scripts/check-integration-downloads.mjs

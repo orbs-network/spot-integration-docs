@@ -19,6 +19,13 @@ const sdkPaths = sdkRoot ? Object.fromEntries([
   return [name, [filename]];
 })) : undefined;
 
+const published = process.argv.includes('--published');
+const fixture = path.resolve('scripts/sdk-fixture');
+const contractPaths = published ? Object.fromEntries(['spot-ui', 'spot-react'].map(pkg => [
+  `@orbs-network/${pkg}`, [path.join(fixture, 'node_modules/@orbs-network', pkg, 'dist/index.d.ts')],
+])) : sdkPaths;
+const contractMode = published || Boolean(sdkRoot);
+
 function isMissingHostModule(diagnostic) {
   if (diagnostic.code !== 2307) return false;
   const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
@@ -79,7 +86,7 @@ function checkDocumentedSdkSource() {
   const filename = path.resolve('.integration-check-documented-sdk.ts');
   const options = { noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, skipLibCheck: true, strict: true,
-    baseUrl: sdkRoot, paths: sdkPaths, resolveJsonModule: true, esModuleInterop: true };
+    baseUrl: sdkRoot ?? fixture, paths: contractPaths, resolveJsonModule: true, esModuleInterop: true };
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile;
   host.getSourceFile = (name, version, onError, fresh) => name === filename
@@ -94,20 +101,20 @@ function checkDocumentedSdkSource() {
   }
 }
 
-if (sdkRoot) checkDocumentedSdkSource();
+if (contractMode) checkDocumentedSdkSource();
 
 for (const [id, code] of Object.entries(sources)) {
   const filename = path.resolve(`.integration-check-${id}.${id === 'advanced-orders-react' ? 'tsx' : 'ts'}`);
   const options = { noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, skipLibCheck: true, strict: true,
-    ...(sdkRoot ? { baseUrl: sdkRoot, paths: sdkPaths, resolveJsonModule: true, esModuleInterop: true } : {}) };
+    ...(contractMode ? { baseUrl: sdkRoot ?? fixture, paths: contractPaths, resolveJsonModule: true, esModuleInterop: true } : {}) };
   const host = ts.createCompilerHost(options);
   const original = host.getSourceFile;
   host.getSourceFile = (name, version, onError, fresh) => name === filename ? ts.createSourceFile(name, code, version, true) : original(name, version, onError, fresh);
   const program = ts.createProgram([filename], options, host);
   // Check only the integration module's semantic diagnostics in source mode;
   // unrelated SDK implementation/dependency diagnostics belong to its own build.
-  const semanticDiagnostics = sdkRoot
+  const semanticDiagnostics = contractMode
     ? program.getSemanticDiagnostics(program.getSourceFile(filename)).filter(d => !isMissingHostModule(d))
     : program.getSemanticDiagnostics().filter(d => structuralErrors.has(d.code));
   const diagnostics = [...program.getSyntacticDiagnostics(), ...semanticDiagnostics];
@@ -118,6 +125,8 @@ for (const [id, code] of Object.entries(sources)) {
   assert(!/^```/m.test(code), `${id} contains Markdown fences`);
   assert(!/from ["']\.\/(?:config|order-types|build-order|sign-order|types)["']/.test(code), `${id} retains an included-module import`);
 }
-if (!process.exitCode) console.log(sdkRoot
+if (!process.exitCode) console.log(published
+  ? "All four downloads and documented SDK members passed against the pinned published Spot packages."
+  : sdkRoot
   ? `All ${Object.keys(sources).length} downloads and documented SDK imports/client members pass source-contract checks against ${sdkRoot}. External host adapters still require validation in the consuming application.`
   : `All ${Object.keys(sources).length} downloads pass syntax, binding, and included-import checks. Host/package dependency checks require the consuming application.`);

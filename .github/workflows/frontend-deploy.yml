@@ -7,6 +7,10 @@ on:
     paths:
       - "app/**"
       - "components/**"
+      - "content/**"
+      - "lib/**"
+      - "features/**"
+      - "scripts/**"
       - "README.md"
       - "package.json"
       - "yarn.lock"
@@ -14,6 +18,17 @@ on:
       - "tsconfig.json"
       - "eslint.config.mjs"
       - "vercel.json"
+      - ".github/workflows/frontend-deploy.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "content/**"
+      - "lib/**"
+      - "features/**"
+      - "scripts/**"
+      - "package.json"
+      - "yarn.lock"
       - ".github/workflows/frontend-deploy.yml"
   workflow_dispatch:
     inputs:
@@ -30,7 +45,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable && yarn install --frozen-lockfile
+      - run: npm ci --prefix scripts/sdk-fixture --ignore-scripts
+      - run: yarn lint && yarn typecheck
+      - run: node scripts/check-integration-downloads.mjs --published
+
   resolve-targets:
+    needs: verify
+    if: github.event_name != 'pull_request'
     name: Resolve frontend deploy targets
     runs-on: ubuntu-latest
     outputs:

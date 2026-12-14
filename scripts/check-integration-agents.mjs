@@ -20,7 +20,6 @@ const { fetchPartnerDocumentationConfig } = partnerModule;
 const guides = loadGuides();
 const origin = 'https://integration-docs.example';
 const siteUrl = new URL(`${origin}/preview?unrelated=private-value#old-step`);
-const routes = new Set(guides.map(guide => `${guide.route}.md`));
 const expectedSkillPaths = {
   'swap-shared': ['spot-ui/dist/integration-skills/spot-swap-integration/SKILL.md'],
   swap: ['spot-ui/dist/integration-skills/spot-swap-integration/SKILL.md'],
@@ -56,15 +55,7 @@ const prompts = new Map();
 
 for (const guide of guides) {
   const prompt = buildIntegrationAgentPrompt({ guide, siteUrl, partnerConfig });
-  const references = [...prompt.matchAll(/^- (https?:\/\/\S+)$/gm)].map(match => new URL(match[1]));
-  assert(references.length, `${guide.id}: missing complete Markdown references`);
-  assert(references.some(url => url.pathname === `${guide.route}.md`), `${guide.id}: missing its canonical Markdown guide`);
-  for (const reference of references) {
-    assert.equal(reference.origin, origin, `${guide.id}: references must use the configured public origin`);
-    assert(routes.has(reference.pathname), `${guide.id}: unknown documentation route ${reference.pathname}`);
-    assert.equal(reference.search, '', `${guide.id}: unrelated base query leaked into reference`);
-    assert.equal(reference.hash, '', `${guide.id}: reference must cover the whole guide`);
-  }
+  assert(prompt.includes(buildIntegrationInstructionsUrl({ guide, siteUrl, partnerConfig })), `${guide.id}: missing scoped handoff`);
   assert(!/\/Users\/|\bfile:\/\/|https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])/.test(prompt), `${guide.id}: local source path or origin leaked into prompt`);
   assert(!prompt.includes('private-value'), `${guide.id}: unrelated query leaked into prompt`);
   if (guide.product === 'perps') {
@@ -324,9 +315,7 @@ try {
     assert.equal(localUrl.pathname, `${guide.route}/llms.txt`);
     assert(!localUrl.toString().includes('private-value'), `${guide.id}: unrelated query leaked into local share link`);
     const localPrompt = buildIntegrationAgentPrompt({ guide, siteUrl: localSiteUrl, partnerConfig });
-    const localReferences = [...localPrompt.matchAll(/^- (https?:\/\/\S+)$/gm)].map(match => new URL(match[1]));
-    assert(localReferences.length, `${guide.id}: local prompt is missing references`);
-    assert(localReferences.every(reference => reference.origin === localOrigin), `${guide.id}: local prompt must use local Markdown references`);
+    assert(localPrompt.includes(localUrl.toString()), 'Local prompt must link to the scoped reference code');
     const localResponse = await canonicalRoute.GET(new Request(localUrl), { params: Promise.resolve(params) });
     assert.equal(localResponse.status, 200, `${guide.id}: local instructions failed`);
     const localDocument = await localResponse.text();

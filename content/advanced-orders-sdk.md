@@ -6,7 +6,9 @@ The same SDK also provides [Spot quotes and swaps](/swap). Reuse one partner- an
 
 Follow this guide from setup to create one order, find it in history, track its fills, and cancel an open order. An accepted order may execute later; creation is not fill completion.
 
-## Quickstart
+## Integration Setup
+
+Start with [Preview your first TWAP](/advanced-orders/shared#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
 
 ### TypeScript SDK Example
 
@@ -21,7 +23,7 @@ Before starting, have these app values ready:
 - A connected wallet account/provider and RPC client on the same chain.
 - Input/output token addresses and decimals, plus the chain’s wrapped-native token.
 - The raw input-token balance, gas balance, a current quote for the full input amount, and token USD prices.
-- The SDK’s `Partners` member for your confirmed Spot partner. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `Partners.External` while awaiting confirmation. Client initialization must succeed for that partner and chain before submission.
+- The confirmed Spot partner ID string for the selected chain. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. Client initialization must succeed for that partner and chain before submission.
 
 Install the SDK using the commands below and reuse your existing wallet provider or library.
 
@@ -29,7 +31,7 @@ Build one `calculateOrder()` adapter, one guarded confirmation handler, and a hi
 
 ### Implementation Order
 
-Install `@orbs-network/spot-ui`, create one client for your existing DEX partner (or `Partners.External`) and connected chain, derive the form from current DEX inputs, then prepare, sign, and submit one immutable attempt. Use the same partner and chain for history and cancellation.
+Install `@orbs-network/spot-ui`, create one client for your existing DEX partner (or `"external"`) and connected chain, derive the form from current DEX inputs, then prepare, sign, and submit one immutable attempt. Use the same partner and chain for history and cancellation.
 
 The client resolves protocol configuration and prepares the signing payload. Your app sends wrapping/approval transactions, waits for successful receipts, requests the signature, and tracks the accepted order through history. Keep the account, chain, and partner consistent throughout an attempt.
 
@@ -51,7 +53,7 @@ Read the installed version-matched `node_modules/@orbs-network/spot-ui/dist/inte
 
 `createClient(partner, chainId)` validates support, fetches and validates the current RePermit configuration, and returns a new frozen client bound to that exact partner and chain.
 
-Import `createClient` and `Partners` from `@orbs-network/spot-ui`, then call `const client = await createClient(Partners.External, chain.id)` inside your async operation. Use the connected wallet's chain and use `Partners.External` (`"external"`) or the partner provided by the Orbs team. The submission, history, and cancellation examples below include this call directly.
+Import `createClient` from `@orbs-network/spot-ui`, then call `const client = await createClient("external", chain.id)` inside your async operation. Use the connected wallet's chain and use `"external"` or the partner provided by the Orbs team. The submission, history, and cancellation examples below include this call directly.
 
 `createClient()` returns a new client while sharing validated configuration and in-flight requests through a bounded 60-second cache. Reuse clients or initialization promises in your host data layer by partner and chain; allow failed initialization to be retried.
 
@@ -61,14 +63,14 @@ The client exposes these read-only configuration values and operations:
 
 | Member | What it represents |
 | --- | --- |
-| `client.partner` | The `Partners` value used for configuration and configured history requests. |
+| `client.partner` | The partner ID string used for configuration and configured history requests. |
 | `client.chainId` | The EVM chain captured by this client. Create a new client when the wallet chain changes. |
 | `client.apiUrl` | The trusted order-service endpoint captured at initialization. |
 | `client.rePermitData` | The validated, trusted RePermit configuration, including the EIP-712 domain/types, base order, and protocol addresses. Treat it as read-only. |
 | `client.spenderAddress` | The RePermit verifying contract. Use it for ERC-20 allowance and approval; it is also the v2 cancellation contract. |
 | `client.exchangeAddress` | The configured exchange adapter used for order execution; it is not a v2 history query parameter. |
 | `client.getQuote(params)` | Fetches one Spot quote for exactly one raw `inAmount` or `outAmount` using this client's partner and chain. Advanced form market data should describe the complete current input. |
-| `client.prepareSwap({ quote, account, signal })` | Reuses or refreshes a reviewed swap quote, checks its protected minimum, and prepares fresh signing data. See [Swap](/swap). |
+| `client.prepareSwap({ quote, account, signal })` | Builds signing data from the exact supplied quote after the host checks freshness and the reviewed minimum. See [Swap](/swap). |
 | `client.prepareOrder(params)` | Converts a submittable form snapshot into the exact protocol order, signing request, approval request, and fresh timestamps. It performs no wallet or network operation. |
 | `preparedOrder.signingRequest` | Contains `signerAddress` and `typedData` for the host wallet to sign. The client does not expose a `signOrder()` method. |
 | `client.submitOrder(preparedOrder.order, signature)` | Submits the exact signed protocol `order` and signature once and returns a normalized `Order`. |
@@ -281,10 +283,10 @@ Treat one click as one immutable attempt and reject concurrent submissions. Capt
 
 This is a plain browser TypeScript example. It creates the Viem clients once at module scope from the active chain and injected wallet provider, while the host passes the connected account with the current order inputs. Replace the example Polygon chain with the chain selected in the wallet.
 
-Create the SDK client with the active chain and your partner before preparing the order. Use `Partners.External` (`"external"`) or the partner provided by the Orbs team.
+Create the SDK client with the active chain and your partner before preparing the order. Use `"external"` or the partner provided by the Orbs team.
 
 ```typescript
-import { createClient, Partners, type CalculatedOrderForm, type Order, type Token } from "@orbs-network/spot-ui";
+import { createClient, type CalculatedOrderForm, type Order, type Token } from "@orbs-network/spot-ui";
 import { createPublicClient, createWalletClient, custom, erc20Abi, http, parseAbi, type Address, type Hash } from "viem";
 import { polygon } from "viem/chains";
 
@@ -319,8 +321,8 @@ export async function submitAdvancedOrder({
   const tokenAddress = (inputIsNative ? wrappedNativeToken : inputToken).address as Address;
   const outputTokenAddress = outputToken.address;
 
-  // Use Partners.External, or the partner provided by the Orbs team.
-  const client = await createClient(Partners.External, chain.id);
+  // Use "external", or the partner provided by the Orbs team.
+  const client = await createClient("external", chain.id);
   // Read allowance before opening the first wallet prompt.
   const alreadyApproved = await hasAllowance(account, tokenAddress, client.spenderAddress, amount);
   if (inputIsNative) await wrapNativeToken(account, tokenAddress, amount);
@@ -406,7 +408,7 @@ Return the wallet's original `0x`-prefixed EIP-712 signature. Do not split it in
 
 This step loads order history and cancels a selected order. Use the connected wallet's chain for both operations.
 
-Both examples call the SDK's `createClient()` directly. Use `Partners.External` (`"external"`) or the partner provided by the Orbs team, and use the same partner for submission, history, and cancellation.
+Both examples call the SDK's `createClient()` directly. Use `"external"` or the partner provided by the Orbs team, and use the same partner for submission, history, and cancellation.
 
 The examples use the active `chain` from your wallet setup. Cancellation also uses the connected `walletClient` and `waitForSuccessfulReceipt`, which must wait for the transaction receipt and reject if the transaction reverted.
 
@@ -415,12 +417,12 @@ The examples use the active `chain` from your wallet setup. Cancellation also us
 Initialize the client with the same partner and chain used for submission. The client queries order-sink v2 and the older order-sink service by default, using its partner ID as `exchange` and its chain. Do not construct history URLs yourself or add a page-fetching loop for the configured v2 lookup. The public `page` and `limit` options apply only to legacy TWAP history. Set `getv1orders: false` to omit the older order-sink service, or `legacyOrders: false` to omit legacy TWAP subgraphs; both default to `true`. `client.getOrders()` returns `{ orders, legacyLoaded }`; `legacyLoaded` is true only when a configured and requested legacy TWAP source succeeded, and false also covers a disabled or unavailable source. Omit `account` to query all wallets for this client's partner and chain.
 
 ```typescript
-import { createClient, Partners } from "@orbs-network/spot-ui";
+import { createClient } from "@orbs-network/spot-ui";
 import type { Address } from "viem";
 
 export async function fetchOrders(account: Address, signal?: AbortSignal) {
-  // Use Partners.External, or the partner provided by the Orbs team.
-  const client = await createClient(Partners.External, chain.id);
+  // Use "external", or the partner provided by the Orbs team.
+  const client = await createClient("external", chain.id);
   return client.getOrders({ account, signal });
 }
 ```
@@ -432,12 +434,12 @@ Destructure `const { orders, legacyLoaded } = await fetchOrders(account)` for th
 Pass the selected order returned by `fetchOrders()` to a client initialized with the same partner and chain.
 
 ```typescript
-import { createClient, Partners, type Order } from "@orbs-network/spot-ui";
+import { createClient, type Order } from "@orbs-network/spot-ui";
 import type { Address } from "viem";
 
 export async function cancelSelectedOrder(order: Order, account: Address) {
-  // Use Partners.External, or the partner provided by the Orbs team.
-  const client = await createClient(Partners.External, chain.id);
+  // Use "external", or the partner provided by the Orbs team.
+  const client = await createClient("external", chain.id);
   const request = client.getCancelOrderRequest(order);
   const txHash = await walletClient.writeContract({
     address: request.contractAddress as Address,
@@ -457,7 +459,7 @@ export async function cancelSelectedOrder(order: Order, account: Address) {
 
 ## Operational Checklist
 
-- Use the partner enum supplied by Orbs; otherwise use `Partners.External`.
+- Use the confirmed partner ID string; otherwise use `"external"`.
 - Confirm support by initializing `createClient(partner, chainId)` and surface configuration failures.
 - Keep the existing DEX controls, state, current quote, wallet, chain metadata, routing, and translations.
 - Derive one `CalculatedOrderForm` from current inputs; never mirror it into editable state.

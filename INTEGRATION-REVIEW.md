@@ -1,5 +1,11 @@
 # Integration Documentation Review
 
+## Swap execution and partner setup · 14 December 2026
+
+Reviewed exact-quote preparation and account history against Spot UI `68780da091500130c61abcb5c0243ee857fd9a11` (source manifests core 2.2.14 and React 2.2.12). The published fixture targets core 2.2.15 and React 2.2.13 for string partner IDs. Verified the reference app’s 60-second policy in `orbs-spot/lib/swap/quote-review.ts` at `e80abaebe1c41c12ba5ad0e92989a89143b14d80` and the separate Perps routing and DEX ID rules in the Perpetual Hub API skill at `3227a32df37657fcf0d412b2bc39810d45596db3`.
+
+Verified all four downloads against both the source checkout and the pinned published packages. The sample Polygon quote returned output and minimum amounts, and the local TWAP preview returned four trades of 25 each. Browser search opened the withdrawal cooldown subsection. Submission and recovery checks used fixtures.
+
 ## Portal onboarding review · 3 December 2026
 
 Reviewed Spot partner setup and Perps affiliate attribution against `orbs-network/agent-skills` at `ccc05430abe69e34617d03918b4a11dfa3fdd65e`. The guides link to the [Orbs Launch Portal](https://launch.orbs.network/). Spot uses the confirmed partner ID or the external fallback. Perps uses `global` for routing and signing, and sends the normalized Affiliate ID in the referral check and the wallet-authorized link. The Perps typed-data fields were also checked against the backend’s `buildLinkReferralCodeTypedData`.
@@ -18,7 +24,7 @@ The two commits since the previous review at `2471c5d45bd61dd5773b4c446397c56c7e
 - Quotes use `client.getQuote` or standalone `getQuote` with exactly one of `inAmount` and `outAmount`. An output target resolves server-side to the fixed spend in `quote.request.inAmount`, retaining `quote.requestedOutAmount`. Route comparison and review preserve `minimumAmountOut` unchanged; `dexMinAmountOut` is an input-only local comparison threshold.
 - Standalone `getTokenUsd({ tokenAddress, chainId, signal })` returns full-precision USD per token without client initialization or SDK caching. Synchronous `getSwapSlippage({ amountUsd, slippage })` consumes host-computed trade USD value; the host owns pricing fallback and automatic/custom policy.
 - Swap wallet orchestration belongs to the host. Confirm wrapping and sufficient allowance, call `client.prepareSwap({ quote, account, signal })`, sign its exact EIP-712 payload inline, and call `client.submitSwap(prepared.order, originalSignature, { signal })`.
-- Preparation reuses a quote with a valid receipt age through 20 seconds or refreshes the exact request. A lower minimum requires fresh review; swaps expire three minutes after final preparation. Freeze the final prepared quote in the review before signing.
+- The host checks quote age after wrapping and approval and refreshes the same fixed spend if stale. Preparation uses the supplied quote. A lower minimum requires fresh review; swaps expire three minutes after final preparation. Freeze the final prepared quote in the review before signing.
 - Swap preparation converts the reviewed percentage to signed integer basis points in `witness.slippage`, replacing the former fixed 500 bps rule: `0.5` percent becomes `50` bps and `2.345` percent rounds to `235` bps. The quoted minimum remains unchanged in `witness.output.limit`. Direct quote/preparation slippage may be zero; the optional automatic-policy helper still requires a positive baseline.
 - Submission returns an accepted order. The host retains the signed intent and accepted/latest order, polls `client.getOrder`, and shows swap success only for `OrderStatus.Completed`. Missing lookup results and uncertain acceptance require reconciliation before another execution or fallback.
 - React swaps use SDK exports without a provider. `AdvancedOrdersProvider` supports only `OrderType.TWAP`, `LIMIT`, `STOP_LOSS`, and `TAKE_PROFIT`; `OrderVariant` identifies detailed protocol/history variants.

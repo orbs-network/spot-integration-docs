@@ -2,7 +2,27 @@
 
 Use **Orbs Spot** to quote and execute token swaps on the same chain. Spot also powers [Advanced Orders](/advanced-orders/shared), so both features share the SDK, partner configuration, token permissions, signing, and order service.
 
-Read the product and setup requirements below, then follow the [TypeScript SDK guide](/swap). Your **host app** is the application you are adding Spot to; it supplies wallet access, tokens, balances, and the user interface.
+Start with a read-only quote. Your host app supplies wallet access when you add execution.
+
+## Get your first quote
+
+Install `@orbs-network/spot-ui@2.2.15` and request a Polygon quote for one native USDC in wrapped ETH. The preview address can request quotes without connecting a wallet.
+
+```ts
+import { getQuote } from "@orbs-network/spot-ui";
+
+// Polygon preview configuration
+const quote = await getQuote({
+  partner: "external", chainId: 137,
+  inToken: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+  outToken: "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+  inAmount: "1000000", slippage: 0.5,
+  user: "0x0000000000000000000000000000000000000001",
+});
+console.log(quote.netAmountOut, quote.minimumAmountOut);
+```
+
+Both results are output-token base units. Continue with the [TypeScript SDK](/swap) for review, signing, and settlement. React hosts can use the same calls from `@orbs-network/spot-react`.
 
 ## Product Overview
 
@@ -104,10 +124,9 @@ For an existing `@orbs-network/liquidity-hub-sdk` swap path, also follow the mig
 1. Initialize and reuse the client for the selected partner and chain.
 2. Request one quote for the full input or output target. Review the resolved fixed input; compare protected minima when another matching route is available.
 3. Check allowance for `client.spenderAddress`, confirm host wrapping and approval when needed, then read allowance again.
-4. Call `client.prepareSwap({ quote, account, signal })`, freeze the final quote in the review, and sign its unmodified `signingRequest.typedData` using `signerAddress`.
-5. Submit the exact `prepared.order` and original signature with `client.submitSwap`. Retain the accepted order and poll `client.getOrder({ orderId, signal })` through the host's existing status service. Show success after `OrderStatus.Completed`.
-
-The SDK reuses quotes within its default 20-second window or refreshes their resolved fixed input before signing, including for output targets. It never increases spending. A lower refreshed minimum requires another review. Swaps expire three minutes after final preparation, after wrapping and approval. The reviewed quote percentage sets signed `witness.slippage` in integer basis points, and the quoted minimum remains unchanged in signed `witness.output.limit`. The SDK owns quote and prepared-order validation; the host owns wallet actions, receipt confirmation, context checks, duplicate guards, and polling.
+4. Check freshness after those receipts. The SDK helper defaults to 20 seconds and the Spot reference app uses 60 seconds. If stale, refresh the same resolved fixed input. Return to review for a lower minimum.
+5. Pass the accepted quote to `client.prepareSwap({ quote, account, signal })`. Check the exact prepared quote, signed spend, and minimum before opening the wallet. Sign its unmodified typed data with `signerAddress`.
+6. Persist the signed attempt. Check its signed deadline, submit once and retain the accepted order. Poll its ID through settlement.
 
 ### Wallet Actions and Completion
 
@@ -116,7 +135,7 @@ The SDK reuses quotes within its default 20-second window or refreshes their res
 | Fetch quote | HTTP, no wallet prompt | Current inputs and a validated quote. |
 | Wrap native input, if needed | Wallet transaction | Successful receipt. |
 | Approve configured spender, if needed | ERC-20 wallet transaction | Successful receipt and confirmed sufficient allowance. |
-| Final preparation | SDK refresh and order construction | The reviewed minimum remains protected. |
+| Final preparation | Host freshness check and SDK order construction | The reviewed minimum remains protected. |
 | Sign | EIP-712 signature | Original signature and the exact matching order. |
 | Submit | Order-service request | Retain the accepted order snapshot; acceptance is pending execution. |
 | Track | Serial order lookups | `OrderStatus.Completed` before displaying swap success. |
@@ -125,9 +144,9 @@ The execution account signs and receives the output. A quote may use a disconnec
 
 ### Recovery State to Retain
 
-Store confirmed transaction hashes, the prepared order, original signature, and accepted/latest order at app/store scope so recovery survives a dialog closing. `client.getOrder` makes one lookup using the client's captured chain and endpoint. A missing result can mean indexing is pending; keep tracking until a known terminal result or an explicit host timeout policy.
+Store confirmed transaction hashes, the prepared order, original signature, and accepted/latest order in durable, account- and chain-scoped host storage so recovery survives a page reload. `client.getOrder` makes one lookup using the client's captured chain and endpoint. A missing result can mean indexing is pending; keep tracking until a known terminal result or an explicit host timeout policy.
 
-A submission timeout may occur after acceptance. Reconcile that intent before submitting again or using a DEX fallback. Stopping tracking does not cancel an order. Keep the app loading through settlement. Quote displays may update through wrapping and approval; freeze the final prepared quote before signing.
+Show **submission unknown** after a timeout. Match the original signature in v2 history on the captured partner and chain, then save the accepted order ID. Show **accepted/pending** until the service reports **filled**, **cancelled**, or **expired**. Keep another submission and any DEX fallback blocked while the original outcome is unresolved. Stopping tracking does not cancel an order. Keep the app loading through settlement. Quote displays may update through wrapping and approval; freeze the final prepared quote before signing.
 
 ### Native Input
 
@@ -143,7 +162,7 @@ Quote USD totals are optional decimal strings for the complete amount. Standalon
 
 ### Partner Configuration
 
-Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/), or use your existing confirmed Spot partner ID. Select the matching `Partners` enum member in the SDK. Use `Partners.External` until you have a confirmed ID. `await createClient(partner, chainId)` resolves the spender, signing data, and adapter for that pair.
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/), or use your existing confirmed Spot partner ID. Pass that ID as a string on its confirmed chain. Use `"external"` until you have a confirmed ID. `await createClient(partner, chainId)` resolves the spender, signing data, and adapter for that pair.
 
 The SDK uses order-sink v2 for quotes and signed orders. Client configuration, quoting, submission, and lookups use the captured service; URL query parameters in your page do not select another backend.
 

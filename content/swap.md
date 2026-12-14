@@ -2,7 +2,7 @@
 
 Add token swaps with **Orbs Spot**, using the same SDK as [Advanced Orders](/advanced-orders/shared). Your app supplies its form, wallet, receipt handling, and progress UI; the SDK provides quotes, signing payloads, submission, and status lookups.
 
-The flow is: initialize a client, fetch a quote, confirm wrapping and allowance, prepare and sign the order, submit it, then track its fills.
+To try a read-only request, start with [Get your first quote](/swap/shared#get-your-first-quote). For execution, initialize a client, fetch a quote, confirm wrapping and allowance, prepare and sign the order, submit it, then track its fills.
 
 ## Install and Initialize
 
@@ -10,15 +10,15 @@ The flow is: initialize a client, fetch a quote, confirm wrapping and allowance,
 npm install @orbs-network/spot-ui
 ```
 
-Create a client for your partner and connected chain, then reuse it:
+The examples target published `@orbs-network/spot-ui@2.2.15` (React re-exports in `@orbs-network/spot-react@2.2.13`). Create a client for your partner and connected chain, then reuse it:
 
 ```ts
-import { createClient, Partners } from "@orbs-network/spot-ui";
+import { createClient } from "@orbs-network/spot-ui";
 
-const client = await createClient(Partners.External, 137);
+const client = await createClient("external", 137);
 ```
 
-Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use your existing confirmed ID. Select its matching `Partners` value and the connected chain. Use `Partners.External` while awaiting confirmation. `createClient` loads and validates the protocol configuration, including the approval spender and signing data. If configuration is unavailable, resolve it with [Orbs support](https://t.me/dTWAPSupportGroup).
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use your existing confirmed ID. Pass the confirmed partner ID as a string for the selected chain. For example, if the Portal confirms `my-dex` on Polygon, initialize with `createClient("my-dex", 137)`. Use `"external"` while awaiting confirmation. `createClient` loads and validates the protocol configuration, including the approval spender and signing data. If configuration is unavailable, resolve it with [Orbs support](https://t.me/dTWAPSupportGroup).
 
 Your app supplies wallet access, token metadata, balances, and the chain's wrapped-native-token address. React apps can import the same public SDK functions and types through `@orbs-network/spot-react`. Swaps use these client methods without a provider; `AdvancedOrdersProvider` is for TWAP, limit, stop-loss, and take-profit forms.
 
@@ -103,19 +103,19 @@ Copy the displayed example as `submit-swap.ts`. It uses the host's wallet servic
 ```ts
 import { executeSpotSwap, type SwapAttempt } from "./submit-swap";
 
-// Store at app scope for this review; keep it when a modal closes.
-const attempt: SwapAttempt = {};
-const acceptedOrder = await executeSpotSwap({
-  client,
-  quote,
-  account,
-  wallet,
-  nativeInput,
-  attempt,
-  signal,
-  assertCurrent: assertCapturedReviewIsCurrent,
-  onPrepared: freezePreparedQuoteInReview,
-});
+// Load by review ID under the host execution lock, including after reload.
+const attempt: SwapAttempt = await attemptStore.load(reviewId) ?? {};
+if (attempt.signature) {
+  await updateSwapStatus(attempt); // Resume the signed attempt after reload.
+} else {
+  await executeSpotSwap({
+    client, quote, account, wallet, nativeInput, attempt, signal,
+    assertCurrent: assertCapturedReviewIsCurrent,
+    saveAttempt: snapshot => attemptStore.save(reviewId, snapshot),
+    onWeakerQuote: showQuoteForNewReview,
+    onPrepared: freezePreparedQuoteInReview,
+  });
+}
 ```
 
 `executeSpotSwap` resolves at acceptance. It retains `attempt.order` before returning; show a pending result and start your existing order-status polling. Show success and refresh balances only after a lookup returns `OrderStatus.Completed`.
@@ -137,7 +137,9 @@ The host owns live account/chain checks, balances and gas, receipt waiting, prog
 
 ### Prepare, Sign, and Submit
 
-After wallet prerequisites finish, `await client.prepareSwap({ quote, account, signal })` returns `prepared.order`, `signingRequest`, `approvalRequest`, final `quote`, and timestamps. A quote with a valid local receipt age from zero through 20 seconds is reused; older, invalid, or future receipt times refresh the resolved fixed input. For output targets this never repeats the target calculation or increases spending. A lower refreshed minimum throws `QUOTE_MINIMUM_DECREASED` and requires fresh review. Swaps expire three minutes after final preparation.
+After wrapping and approval, the host checks `isQuoteFresh(quote)`. The helper defaults to 20 seconds inclusive. The Spot reference app passes 60 seconds as its own policy. If stale, fetch `client.getQuote({ ...quote.request, signal })` using the same resolved fixed spend, including for an output-target quote. Compare integer base-unit minima. If the refreshed minimum drops, show the new quote and wait for another explicit review. Preserve confirmed wallet steps when restarting.
+
+`prepareSwap` builds from the exact quote supplied. Immediately before signing, check the prepared quote’s identity, receipt age, spend and minimum against the accepted review and the signed amounts. After the wallet returns, check the signed `prepared.order.deadline` in Unix seconds immediately before POST. The order lifetime is three minutes from preparation.
 
 The SDK converts the reviewed DEX percentage to integer basis points in signed `witness.slippage`: `0.5` percent becomes `50` bps, and `2.345` percent rounds to `235` bps. It preserves `prepared.quote.minimumAmountOut` unchanged in `witness.output.limit`. Sign the prepared payload unchanged; do not apply slippage to the minimum again or replace the signed tolerance with a fixed value.
 
@@ -149,7 +151,22 @@ For an existing DEX router, see the [typed router example](https://github.com/or
 
 Use your existing cancellable, serial poller to call `client.getOrder({ orderId: acceptedOrder.id, signal })`. This is one lookup, not a polling helper. `undefined` can mean the order is not indexed yet. Keep loading while the order is open and show success only for `OrderStatus.Completed`; handle `Cancelled` and `Expired` as separate terminal outcomes. A local deadline alone does not establish the service's terminal result.
 
-Retain the prepared order, original signature, confirmed hashes, and accepted/latest order outside transient UI. A submission timeout may occur after acceptance; reconcile the original signed intent before another submission or DEX fallback. Aborting a request or stopping tracking cannot undo a confirmed transaction or cancel an accepted order.
+**Submission unknown → accepted/pending → filled, cancelled, or expired.** Before POST, durably save the signed attempt under its captured review, account, partner and chain. After timeout or reload, call the sample’s `lookupSwapAttempt` with a client for that scope. Without an accepted ID it matches the original signature in v2 account history. Once found, save the order and poll by its full ID. A first match can already be terminal. A missing match, lookup failure, or local deadline leaves the outcome unresolved. Keep replacement submissions and competing DEX routes blocked while the original could still execute. Preserve partial fills when showing terminal outcomes.
+
+Call this status update from the host’s serial poller after submission or reload. On a lookup error, retain the last known state and retry the read.
+
+```ts
+import { lookupSwapAttempt, swapSubmissionStatus, type SwapAttempt } from "./submit-swap";
+
+async function updateSwapStatus(attempt: SwapAttempt) {
+  showStatus(swapSubmissionStatus(attempt.order), attempt.order);
+  const order = await lookupSwapAttempt(client, attempt, signal);
+  if (!order) return;
+  attempt.order = order;
+  await attemptStore.save(reviewId, attempt);
+  showStatus(swapSubmissionStatus(order), order);
+}
+```
 
 ## Errors and Recovery
 
@@ -158,7 +175,9 @@ Let SDK and wallet errors reach your existing error UI. The example does not aut
 | Outcome | App behavior |
 | --- | --- |
 | No quote or quote request failure | Retry through your quote policy or select another route before execution. |
-| `QUOTE_MINIMUM_DECREASED` | Show a fresh quote for another review. |
+| Refreshed minimum decreased | Show a fresh quote for another review. |
+| Prepared quote stale or changed before signing | Stop and return to quote review. |
+| Signed deadline passed before POST | Stop and prepare a new reviewed attempt. |
 | Wallet rejection or failed preparation | Preserve input and confirmed wallet actions; reassess scope before retrying. |
 | Submission timeout or uncertain acceptance | Reconcile the original intent before submitting again or using a DEX fallback. |
 | Cancelled or expired order | Show the terminal result and any fills. |

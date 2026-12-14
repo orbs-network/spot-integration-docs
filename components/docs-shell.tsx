@@ -151,7 +151,7 @@ function getServerHashSnapshot(): string {
 function getStepIndex(guide: Guide, hash: string): number {
   if (!hash) return 0;
   const decodedHash = decodeURIComponent(hash);
-  const requestedId = guide.hashAliases[decodedHash] ?? decodedHash;
+  const requestedId = guide.hashAliases[decodedHash] ?? decodedHash.split("--")[0];
   const index = guide.steps.findIndex((step) => step.id === requestedId);
   return index < 0 ? 0 : index;
 }
@@ -504,7 +504,11 @@ function DocsShellContent({
     : activeStep.content;
   const matchingSearchResults = deferredSearch
     ? searchIndex
-        .filter((entry) => entry.searchText.toLowerCase().includes(deferredSearch))
+        .filter((entry) => deferredSearch.split(/\s+/).every(word => entry.searchText.toLowerCase().includes(word)))
+        .sort((a, b) => {
+          const score = (title: string) => deferredSearch.split(/\s+/).filter(word => title.toLowerCase().includes(word)).length;
+          return score(b.title) - score(a.title);
+        })
     : [];
   const searchResults = matchingSearchResults.slice(0, 10);
   const resources = RESOURCES[activeGuide.id];
@@ -519,7 +523,7 @@ function DocsShellContent({
     activeStep.id,
   );
 
-  const openStep = (step: GuideStep, query = "") => {
+  const openStep = (step: GuideStep, query = "", anchor = step.id) => {
     setHighlightQuery(query);
     setSearch("");
     window.history.pushState(
@@ -528,7 +532,7 @@ function DocsShellContent({
       createPartnerDocumentationHref(
         activeGuide.route,
         partnerRequest,
-        step.id,
+        anchor,
       ),
     );
     window.dispatchEvent(new Event(LOCATION_EVENT));
@@ -556,14 +560,14 @@ function DocsShellContent({
         createPartnerDocumentationHref(
           result.route,
           partnerRequest,
-          result.stepId,
+          result.anchor,
         ),
       );
       return;
     }
 
     const step = activeGuide.steps.find((candidate) => candidate.id === result.stepId);
-    if (step) openStep(step, deferredSearch);
+    if (step) openStep(step, deferredSearch, result.anchor);
   };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -606,13 +610,15 @@ function DocsShellContent({
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      const heading = hash.includes("--") && document.getElementById(hash);
+      if (heading) { heading.scrollIntoView(); return; }
       window.scrollTo({ behavior: "auto", left: 0, top: 0 });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeGuide.id, activeStep.id]);
+  }, [activeGuide.id, activeStep.id, hash]);
 
   useEffect(() => {
-    if (!highlightQuery) return;
+    if (!highlightQuery || hash.includes("--")) return;
     const frame = window.requestAnimationFrame(() => {
       contentRef.current
         ?.querySelector<HTMLElement>('[data-search-highlight="true"]')
@@ -624,7 +630,7 @@ function DocsShellContent({
         });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeStep.id, highlightQuery]);
+  }, [activeStep.id, highlightQuery, hash]);
 
   return (
     <>
@@ -683,13 +689,13 @@ function DocsShellContent({
                       <ul>
                         {searchResults.map((result, resultIndex) => {
                           return (
-                            <li key={`${result.guideId}-${result.stepId}`}>
+                            <li key={`${result.guideId}-${result.anchor}`}>
                               <a
                                 aria-label={`${result.title}, ${result.guideLabel}`}
                                 href={createPartnerDocumentationHref(
                                   result.route,
                                   partnerRequest,
-                                  result.stepId,
+                                  result.anchor,
                                 )}
                                 onClick={(event) => {
                                   if (isModifiedClick(event)) return;
@@ -850,6 +856,7 @@ function DocsShellContent({
             <MarkdownContent
               highlightQuery={highlightQuery}
               markdown={activeStepContent}
+              sectionId={activeStep.id}
               partnerRequest={partnerRequest}
             />
           </article>
@@ -866,7 +873,7 @@ function DocsShellContent({
             <span>
               <strong>Ready to Implement?</strong>
               <small>{activeGuide.product === "perps"
-                ? "Use global as the backend partner and link the trading wallet to your Perps Affiliate ID."
+                ? "New integrations use global. Keep existing routing and link the verified Portal DEX ID as the referral code."
                 : "Use your confirmed Spot partner ID, or external while awaiting confirmation."}</small>
             </span>
             <span className="resource-links">

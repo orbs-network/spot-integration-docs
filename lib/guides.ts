@@ -50,6 +50,7 @@ export interface GuideSearchEntry {
   route: string;
   searchText: string;
   stepId: string;
+  anchor: string;
   stepIndex: number;
   title: string;
 }
@@ -89,7 +90,7 @@ export const GUIDE_SOURCES = [
     route: "/swap/shared",
     segments: ["swap", "shared"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "Overview & Setup",
   },
   {
@@ -111,7 +112,7 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/shared",
     segments: ["advanced-orders", "shared"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "Overview & Setup",
   },
 
@@ -150,24 +151,25 @@ export const GUIDE_SOURCES = [
     route: "/swap",
     segments: ["swap"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "TypeScript SDK",
   },
   {
     description: "Connect your app to a provider and focused React hooks",
     fileName: "advanced-orders-react.md",
     hashAliases: {
+      quickstart: "integration-setup",
       callbacks: "show-execution-progress",
       history: "order-history-and-cancellation",
-      install: "quickstart",
-      "install-the-react-package": "quickstart",
-      "install-the-react-packages": "quickstart",
+      install: "integration-setup",
+      "install-the-react-package": "integration-setup",
+      "install-the-react-packages": "integration-setup",
       "integration-model": "configure-advancedordersprovider",
       "lifecycle-and-reset": "show-execution-progress",
       "order-history": "order-history-and-cancellation",
       "order-history-details-fills-and-cancellation": "order-history-and-cancellation",
-      overview: "quickstart",
-      prerequisites: "quickstart",
+      overview: "integration-setup",
+      prerequisites: "integration-setup",
       "package-guardrails-and-escape-hatches": "order-history-and-cancellation",
       "advanced-orders-provider": "configure-advancedordersprovider",
       "configure-spotprovider": "configure-advancedordersprovider",
@@ -180,7 +182,7 @@ export const GUIDE_SOURCES = [
       "submit-modal-and-lifecycle": "submit-and-track-execution",
       "build-the-form-with-usespot": "build-with-focused-hooks",
       wallet: "implement-wallet-interactions",
-      "install-the-react-sdk": "quickstart",
+      "install-the-react-sdk": "integration-setup",
       "check-provider-inputs": "configure-advancedordersprovider",
       "add-schedule-and-trigger-controls": "build-with-focused-hooks",
       "assemble-the-order-form": "build-with-focused-hooks",
@@ -196,26 +198,27 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/react",
     segments: ["advanced-orders", "react"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "React SDK",
   },
   {
     description: "Calculate and submit orders without React",
     fileName: "advanced-orders-sdk.md",
     hashAliases: {
+      quickstart: "integration-setup",
       calculate: "calculate-the-order-form",
       cancel: "fetch-and-cancel-orders",
-      client: "quickstart",
+      client: "integration-setup",
       create: "prepare-and-submit-an-order",
       "fetch-orders": "fetch-and-cancel-orders",
       history: "fetch-and-cancel-orders",
-      install: "quickstart",
+      install: "integration-setup",
       orders: "fetch-and-cancel-orders",
-      "choose-the-right-integration": "quickstart",
-      overview: "quickstart",
+      "choose-the-right-integration": "integration-setup",
+      overview: "integration-setup",
       submit: "prepare-and-submit-an-order",
-      "install-the-typescript-sdk": "quickstart",
-      "initialize-the-client": "quickstart",
+      "install-the-typescript-sdk": "integration-setup",
+      "initialize-the-client": "integration-setup",
       "validate-form-inputs": "calculate-the-order-form",
       "cancel-order": "fetch-and-cancel-orders",
       "end-to-end-acceptance-run": "operational-checklist",
@@ -227,13 +230,14 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/typescript",
     segments: ["advanced-orders", "typescript"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "TypeScript SDK",
   },
   {
     description: "Build, sign, and submit orders without an Orbs SDK",
     fileName: "advanced-orders-direct.md",
     hashAliases: {
+      quickstart: "integration-setup",
       allowance: "create-order",
       "cancel-order": "cancel-order-sink-orders",
       "core-setup": "create-order",
@@ -242,8 +246,8 @@ export const GUIDE_SOURCES = [
       "build-the-order": "create-order",
       "generated-order-fields": "create-order",
       "fetch-partner-config": "fetch-config",
-      overview: "quickstart",
-      prerequisites: "quickstart",
+      overview: "integration-setup",
+      prerequisites: "integration-setup",
       "output-limit-and-trigger-rules": "create-order",
       "protocol-reference": "create-order",
       sign: "create-order",
@@ -260,7 +264,7 @@ export const GUIDE_SOURCES = [
     route: "/advanced-orders/direct",
     segments: ["advanced-orders", "direct"],
     stepOrder: [
-      "quickstart",
+      "integration-setup",
       "fetch-config",
       "strategy-recipes",
       "create-order",
@@ -268,7 +272,7 @@ export const GUIDE_SOURCES = [
       "cancel-order-sink-orders",
       "operational-checklist",
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "API Only",
   },
 
@@ -283,7 +287,7 @@ export const GUIDE_SOURCES = [
     route: "/perps/api",
     segments: ["perps", "api"],
     stepOrder: [],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-14",
     variantLabel: "Direct API",
   },
 ] as const satisfies readonly GuideSource[];
@@ -402,17 +406,20 @@ export function createGuideSearchIndex(
   return guides.flatMap((guide) => {
     const introduction = `${guide.intro}\n\n${guide.introReference}`.trim();
 
-    return guide.steps.map((step, stepIndex) => ({
-      guideId: guide.id,
-      guideLabel: guide.label,
-      route: guide.route,
-      searchText: normalizeSearchText(
-        `${step.title}\n${stepIndex === 0 ? introduction : ""}\n${step.content}`,
-      ),
-      stepId: step.id,
-      stepIndex,
-      title: step.title,
-    }));
+    return guide.steps.flatMap((step, stepIndex) => {
+      const content = step.content.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, "");
+      const sections = content.split(/^(?=#{3,4} )/m);
+      return sections.map((section, index) => {
+        const heading = section.match(/^#{3,4} (.+)/)?.[1];
+        const anchor = heading ? `${step.id}--${slugify(heading)}` : step.id;
+        const title = heading ? `${step.title} · ${heading}` : step.title;
+        return {
+          guideId: guide.id, guideLabel: guide.label, route: guide.route,
+          stepId: step.id, stepIndex, anchor, title,
+          searchText: normalizeSearchText(`${title} ${stepIndex === 0 && index === 0 ? introduction : ""} ${section}`),
+        };
+      });
+    });
   });
 }
 
