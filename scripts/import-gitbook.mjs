@@ -5,7 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { getHeadingText, slugify } from "../lib/markdown-plugins.ts";
+import { slugify } from "../lib/markdown-plugins.ts";
+import { getHeadingText } from "../lib/plain-markdown.ts";
 
 const IMAGE_ROUTE = "/images/docs";
 const TAG_PATTERN = /^\{%\s*(\w+)((?:\s+\w+="[^"]*")*)\s*%\}\s*$/;

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { getHeadingText, slugify } from "./markdown-plugins.ts";
-import { toPlainMarkdown } from "./plain-markdown.ts";
+import { slugify } from "./markdown-plugins.ts";
+import { getHeadingText, toPlainMarkdown } from "./plain-markdown.ts";
 
 export type GuideId =
   | "swap-shared"

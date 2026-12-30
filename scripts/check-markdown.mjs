@@ -9,8 +9,8 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
-import { toPlainMarkdown } from "../lib/plain-markdown.ts";
-import { remarkDocsBlocks, remarkHeadingIds } from "../lib/markdown-plugins.ts";
+import { getHeadingText, toPlainMarkdown } from "../lib/plain-markdown.ts";
+import { remarkDocsBlocks, remarkHeadingIds, slugify } from "../lib/markdown-plugins.ts";
 import { convertPage } from "./import-gitbook.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
@@ -82,6 +82,16 @@ assert.equal(
 );
 
 assert.equal(toPlainMarkdown("Text\n\n    :::callout\n"), "Text\n\n    :::callout\n");
+
+assert.equal(
+  toPlainMarkdown(":::callout{type=danger title='Funds at risk'}\nText\n:::"),
+  "> **Funds at risk**\n>\n> Text\n",
+);
+assert.equal(toPlainMarkdown(":::callout{type=danger}\nText\n:::"), "> **Danger**\n>\n> Text\n");
+for (const heading of ["Inputs &amp; outputs", "Use [`SDK`](/swap)s", "1. **In**stall"]) {
+  const [node] = render(`# ${heading}`).children;
+  assert.equal(slugify(getHeadingText(heading)), node.data.hProperties.id, heading);
+}
 
 // GitBook pages convert to the same blocks.
 const gitBookPages = new Map([["guides/other.md", "# Other\n\n## Upgrading from 2.1.x"]]);

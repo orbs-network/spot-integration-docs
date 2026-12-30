@@ -1,10 +1,20 @@
+import { toString } from "mdast-util-to-string";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+
 import { CALLOUT_LABELS, isCalloutType } from "./markdown-plugins.ts";
 
 const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/;
 const BLOCK_PATTERN = /^ {0,3}:{3,}\s*([a-z]*)\s*(?:\{(.*)\})?\s*$/;
 
 function readAttribute(attributes: string | undefined, name: string): string | undefined {
-  return attributes?.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
+  const match = attributes?.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s"']+))`));
+  return match?.[1] ?? match?.[2] ?? match?.[3];
+}
+
+/** Heading text as the page shows it, so anchors built from it match the rendered IDs. */
+export function getHeadingText(heading: string): string {
+  return toString(unified().use(remarkParse).parse(`# ${heading}`));
 }
 
 function getBlockLabel(name: string, attributes: string | undefined): string | undefined {
