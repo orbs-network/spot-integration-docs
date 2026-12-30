@@ -4,7 +4,7 @@ Standalone documentation for integrating Orbs products into an existing DEX or s
 
 ## Products
 
-- **Swap (Orbs Spot)** exchanges tokens on the same chain using a Spot quote and a signed order. Compare its protected minimum output with an existing DEX route, submit the selected order, and track it until filled. See the [Swap product overview](content/swap/shared.md#product-overview).
+- **Swap (Orbs Spot)** exchanges tokens on the same chain using a Spot quote and a signed order. Compare its protected minimum output with an existing DEX route, submit the selected order, and track it until filled. See the [Swap product overview](content/dspot/swap-aggregator.md#product-overview).
 - **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/advanced-orders/shared.md#product-overview).
 - **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/dperps/api.md).
 
@@ -69,7 +69,7 @@ SPOT_UI_SOURCE=../spot-ui node scripts/check-integration-downloads.mjs
 
 `yarn check:moved` compares the original guides on `main` with the pages that replaced them, sentence by sentence, and checks that every old heading link still opens a heading. Intended differences are listed in `scripts/moved-content/`. It reads Git history, so it needs a full clone, and it fails if someone edits an original guide on `main` after the move.
 
-Guide content lives in `content/`, and each file's path is its address: `content/swap/shared.md` is `/swap/shared`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
+Guide content lives in `content/`, and each file's path is its address: `content/dspot/swap-aggregator.md` is `/dspot/swap-aggregator`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
 
 Every file starts with frontmatter, which `yarn check:markdown` validates:
 
@@ -78,7 +78,7 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 - `order`: position in the section, unique within it. Leave gaps so pages can be added between others.
 - `updated`: date of the last content change.
 - `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`. Several pages can share one. The first in order stands for the integration on the homepage and in `llms.txt`, and the agent prompt has to list them all.
-- `hashAliases` (optional): old heading IDs and what replaced each one, so existing links keep working. The replacement is a heading ID on the same page, or a page address such as `/swap/shared` or `/swap/shared#fees` when the section moved.
+- `hashAliases` (optional): old heading IDs and what replaced each one, so existing links keep working. The replacement is a heading ID on the same page, or a page address such as `/chains` or `/dspot/integrate/partner-config#fees` when the section moved.
 
 When a page moves, add its old address to `lib/moved-pages.ts`. That redirects the page, its `.md` address and its `llms.txt`.
 
@@ -86,17 +86,17 @@ The pages in `content/dperps/` follow `orbs-network/perpetual-hub/docs/partner-i
 
 ## Documentation endpoints
 
-- `/llms.txt` is a compact index with one title, a quoted summary, and two link lists for integration instructions and documentation. The Swap instructions appear once at their canonical `/swap/llms.txt` URL.
+- `/llms.txt` is a compact index with one title, a quoted summary, and two link lists for integration instructions and documentation. The Swap instructions appear once at their canonical `/dspot/swap-aggregator/typescript-sdk/llms.txt` URL.
 - `/llms-full.txt` contains all canonical guides once, with nested headings and absolute links. Load this file when the full documentation corpus is needed.
 - Each implementation path has a self-contained agent instructions document at `<guide>/llms.txt` (with `<guide>/llm.txt` as an alias). It includes the integration task, setup and implementation requirements, complete relevant guides, and their code examples. Share this URL with a coding agent to start that integration:
-  - Swap: `/swap/llms.txt`
+  - Swap: `/dspot/swap-aggregator/typescript-sdk/llms.txt`
   - Advanced Orders React SDK: `/advanced-orders/react/llms.txt`
   - Advanced Orders TypeScript SDK: `/advanced-orders/typescript/llms.txt`
   - Advanced Orders API Only: `/advanced-orders/direct/llms.txt`
   - Perps Direct API: `/dperps/api/llms.txt`
   - Advanced Orders method selection: `/advanced-orders/shared/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
-  - `/swap/shared/llms.txt` remains available for the Swap overview page; `/swap/llms.txt` is the indexed Swap handoff.
-- Append `.md` to a guide URL to open its raw Markdown source, for example `/swap.md`.
+  - `/dspot/swap-aggregator/llms.txt` remains available for the Swap overview page; `/dspot/swap-aggregator/typescript-sdk/llms.txt` is the indexed Swap handoff.
+- Append `.md` to a guide URL to open its raw Markdown source, for example `/dspot/swap-aggregator/typescript-sdk.md`.
 - `/search-index.json` holds the text that search looks through. The browser fetches it when a reader first opens search.
 - `/sitemap.xml` and `/robots.txt` are generated from the content files.
 

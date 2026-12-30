@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import type { IntegrationGuideSummary } from "@/lib/guides";
+import { getIntegrationAgentReferencePaths } from "@/features/integration-agent/integration-agent";
 import { INTEGRATIONS } from "@/lib/integrations";
 import type { PartnerDocumentationContext } from "@/features/partner-documentation/partner-documentation";
 
@@ -18,12 +19,12 @@ export function DownloadIntegrationButton({guide, partnerConfig}: {guide: Integr
   const download = async () => {
     setStatus("loading");
     try {
-      const [{buildIntegrationTypeScript}, guideMarkdown, sharedMarkdown] = await Promise.all([
+      const otherRoutes = getIntegrationAgentReferencePaths(guide.integration).filter((route) => route !== guide.route);
+      const [{buildIntegrationTypeScript}, ...references] = await Promise.all([
         import("@/lib/integration-download"),
-        fetchMarkdown(`${guide.route}.md`),
-        fetchMarkdown(`/${guide.product}/shared.md`),
+        ...[guide.route, ...otherRoutes].map((route) => fetchMarkdown(`${route}.md`)),
       ]);
-      const sourceText = await buildIntegrationTypeScript(guide, guideMarkdown, sharedMarkdown, window.location.href, partnerConfig);
+      const sourceText = await buildIntegrationTypeScript(guide, references, otherRoutes, window.location.href, partnerConfig);
       const url = URL.createObjectURL(new Blob([sourceText], {type: "text/plain;charset=utf-8"}));
       const anchor = document.createElement("a");
       anchor.href = url; anchor.download = `${guide.integration}-integration.${guide.integration === "advanced-orders-react" ? "tsx" : "ts"}`;

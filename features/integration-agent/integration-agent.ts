@@ -20,17 +20,26 @@ export interface IntegrationAgentPromptParams {
   };
 }
 
+const SWAP_REFERENCES = [
+  "/dspot/swap-aggregator",
+  "/dspot/swap-aggregator/typescript-sdk",
+  "/partner-id",
+  "/dspot/integrate/partner-config",
+  "/chains",
+  "/quickstart/swap",
+] as const;
+
 const PROMPTS = {
   "swap-shared": {
     goal: "Add Orbs Spot token swaps to my existing application.",
-    references: ["/swap/shared", "/swap"],
+    references: SWAP_REFERENCES,
     skill: "spot-swap-integration",
     implementation:
       "Use the TypeScript client flow for any framework; React apps may import the same public client APIs from spot-react without a swap provider. Keep the host's quote competition, resolved auto/custom slippage, wallet, forms, and progress UI. Quote exactly one input amount or output target, then capture the resolved fixed input spend. Implement protected-minimum review, confirmed wrapping/approval, prepareSwap, inline signing, submitSwap, and host-owned getOrder polling. The reviewed quote percentage becomes integer basis points in signed witness.slippage; preserve minimumAmountOut unchanged. Acceptance stays pending until OrderStatus.Completed.",
   },
   swap: {
     goal: "Integrate Orbs Spot swaps using the TypeScript SDK in my existing application.",
-    references: ["/swap/shared", "/swap"],
+    references: SWAP_REFERENCES,
     skill: "spot-swap-integration",
     implementation:
       "Keep the existing router and wallet flow. Use client.getQuote with exactly one inAmount or outAmount, capture its resolved request.inAmount, and preserve minimumAmountOut unchanged; dexMinAmountOut is a local input-only comparison threshold. Reuse the host's resolved auto/custom slippage. Use standalone getTokenUsd for missing USD prices and synchronous getSwapSlippage with host-computed amountUsd when adding automatic policy. Keep effective slippage consistent between display, quote, and final review; the reviewed quote percentage becomes integer basis points in signed witness.slippage. Confirm wrapping and sufficient allowance for client.spenderAddress, then prepareSwap, sign its exact signingRequest, and submitSwap. Retain the signed attempt and accepted order; poll getOrder until OrderStatus.Completed. Reconcile uncertain acceptance before another submission or fallback.",
@@ -143,7 +152,7 @@ export function buildIntegrationAgentPrompt({
     ? undefined
     : partnerConfig
       ? `Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner ?? partnerConfig.partner)}${partnerConfig.chainId === undefined ? "" : `, chainId ${partnerConfig.chainId}`}. Use this scope, fetch its trusted protocol configuration, and confirm support; the selection does not prove activation.`
-      : "Resolve the Spot partner and supported chains from project configuration. Create a Spot partner at https://launch.orbs.network/ if one is needed. Until an ID is confirmed, use external. Verify the partner and chain before submission.";
+      : "Resolve the Spot partner and supported chains from project configuration. Create a Spot partner at https://launch.orbs.network/ if one is needed, and pass its ID as platform with the partner launch. Until an ID is confirmed, use external. Verify the partner and chain before submission.";
   return [
     definition.goal,
     references,

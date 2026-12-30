@@ -52,7 +52,7 @@ function checkDocumentedSdkSource() {
     probes.push(code);
     origins.set(probes.length - 1, origin);
   };
-  for (const guide of ['swap', 'swap/shared', 'advanced-orders/shared', 'advanced-orders/typescript', 'advanced-orders/react']) {
+  for (const guide of ['dspot/swap-aggregator/typescript-sdk', 'dspot/swap-aggregator', 'quickstart/swap', 'advanced-orders/shared', 'advanced-orders/typescript', 'advanced-orders/react']) {
     const relative = `content/${guide}.md`;
     const markdown = fs.readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
     const originAt = offset => `${relative}:${markdown.slice(0, offset).split('\n').length}`;
@@ -65,7 +65,7 @@ function checkDocumentedSdkSource() {
       if (/^(?:tsx?|typescript|jsx?|javascript)(?:\s|$)/.test(language)) {
         const codeOffset = offset + fence.indexOf('\n') + 1;
         addMembers(code, codeOffset);
-        const source = ts.createSourceFile(`${guide.replace('/', '-')}.tsx`, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+        const source = ts.createSourceFile(`${guide.replaceAll('/', '-')}.tsx`, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
         for (const statement of source.statements) {
           if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
               !sdkPackages.has(statement.moduleSpecifier.text)) continue;

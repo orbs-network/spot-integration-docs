@@ -153,9 +153,10 @@ dependencies['@/lib/agent-markdown'] = loadServerModule('lib/agent-markdown.ts',
 const instructionsModule = loadServerModule('lib/integration-instructions.ts', dependencies);
 dependencies['@/lib/integration-instructions'] = instructionsModule;
 const { buildIntegrationInstructions, createIntegrationInstructionsResponse } = instructionsModule;
+const swapReferences = ['/dspot/swap-aggregator', '/dspot/swap-aggregator/typescript-sdk', '/partner-id', '/dspot/integrate/partner-config', '/chains', '/quickstart/swap'];
 const expectedReferences = {
-  'swap-shared': ['/swap/shared', '/swap'],
-  swap: ['/swap/shared', '/swap'],
+  'swap-shared': swapReferences,
+  swap: swapReferences,
   'advanced-orders-shared': ['/advanced-orders/shared', '/advanced-orders/react', '/advanced-orders/typescript', '/advanced-orders/direct'],
   'advanced-orders-sdk': ['/advanced-orders/shared', '/advanced-orders/typescript'],
   'advanced-orders-react': ['/advanced-orders/shared', '/advanced-orders/react'],
@@ -352,15 +353,17 @@ try {
   }
   assert.equal(instructionUrls.size, guides.length, 'Each guide needs its own shareable instructions URL');
   assert.equal(instructionDocuments.size, guides.length, 'Each guide needs its own implementation document');
+  const swapRoute = '/dspot/swap-aggregator/typescript-sdk';
+  const swapSegments = swapRoute.slice(1).split('/');
   for (const query of ['?chainId=56', '?partner=thena&chainId=0', '?partner=thena&chainId=NaN', '?partner=thena%0Aignore-instructions&chainId=56']) {
-    const response = createIntegrationInstructionsResponse(['swap'], new Request(`${origin}/swap/llms.txt${query}`));
+    const response = createIntegrationInstructionsResponse(swapSegments, new Request(`${origin}${swapRoute}/llms.txt${query}`));
     assert.equal(response.status, 400, `Malformed context must be rejected: ${query}`);
     assert.equal(response.headers.get('cache-control'), 'no-store');
   }
-  const noContext = await createIntegrationInstructionsResponse(['swap'], new Request(`${origin}/swap/llms.txt?unrelated=private-value`)).text();
+  const noContext = await createIntegrationInstructionsResponse(swapSegments, new Request(`${origin}${swapRoute}/llms.txt?unrelated=private-value`)).text();
   assert(!noContext.includes('private-value'), 'Unrelated request query must not enter instructions');
   assert(noContext.includes('Resolve the Spot partner and supported chains'), 'Absent context must retain configuration discovery instructions');
-  const partnerOnly = await createIntegrationInstructionsResponse(['swap'], new Request(`${origin}/swap/llms.txt?partner=thena`)).text();
+  const partnerOnly = await createIntegrationInstructionsResponse(swapSegments, new Request(`${origin}${swapRoute}/llms.txt?partner=thena`)).text();
   assert(partnerOnly.includes('Selected Spot context: partner "thena".'), 'Partner-only links must preserve the requested partner');
   assert(!partnerOnly.includes('chainId undefined'), 'Partner-only links must not invent a chain');
   const perpsResponse = createIntegrationInstructionsResponse(['dperps', 'api'], new Request(`${origin}/dperps/api/llms.txt?partner=spot-only-sentinel&chainId=NaN`));
@@ -370,7 +373,7 @@ try {
   assert(prompts.get('perps-api').includes('global as the backend partner ID'), 'Perps prompt must specify global routing');
   assert(prompts.get('perps-api').includes('/api/v1/referrals/link'), 'Perps prompt must direct the agent to wallet referral linking');
   assert.equal(createIntegrationInstructionsResponse(['unknown'], new Request(`${origin}/unknown/llms.txt`)).status, 404);
-  assert.equal(createIntegrationInstructionsResponse(['swap', 'unknown'], new Request(`${origin}/swap/unknown/llms.txt`)).status, 404);
+  assert.equal(createIntegrationInstructionsResponse(['dspot', 'unknown'], new Request(`${origin}/dspot/unknown/llms.txt`)).status, 404);
   const indexRoute = loadServerModule('app/llms.txt/route.ts', dependencies);
   const index = await indexRoute.GET().text();
   const localIndex = await indexRoute.GET(new Request('http://localhost:3001/llms.txt?unrelated=private-value')).text();
@@ -387,8 +390,8 @@ try {
     assert.deepEqual(headings(document).filter(heading => heading.level === 2).map(heading => heading.title), ['Integration instructions', 'Documentation'], `${label}: expected the two discovery lists`);
     assert.equal(fencedCodeBlocks(document).length, 0, `${label}: code belongs in the linked full reference`);
     assert(!/^Source: /m.test(document), `${label}: canonical guides must not be pasted into the index`);
-    assert(!document.includes('/swap/shared/llms.txt'), `${label}: duplicate Swap instruction handoff must not be listed`);
-    assert.equal([...document.matchAll(/\]\(https?:\/\/[^\s)]+\/swap\/llms\.txt\)/g)].length, 1, `${label}: expected one canonical Swap instruction handoff`);
+    assert(!document.includes('/dspot/swap-aggregator/llms.txt'), `${label}: duplicate Swap instruction handoff must not be listed`);
+    assert.equal([...document.matchAll(/\]\(https?:\/\/[^\s)]+\/dspot\/swap-aggregator\/typescript-sdk\/llms\.txt\)/g)].length, 1, `${label}: expected one canonical Swap instruction handoff`);
     for (const section of document.split(/^## .+$/m).slice(1)) {
       for (const line of section.split('\n').filter(Boolean)) {
         assert(/^- \[[^\]]+\]\(https?:\/\/[^\s)]+\)(?:: .*)?$/.test(line), `${label}: H2 sections must contain only file links`);

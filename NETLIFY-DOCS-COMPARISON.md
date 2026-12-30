@@ -41,7 +41,7 @@ These pages describe fixed or independent **500 bps** signed oracle protection. 
 
 **Correction:** Explain that `0.5` percent becomes `50` bps and `2.345` percent rounds to `235` bps. The quoted `minimumAmountOut` remains unchanged in `witness.output.limit`. Integrators must sign the prepared payload unchanged and must not substitute a fixed tolerance or apply slippage to the minimum again.
 
-Reference: [Prepare, sign, and submit](content/swap.md#prepare-sign-and-submit). Confirmed against `client.ts`, `getSlippageBps`, and upstream manual-signing tests.
+Reference: [Prepare, sign, and submit](content/dspot/swap-aggregator/typescript-sdk.md#prepare-sign-and-submit). Confirmed against `client.ts`, `getSlippageBps`, and upstream manual-signing tests.
 
 ### 3. P2 — The gas guide has an obsolete React adapter and an incorrect approval default
 
@@ -150,7 +150,7 @@ The [Swap SDK guide](https://ornate-babka-2c796a.netlify.app/dspot/swap-aggregat
 - Output-target quotes and the router's unsupported `tradeType: "exact-output"` are different contracts.
 - Output-target quotes allow only omitted or `"-1"` for `dexMinAmountOut`.
 
-Reference: [Fetch quote](content/swap.md#fetch-quote).
+Reference: [Fetch quote](content/dspot/swap-aggregator/typescript-sdk.md#fetch-quote).
 
 ### The legacy Swap HTTP flow is not a complete integration contract
 

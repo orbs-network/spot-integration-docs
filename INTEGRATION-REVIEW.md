@@ -20,7 +20,7 @@ The two commits since the previous review at `2471c5d45bd61dd5773b4c446397c56c7e
 
 ## Current integration model
 
-- Swap and Advanced Orders share Spot partner configuration and public SDK client methods. The canonical swap guides are `/swap/shared` and `/swap`.
+- Swap and Advanced Orders share Spot partner configuration and public SDK client methods. The canonical swap guides are `/dspot/swap-aggregator` and `/dspot/swap-aggregator/typescript-sdk`.
 - Quotes use `client.getQuote` or standalone `getQuote` with exactly one of `inAmount` and `outAmount`. An output target resolves server-side to the fixed spend in `quote.request.inAmount`, retaining `quote.requestedOutAmount`. Route comparison and review preserve `minimumAmountOut` unchanged; `dexMinAmountOut` is an input-only local comparison threshold.
 - Standalone `getTokenUsd({ tokenAddress, chainId, signal })` returns full-precision USD per token without client initialization or SDK caching. Synchronous `getSwapSlippage({ amountUsd, slippage })` consumes host-computed trade USD value; the host owns pricing fallback and automatic/custom policy.
 - Swap wallet orchestration belongs to the host. Confirm wrapping and sufficient allowance, call `client.prepareSwap({ quote, account, signal })`, sign its exact EIP-712 payload inline, and call `client.submitSwap(prepared.order, originalSignature, { signal })`.

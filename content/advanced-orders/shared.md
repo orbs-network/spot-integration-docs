@@ -70,7 +70,7 @@ A user selects TWAP, chooses a token pair, and sets the total amount, number of 
 
 Your application provides the strategy controls, token and price data, wallet connection, order review, history, and cancellation interface. The protocol and order service handle the signed order lifecycle; the SDKs help prepare orders and access that lifecycle. A successful submission is the beginning of tracking, not proof that the trade has completed.
 
-Choose Advanced Orders when execution depends on time or price conditions. Choose [Swap](/swap/shared) when the user wants to exchange tokens from a current quote. Both use Orbs Spot: the same TypeScript client provides quote access, swap preparation, advanced-order submission, history, and cancellation. React advanced orders use `AdvancedOrdersProvider`; swaps use the client directly in the host's existing wallet flow.
+Choose Advanced Orders when execution depends on time or price conditions. Choose [Swap](/dspot/swap-aggregator) when the user wants to exchange tokens from a current quote. Both use Orbs Spot: the same TypeScript client provides quote access, swap preparation, advanced-order submission, history, and cancellation. React advanced orders use `AdvancedOrdersProvider`; swaps use the client directly in the host's existing wallet flow.
 
 ## Supported Chains
 
@@ -132,7 +132,7 @@ For coding agents, choose the skill matching the requested surface:
 
 | Surface | Version-matched installed skill |
 | --- | --- |
-| [Swaps](/swap), including React without a provider | `node_modules/@orbs-network/spot-ui/dist/integration-skills/spot-swap-integration/SKILL.md` |
+| [Swaps](/dspot/swap-aggregator/typescript-sdk), including React without a provider | `node_modules/@orbs-network/spot-ui/dist/integration-skills/spot-swap-integration/SKILL.md` |
 | Advanced Orders TypeScript | `node_modules/@orbs-network/spot-ui/dist/integration-skills/spot-advanced-orders-integration/SKILL.md` |
 | Advanced Orders React provider/hooks | `node_modules/@orbs-network/spot-react/dist/integration-skills/spot-advanced-orders-react-integration/SKILL.md` |
 
