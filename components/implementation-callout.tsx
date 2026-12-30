@@ -11,9 +11,9 @@ const RESOURCES: Record<
   { primaryHref: string; primaryLabel: string; sourceHref: string }
 > = {
   "perps-api": {
-    primaryHref: "/perps/api.md",
-    primaryLabel: "Open Markdown Reference",
-    sourceHref: "https://github.com/orbs-network/spot-integration-docs/blob/main/content/perps/api.md",
+    primaryHref: "/dperps/api/llms.txt",
+    primaryLabel: "Open Complete Reference",
+    sourceHref: "https://github.com/orbs-network/spot-integration-docs/tree/main/content/dperps",
   },
   "swap-shared": {
     primaryHref: "https://orbs-spot.vercel.app/?devMode=true",

@@ -8,7 +8,7 @@ export function ProductBackground() {
     ? "swap"
     : pathname.startsWith("/advanced-orders")
       ? "advanced-orders"
-      : pathname.startsWith("/perps")
+      : pathname.startsWith("/dperps")
         ? "perps"
         : "overview";
 

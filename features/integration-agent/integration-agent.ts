@@ -69,9 +69,19 @@ const PROMPTS = {
   },
   "perps-api": {
     goal: "Integrate Perpetual Hub using the Perps Direct API in my existing application.",
-    references: ["/perps/api"],
+    references: [
+      "/dperps/api",
+      "/dperps/api/connection",
+      "/dperps/api/signing",
+      "/dperps/api/dex-id",
+      "/dperps/api/deposits-withdrawals",
+      "/dperps/api/trading",
+      "/dperps/api/account",
+      "/dperps/api/market-data",
+      "/dperps/api/reliability",
+    ],
     implementation:
-      "New integrations use global as the backend partner ID and existing integrations preserve their confirmed routing ID for REST routing, WebSocket subscriptions, and signing on the selected chain. Create a Perps DEX ID at https://launch.orbs.network/ and send it as the normalized referral code. Check registration and the trading wallet’s existing link. For an unlinked wallet, obtain owner consent, wallet-sign LinkReferralCode, and POST the signed code to /api/v1/referrals/link. Preserve existing links and verify matching attribution before opening orders. Implement server-side account signing and sessions, collateral deposit/withdrawal flows, order controls, positions/history, and live updates with reconnect and reconciliation. Preserve exact decimal order prices and sign their 1e18 values; keep quantity, collateral, and legacy price scales distinct. Retain each order's requestId for controlled retry/replay, reconcile unknown outcomes before new intents, and deduplicate WebSocket fillId against REST trade id. Keep account signing secrets on the server. Distinguish order admission, execution, account credit, and wallet payout. Verify the selected chain, contracts, markets, and trading rules from the API. Follow this API guide without adding a Spot SDK or Spot partner configuration.",
+      "New integrations use global as the backend partner ID and existing integrations preserve their confirmed routing ID for REST routing, WebSocket subscriptions, and signing on the selected chain. Create a Perps DEX ID at https://launch.orbs.network/ and send it as the normalized referral code. Check registration and the trading wallet’s existing link. For an unlinked wallet, obtain owner consent, wallet-sign LinkReferralCode, and POST the signed code to /api/v1/referrals/link. Preserve existing links and verify matching attribution before opening orders. Implement server-side account signing and sessions, collateral deposit/withdrawal flows, order controls, positions/history, and live updates with reconnect and reconciliation. Preserve exact decimal order prices and sign their 1e18 values; keep quantity, collateral, and legacy price scales distinct. Retain each order's requestId for controlled retry/replay, reconcile unknown outcomes before new intents, and deduplicate WebSocket fillId against REST trade id. Keep account signing secrets on the server. Distinguish order admission, execution, account credit, and wallet payout. Verify the selected chain, contracts, markets, and trading rules from the API. Follow these API guides without adding a Spot SDK or Spot partner configuration.",
   },
 } as const satisfies Record<IntegrationId, IntegrationPromptDefinition>;
 

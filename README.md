@@ -6,7 +6,7 @@ Standalone documentation for integrating Orbs products into an existing DEX or s
 
 - **Swap (Orbs Spot)** exchanges tokens on the same chain using a Spot quote and a signed order. Compare its protected minimum output with an existing DEX route, submit the selected order, and track it until filled. See the [Swap product overview](content/swap/shared.md#product-overview).
 - **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/advanced-orders/shared.md#product-overview).
-- **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/perps/api.md).
+- **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/dperps/api.md).
 
 Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perpetual Hub in the [Orbs Launch Portal](https://launch.orbs.network/). New Perps integrations use `global` for routing and signing. Existing integrations keep their confirmed routing ID. Send the Perps DEX ID as the referral code when linking the trading wallet.
 
@@ -16,7 +16,7 @@ Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perp
 - Advanced Orders API Only: Order Sink HTTP contracts, EIP-712 order construction, history, and cancellation without an Orbs package.
 - Advanced Orders TypeScript SDK: framework-neutral form calculation, client initialization, order submission, history, and cancellation with `@orbs-network/spot-ui`.
 - Advanced Orders React SDK: `AdvancedOrdersProvider`, `OrderType`, focused hooks, execution lifecycle, and order history with `@orbs-network/spot-react`.
-- Perps Direct API: connection, EIP-712 signing and sessions, deposits and withdrawals, trading, account history, streaming, and reliability at `/perps/api`.
+- Perps Direct API: connection, EIP-712 signing and sessions, deposits and withdrawals, DEX ID and wallet linking, trading, account history, streaming, and reliability, on nine pages starting at `/dperps/api`.
 
 Spot downloads target published `@orbs-network/spot-ui@2.2.15` and `@orbs-network/spot-react@2.2.13`. Earlier published declarations require a partner enum. The 14 December 2026 source review used Spot UI commit `68780da091500130c61abcb5c0243ee857fd9a11`. Use the skill bundled with the installed SDK version and verify `manifest.json.sdkVersion` before adapting examples:
 
@@ -29,7 +29,7 @@ Spot downloads target published `@orbs-network/spot-ui@2.2.15` and `@orbs-networ
 
 Paths are relative to the resolved package under `node_modules`; React's swap skill ships with its `spot-ui` dependency. Older releases without the bundle need the named repository skill from a matching release or checkout. For Spot advanced orders without an SDK, use the shared [spot-api-integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/spot-api-integration/SKILL.md) with the API-only guide; it does not cover direct swap quotes.
 
-The Perps API has no SDK. Its [integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-api-integration/SKILL.md) and condensed API reference live in the shared `agent-skills` repository. Portal onboarding and referral attribution were reviewed against `agent-skills` commit `3227a32` on 14 December 2026. See the [integration review](INTEGRATION-REVIEW.md) for the Spot SDK versions and validation scope. When `content/perps/api.md` changes, update that reference in the same change.
+The Perps API has no SDK. Its [integration skill](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-api-integration/SKILL.md) and condensed API reference live in the shared `agent-skills` repository. Portal onboarding and referral attribution were reviewed against `agent-skills` commit `3227a32` on 14 December 2026. See the [integration review](INTEGRATION-REVIEW.md) for the Spot SDK versions and validation scope. When the pages in `content/dperps/` change, update that reference in the same change.
 
 ## Local Development
 
@@ -67,6 +67,8 @@ SPOT_UI_SOURCE=../spot-ui node scripts/check-integration-downloads.mjs
 
 `yarn build` ends with `yarn check:rendered`, which compares every built page with its content file. The build fails if a heading, paragraph, table cell, code block or link is missing or out of order.
 
+`yarn check:moved` compares the original guides on `main` with the pages that replaced them, sentence by sentence, and checks that every old heading link still opens a heading. Intended differences are listed in `scripts/moved-content/`. It reads Git history, so it needs a full clone, and it fails if someone edits an original guide on `main` after the move.
+
 Guide content lives in `content/`, and each file's path is its address: `content/swap/shared.md` is `/swap/shared`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
 
 Every file starts with frontmatter, which `yarn check:markdown` validates:
@@ -80,7 +82,7 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 
 When a page moves, add its old address to `lib/moved-pages.ts`. That redirects the page, its `.md` address and its `llms.txt`.
 
-`content/perps/api.md` follows `orbs-network/perpetual-hub/docs/partner-integration/`, reviewed on 16 November 2026 against checkout `1aa0d6435` (handoff last changed at `f7a6ff4ce` on 7 November). Conflicting source prose was reconciled against the backend contracts for order-price precision, idempotent order retries, and REST/WebSocket fill identity. The Arbitrum examples use Global's production configuration (`global:42161`), replacing the source handoff's Orbs staging values. The Global config, market, and risk endpoints were checked read-only on 16 November; this does not establish funded-flow acceptance. Source headings are nested under eight guide steps and local cross-links point to those steps. Perps uses its own lane configuration; Spot partner-query personalization does not apply. Use `/perps/api.md` for the complete Markdown reference; there is no generated TypeScript integration download for this API-only handoff. See `perps-review-findings.md` for scope and verification details.
+The pages in `content/dperps/` follow `orbs-network/perpetual-hub/docs/partner-integration/`, reviewed on 16 November 2026 against checkout `1aa0d6435` (handoff last changed at `f7a6ff4ce` on 7 November). Conflicting source prose was reconciled against the backend contracts for order-price precision, idempotent order retries, and REST/WebSocket fill identity. The Arbitrum examples use Global's production configuration (`global:42161`), replacing the source handoff's Orbs staging values. The Global config, market, and risk endpoints were checked read-only on 30 December 2026; this does not establish funded-flow acceptance. Each source chapter is its own page. Perps uses its own lane configuration; Spot partner-query personalization does not apply. Use `/dperps/api/llms.txt` for the complete reference in one document; there is no generated TypeScript integration download for this API-only handoff. See `perps-review-findings.md` for scope and verification details.
 
 ## Documentation endpoints
 
@@ -91,7 +93,7 @@ When a page moves, add its old address to `lib/moved-pages.ts`. That redirects t
   - Advanced Orders React SDK: `/advanced-orders/react/llms.txt`
   - Advanced Orders TypeScript SDK: `/advanced-orders/typescript/llms.txt`
   - Advanced Orders API Only: `/advanced-orders/direct/llms.txt`
-  - Perps Direct API: `/perps/api/llms.txt`
+  - Perps Direct API: `/dperps/api/llms.txt`
   - Advanced Orders method selection: `/advanced-orders/shared/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
   - `/swap/shared/llms.txt` remains available for the Swap overview page; `/swap/llms.txt` is the indexed Swap handoff.
 - Append `.md` to a guide URL to open its raw Markdown source, for example `/swap.md`.

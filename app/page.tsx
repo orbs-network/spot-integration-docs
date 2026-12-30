@@ -188,7 +188,7 @@ export default async function HomePage({
                   {integrationGuides.filter((guide) => guide.product === "perps").map((guide) => (
                     <Link className="docs-home-guide-link" href={guide.route} key={guide.route}>
                       <span>
-                        <strong>{guide.navTitle}</strong>
+                        <strong>{guide.title}</strong>
                         <small>{guide.description}</small>
                       </span>
                       <ArrowRight aria-hidden="true" size={17} />
