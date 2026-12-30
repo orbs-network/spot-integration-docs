@@ -1,100 +1,113 @@
+import type { Root } from "mdast";
+import type { ContainerDirective } from "mdast-util-directive";
 import { toString } from "mdast-util-to-string";
+import remarkDirective from "remark-directive";
+import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { visit } from "unist-util-visit";
 
 import { CALLOUT_LABELS, isCalloutType } from "./markdown-plugins.ts";
 
-const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/;
-const BLOCK_PATTERN = /^ {0,3}:{3,}\s*([a-z]*)\s*(?:\{(.*)\})?\s*$/;
-
-function readAttribute(attributes: string | undefined, name: string): string | undefined {
-  const match = attributes?.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s"']+))`));
-  return match?.[1] ?? match?.[2] ?? match?.[3];
-}
+const parser = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);
 
 /** Heading text as the page shows it, so anchors built from it match the rendered IDs. */
 export function getHeadingText(heading: string): string {
-  return toString(unified().use(remarkParse).parse(`# ${heading}`));
+  return toString(parser.parse(`# ${heading}`));
 }
 
-function getBlockLabel(name: string, attributes: string | undefined): string | undefined {
-  const title = readAttribute(attributes, "title");
+interface DocsBlock {
+  endLine: number;
+  indent: number;
+  isCallout: boolean;
+  label?: string;
+  startLine: number;
+}
+
+function getBlockLabel({ attributes, name }: ContainerDirective): string | undefined {
+  const title = attributes?.title ?? undefined;
   if (name === "tab") return title;
   if (name !== "callout") return undefined;
-  const type = readAttribute(attributes, "type") ?? "info";
+  const type = attributes?.type ?? "info";
   return title ?? (isCalloutType(type) ? CALLOUT_LABELS[type] : type);
+}
+
+function findBlocks(tree: Root): DocsBlock[] {
+  const blocks: DocsBlock[] = [];
+  visit(tree, "containerDirective", (node) => {
+    if (!node.position) return;
+    blocks.push({
+      endLine: node.position.end.line,
+      indent: node.position.start.column - 1,
+      isCallout: node.name === "callout",
+      label: getBlockLabel(node),
+      startLine: node.position.start.line,
+    });
+  });
+  return blocks;
 }
 
 function isBlank(line: string): boolean {
   return /^[>\s]*$/.test(line);
 }
 
+/** Outer blocks come first, so quote the innermost before the indent moves. */
+function quote(line: string, callouts: readonly DocsBlock[]): string {
+  return callouts.reduceRight((text, { indent }) =>
+    `${text.slice(0, indent).padEnd(indent)}> ${text.slice(indent)}`.trimEnd(), line);
+}
+
 /**
  * Rewrites the docs' block syntax as standard Markdown for `.md` pages and
  * agents: callouts become quotes, tabs become labelled sections, and steps keep
- * their own headings. Everything else, including fenced code, is unchanged.
+ * their own headings. Everything else, including code, is unchanged.
  */
 export function toPlainMarkdown(markdown: string): string {
+  const blocks = findBlocks(parser.parse(markdown));
+  if (!blocks.length) return markdown;
+
+  const starts = new Map(blocks.map((block) => [block.startLine, block]));
+  const ends = new Set(blocks.map((block) => block.endLine));
   const output: string[] = [];
-  const openBlocks: string[] = [];
-  let fence: string | undefined;
-  // Quote depth of the single empty line that replaces a removed block marker.
-  let gapDepth: number | undefined;
+  // Callouts around the single empty line that replaces removed block markers.
+  let gap: readonly DocsBlock[] | undefined;
 
-  const quoteDepth = () => openBlocks.filter((name) => name === "callout").length;
-  const quote = (line: string, depth: number) =>
-    depth ? `${"> ".repeat(depth)}${line}`.trimEnd() : line;
-
-  const write = (line: string) => {
-    if (gapDepth !== undefined) {
+  const write = (line: string, callouts: readonly DocsBlock[]) => {
+    if (gap) {
       if (isBlank(line)) return;
-      if (output.length) output.push(quote("", gapDepth));
-      gapDepth = undefined;
+      if (output.length) output.push(quote("", gap));
+      gap = undefined;
     }
-    output.push(quote(line, quoteDepth()));
+    output.push(quote(line, callouts));
   };
 
-  const markGap = () => {
-    if (gapDepth === undefined) {
+  const markGap = (callouts: readonly DocsBlock[]) => {
+    if (!gap) {
       while (output.length && isBlank(output[output.length - 1])) output.pop();
     }
-    gapDepth = Math.min(gapDepth ?? Infinity, quoteDepth());
+    if (!gap || callouts.length < gap.length) gap = callouts;
   };
 
-  for (const line of markdown.split("\n")) {
-    const marker = line.match(FENCE_PATTERN);
-    if (fence) {
-      if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
-      write(line);
-      continue;
-    }
-    if (marker) {
-      fence = marker[1];
-      write(line);
-      continue;
-    }
+  markdown.split("\n").forEach((line, index) => {
+    const lineNumber = index + 1;
+    const callouts = blocks.filter((block) =>
+      block.isCallout && block.startLine <= lineNumber && lineNumber <= block.endLine);
+    const opening = starts.get(lineNumber);
 
-    const block = line.match(BLOCK_PATTERN);
-    if (!block) {
-      write(line);
-      continue;
+    if (opening) {
+      markGap(callouts.filter((block) => block !== opening));
+      if (!opening.label) return;
+      write(`${" ".repeat(opening.indent)}**${opening.label}**`, callouts);
+      markGap(callouts);
+      return;
     }
+    if (ends.has(lineNumber)) {
+      markGap(callouts.filter((block) => block.endLine !== lineNumber));
+      return;
+    }
+    write(line, callouts);
+  });
 
-    markGap();
-    const [, name, attributes] = block;
-    if (!name) {
-      openBlocks.pop();
-      markGap();
-      continue;
-    }
-    openBlocks.push(name);
-    const label = getBlockLabel(name, attributes);
-    if (label) {
-      write(`**${label}**`);
-      markGap();
-    }
-  }
-
-  if (gapDepth !== undefined) output.push("");
+  if (gap) output.push("");
   return output.join("\n");
 }

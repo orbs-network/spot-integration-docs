@@ -50,6 +50,18 @@ function requireOnlyChildren(node: ContainerDirective, childName: string): Conta
   });
 }
 
+/** An unclosed block would silently swallow the rest of the page. */
+function requireClosed(node: ContainerDirective, source: string): void {
+  const block = source.slice(node.position?.start.offset, node.position?.end.offset);
+  const opening = block.match(/^:+/)?.[0].length ?? 0;
+  const closing = block.match(/\n[ \t>]*(:{3,})[ \t]*$/)?.[1].length ?? 0;
+  // A nested block's own closing line can end up last when the outer one is missing.
+  const lastChild = node.children.at(-1);
+  const isShared = lastChild?.type === "containerDirective"
+    && lastChild.position?.end.line === node.position?.end.line;
+  if (closing < opening || isShared) fail(node, `"${node.name}" is never closed`);
+}
+
 function convertContainer(node: ContainerDirective, parent: Parent | undefined): void {
   const attributes = node.attributes ?? {};
   const parentName = parent?.type === "containerDirective" ? (parent as ContainerDirective).name : undefined;
@@ -132,6 +144,7 @@ export function remarkDocsBlocks() {
 
     visit(tree, (node, index, parent) => {
       if (node.type === "containerDirective") {
+        requireClosed(node, source);
         convertContainer(node, parent);
         return;
       }

@@ -63,6 +63,9 @@ for (const [markdown, message] of [
   [":::step\ntext\n:::", /must be inside "steps"/],
   ["::::tabs\n:::tab\ntext\n:::\n::::", /needs a title/],
   ["::::steps\ntext\n::::", /can only contain "step"/],
+  [":::callout\ntext", /never closed/],
+  ["::::steps\n:::step\ntext\n:::", /never closed/],
+  [":::steps\n:::step\ntext\n:::", /never closed/],
   ["<div>text</div>", /HTML is not supported/],
   ["![](/a.svg)", /needs alt text/],
   ["Text ![](/a.svg)", /needs alt text/],
@@ -75,13 +78,20 @@ assert.equal(
   toPlainMarkdown([
     ":::::steps", "::::step", "### Install", "",
     ':::callout{type="warning"}', "Careful", "", "- one", ":::", "::::", ":::::", "",
-    ":::tabs", "```md", ":::callout", "```",
+    "::::tabs", ':::tab{title="npm"}', "Text", ":::", "::::", "", "```md", ":::callout", "```",
   ].join("\n")),
-  ["### Install", "", "> **Warning**", ">", "> Careful", ">", "> - one", "",
+  ["### Install", "", "> **Warning**", ">", "> Careful", ">", "> - one", "", "**npm**", "", "Text", "",
     "```md", ":::callout", "```"].join("\n"),
 );
 
-assert.equal(toPlainMarkdown("Text\n\n    :::callout\n"), "Text\n\n    :::callout\n");
+// Block syntax inside code is an example, however the code is written.
+for (const code of ["    :::callout\n    :::\n", "- ```md\n  :::callout\n  :::\n  ```\n"]) {
+  assert.equal(toPlainMarkdown(`:::callout\nText\n:::\n\n${code}`), `> **Note**\n>\n> Text\n\n${code}`);
+}
+assert.equal(
+  toPlainMarkdown("1. Install\n\n   :::callout\n   Careful\n\n   Slowly\n   :::\n\n2. Run"),
+  "1. Install\n\n   > **Note**\n   >\n   > Careful\n   >\n   > Slowly\n\n2. Run",
+);
 
 assert.equal(
   toPlainMarkdown(":::callout{type=danger title='Funds at risk'}\nText\n:::"),

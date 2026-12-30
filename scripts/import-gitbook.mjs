@@ -146,6 +146,7 @@ export function convertPage(markdown, file, pages, stats = createStats()) {
       const figure = line.match(FIGURE_PATTERN);
       if (figure) {
         const [, source, alt, caption] = figure;
+        if (!source.includes(".gitbook/assets/")) throw new Error(`image is not in the export: ${source}`);
         const title = caption ? ` "${caption.replaceAll('"', '\\"')}"` : "";
         const image = encodeURIComponent(decodeURIComponent(path.posix.basename(source)))
           .replace(/[()]/g, (character) => (character === "(" ? "%28" : "%29"));
