@@ -153,7 +153,13 @@ export function remarkDocsBlocks() {
         const image = node.children[0] as Image;
         if (!image.alt) fail(node, `image "${image.url}" needs alt text`);
         setElement(node, { hName: "figure" });
+        return SKIP;
       }
+      if (node.type === "image") {
+        if (!node.alt) fail(node, `image "${node.url}" needs alt text`);
+        if (node.title) fail(node, `image "${node.url}" has a caption, so it needs its own paragraph`);
+      }
+      if (node.type === "imageReference") fail(node, "write images inline: ![alt](/path)");
     });
   };
 }

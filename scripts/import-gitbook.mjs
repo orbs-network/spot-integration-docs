@@ -30,7 +30,7 @@ function readAttributes(source) {
 }
 
 /** `dperps/api.md` becomes `/dperps/api`, and `README.md` the home page. */
-export function getRoute(file) {
+function getRoute(file) {
   const route = file.replace(/\.md$/, "").replace(/(^|\/)README$/, "");
   return `/${route}`;
 }
@@ -40,19 +40,26 @@ function anchorKey(value) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-export function readHeadings(markdown) {
+/** The lines outside fenced code, where headings and GitBook tags are real. */
+function* readProse(lines) {
   let fence;
-  const headings = [];
-  for (const line of markdown.split("\n")) {
+  for (const line of lines) {
     const marker = line.match(FENCE_PATTERN);
     if (fence) {
       if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
     } else if (marker) {
       fence = marker[1];
     } else {
-      const heading = line.match(/^#{1,6} (.+)$/)?.[1];
-      if (heading) headings.push(heading.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"));
+      yield line;
     }
+  }
+}
+
+function readHeadings(markdown) {
+  const headings = [];
+  for (const line of readProse(markdown.split("\n"))) {
+    const heading = line.match(/^#{1,6} (.+)$/)?.[1];
+    if (heading) headings.push(heading.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"));
   }
   return headings;
 }
@@ -74,7 +81,7 @@ function convertLink(href, file, pages) {
 function measureDepth(lines, start) {
   let depth = 0;
   let deepest = 0;
-  for (const line of lines.slice(start)) {
+  for (const line of readProse(lines.slice(start))) {
     const name = line.match(TAG_PATTERN)?.[1];
     if (!name) continue;
     if (BLOCKS[name]) {

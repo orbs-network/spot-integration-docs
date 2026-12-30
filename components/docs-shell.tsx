@@ -32,6 +32,7 @@ import { CategoryAccordion } from "@/components/category-accordion";
 import { IntegrationFlow } from "@/components/integration-flow";
 import { MarkdownContent } from "@/components/markdown-content";
 import { PageActions } from "@/components/page-actions";
+import { scrollToContent } from "@/components/scroll-to-content";
 import { HighlightedText, SearchHighlightStyle, useSearchHighlight } from "@/components/search-highlight";
 import {
   usePartnerDocumentation,
@@ -612,7 +613,7 @@ function DocsShellContent({
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const heading = hash.includes("--") && document.getElementById(hash);
-      if (heading) { heading.scrollIntoView(); return; }
+      if (heading) { scrollToContent(heading); return; }
       window.scrollTo({ behavior: "auto", left: 0, top: 0 });
     });
     return () => window.cancelAnimationFrame(frame);

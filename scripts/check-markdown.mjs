@@ -65,6 +65,9 @@ for (const [markdown, message] of [
   ["::::steps\ntext\n::::", /can only contain "step"/],
   ["<div>text</div>", /HTML is not supported/],
   ["![](/a.svg)", /needs alt text/],
+  ["Text ![](/a.svg)", /needs alt text/],
+  ['Text ![A](/a.svg "Caption")', /needs its own paragraph/],
+  ["![A][a]\n\n[a]: /a.svg", /write images inline/],
 ]) assert.throws(() => render(markdown), message, markdown);
 
 // Copied and downloaded Markdown uses standard syntax only, with examples untouched.
@@ -91,6 +94,10 @@ assert.equal(
     "See [upgrades](/guides/other#upgrading-from-2-1-x).", ":::", "::::", ":::::",
     '```ts title="a.ts"', "{% hint %}", "```",
     '![Flow](/images/docs/flow.svg "How it works.")'].join("\n"),
+);
+assert.equal(
+  convertPage(['{% hint style="info" %}', "```", "{% tabs %}", "```", "{% endhint %}"].join("\n"), "page.md", gitBookPages),
+  [':::callout{type="info"}', "```", "{% tabs %}", "```", ":::"].join("\n"),
 );
 assert.throws(() => convertPage("[gone](gone.md)", "page.md", gitBookPages), /page\.md:1: link to a missing page/);
 assert.throws(() => convertPage("{% embed %}", "page.md", gitBookPages), /unexpected tag/);

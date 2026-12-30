@@ -87,7 +87,7 @@ export function Tabs({ children, titles }: { children?: ReactNode; titles: strin
   );
 }
 
-/** Every panel stays in the page, so search engines and "find" see all of them. */
+/** Every panel stays in the page, so search engines and the docs search see all of them. */
 export function Tab({ children, index }: { children?: ReactNode; index: number | string }) {
   const tabs = useContext(TabsContext);
   if (!tabs) throw new Error("Tab must be rendered inside Tabs");
