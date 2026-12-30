@@ -2,7 +2,7 @@
 
 import { type ReactNode, type RefObject, useEffect } from "react";
 
-import { scrollToContent } from "@/components/scroll-to-content";
+import { openContainingTabs, scrollToContent } from "@/components/scroll-to-content";
 
 const HIGHLIGHT_NAME = "docs-search";
 
@@ -73,9 +73,10 @@ export function useSearchHighlight(
       if (!contentRef.current) return;
       const matches = findMatches(contentRef.current, normalizedQuery);
       if ("highlights" in CSS) CSS.highlights.set(HIGHLIGHT_NAME, new Highlight(...matches));
-      if (!scroll) return;
       const firstMatch = matches[0]?.startContainer.parentElement;
       if (!firstMatch) return;
+      openContainingTabs(firstMatch);
+      if (!scroll) return;
       scrollToContent(firstMatch, {
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
