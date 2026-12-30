@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { slugify } from "./markdown-plugins.ts";
+import { getHeadingText, slugify } from "./markdown-plugins.ts";
 import { toPlainMarkdown } from "./plain-markdown.ts";
 
 export type GuideId =
@@ -407,7 +407,8 @@ export function createGuideSearchIndex(
       const content = toPlainMarkdown(step.content).replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, "");
       const sections = content.split(/^(?=#{3,4} )/m);
       return sections.map((section, index) => {
-        const heading = section.match(/^#{3,4} (.+)/)?.[1];
+        const headingSource = section.match(/^#{3,4} (.+)/)?.[1];
+        const heading = headingSource && getHeadingText(headingSource);
         const anchor = heading ? `${step.id}--${slugify(heading)}` : step.id;
         const title = heading ? `${step.title} · ${heading}` : step.title;
         return {

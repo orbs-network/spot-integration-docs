@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { slugify } from "../lib/markdown-plugins.ts";
+import { getHeadingText, slugify } from "../lib/markdown-plugins.ts";
 
 const IMAGE_ROUTE = "/images/docs";
 const TAG_PATTERN = /^\{%\s*(\w+)((?:\s+\w+="[^"]*")*)\s*%\}\s*$/;
@@ -59,7 +59,7 @@ function readHeadings(markdown) {
   const headings = [];
   for (const line of readProse(markdown.split("\n"))) {
     const heading = line.match(/^#{1,6} (.+)$/)?.[1];
-    if (heading) headings.push(heading.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1"));
+    if (heading) headings.push(getHeadingText(heading));
   }
   return headings;
 }
@@ -74,6 +74,7 @@ function convertLink(href, file, pages) {
   if (!anchor) return route;
   const heading = readHeadings(page).find((text) => anchorKey(text) === anchorKey(anchor));
   if (!heading) throw new Error(`link to a missing heading: ${href}`);
+  // Heading IDs are unprefixed on full-page articles, which is where imported pages go.
   return `${route}#${slugify(heading)}`;
 }
 

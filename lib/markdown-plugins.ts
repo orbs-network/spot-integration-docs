@@ -32,6 +32,11 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Heading text as a reader sees it, from its Markdown source. */
+export function getHeadingText(markdown: string): string {
+  return markdown.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+}
+
 function setElement(node: Nodes, element: ElementData): void {
   node.data = { ...node.data, ...element } as typeof node.data;
 }
