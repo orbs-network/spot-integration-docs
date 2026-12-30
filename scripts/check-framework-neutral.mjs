@@ -25,7 +25,7 @@ function stripComments(code) {
 
 // The one guide whose subject is React.
 const REACT_GUIDE = "advanced-orders-react";
-const REACT_CONTENT_FILE = path.join("advanced-orders", "react.md");
+const REACT_CONTENT_FILE = path.join("dspot", "integrate", "react-sdk.md");
 
 // Any future exception must be keyed by "<example key>::<file name>" and justified.
 const ALLOWED = new Map();

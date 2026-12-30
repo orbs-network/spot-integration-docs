@@ -60,7 +60,7 @@ The same page implies that exact approval is the SDK default. The SDK's suggeste
 
 **Correction:** Replace the adapter example with the current six-method contract. Separate the required allowance from the suggested approval cap, and explain how the host chooses exact or standing approval. Transaction methods must wait for successful receipts.
 
-Reference: [Implement wallet interactions](content/advanced-orders/react.md#implement-wallet-interactions), [Prepare and submit an order](content/advanced-orders/typescript.md#prepare-and-submit-an-order).
+Reference: [Implement wallet interactions](content/dspot/integrate/react-sdk.md#implement-wallet-interactions), [Prepare and submit an order](content/dspot/integrate/typescript-sdk.md#prepare-and-submit-an-order).
 
 ### 4. P2 — The limit-order quickstart calls a Hook at module scope
 
@@ -77,7 +77,7 @@ Copying the snippet as a module causes an invalid Hook call.
 
 **Correction:** Put the history Hook and list rendering inside a component mounted beneath `AdvancedOrdersProvider`. Give `CancelButton` an explicit order prop type in a complete TypeScript example.
 
-Reference: [Order history and cancellation](content/advanced-orders/react.md#order-history-and-cancellation).
+Reference: [Order history and cancellation](content/dspot/integrate/react-sdk.md#order-history-and-cancellation).
 
 ### 5. P2 — The Perps signing retry warning omits the same-request-ID exception
 

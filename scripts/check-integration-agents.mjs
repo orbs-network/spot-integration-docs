@@ -105,7 +105,7 @@ for (const localOrigin of [
   'http://[::1]:3001',
   'http://0.0.0.0:3001',
 ]) {
-  const location = new URL(`${localOrigin}/advanced-orders/shared?unrelated=private-value#product-overview`);
+  const location = new URL(`${localOrigin}/dspot?unrelated=private-value#product-overview`);
   const originalLocation = location.toString();
   const resolved = siteModule.getDocumentationSiteUrl(location);
   assert.equal(resolved.origin, localOrigin, 'Local documentation must preserve the current protocol, host, and port');
@@ -115,9 +115,9 @@ for (const localOrigin of [
   assert.equal(location.toString(), originalLocation, 'Documentation origin resolution must not mutate the supplied location');
 }
 for (const remoteLocation of [
-  'https://untrusted-request-origin.example/advanced-orders/shared',
-  'http://localhost.evil.example:3001/advanced-orders/shared',
-  'ftp://localhost:3001/advanced-orders/shared',
+  'https://untrusted-request-origin.example/dspot',
+  'http://localhost.evil.example:3001/dspot',
+  'ftp://localhost:3001/dspot',
 ]) {
   assert.equal(siteModule.getDocumentationSiteUrl(remoteLocation).origin, siteModule.getSiteUrl().origin, 'Nonlocal or non-HTTP locations must use the configured public origin');
 }
@@ -154,13 +154,14 @@ const instructionsModule = loadServerModule('lib/integration-instructions.ts', d
 dependencies['@/lib/integration-instructions'] = instructionsModule;
 const { buildIntegrationInstructions, createIntegrationInstructionsResponse } = instructionsModule;
 const swapReferences = ['/dspot/swap-aggregator', '/dspot/swap-aggregator/typescript-sdk', '/partner-id', '/dspot/integrate/partner-config', '/chains', '/quickstart/swap'];
+const orderReferences = ['/dspot/how-it-works', '/concepts/order-lifecycle', '/dspot/twap', '/partner-id', '/dspot/integrate/partner-config', '/chains'];
 const expectedReferences = {
   'swap-shared': swapReferences,
   swap: swapReferences,
-  'advanced-orders-shared': ['/advanced-orders/shared', '/advanced-orders/react', '/advanced-orders/typescript', '/advanced-orders/direct'],
-  'advanced-orders-sdk': ['/advanced-orders/shared', '/advanced-orders/typescript'],
-  'advanced-orders-react': ['/advanced-orders/shared', '/advanced-orders/react'],
-  'advanced-orders-direct': ['/advanced-orders/shared', '/advanced-orders/direct'],
+  'advanced-orders-shared': ['/dspot', '/dspot/integrate/react-sdk', '/dspot/integrate/typescript-sdk', '/dspot/integrate/api', ...orderReferences],
+  'advanced-orders-sdk': ['/dspot', '/dspot/integrate/typescript-sdk', ...orderReferences],
+  'advanced-orders-react': ['/dspot', '/dspot/integrate/react-sdk', ...orderReferences],
+  'advanced-orders-direct': ['/dspot', '/dspot/integrate/api', ...orderReferences],
   'perps-api': [
     '/dperps/api',
     '/dperps/api/connection',
@@ -175,7 +176,7 @@ const expectedReferences = {
 };
 const embeddedReferences = {
   ...expectedReferences,
-  'advanced-orders-shared': ['/advanced-orders/shared'],
+  'advanced-orders-shared': ['/dspot', '/dspot/how-it-works', '/partner-id'],
 };
 const withoutLinkDestinations = markdown => markdown.replace(/\]\([^\n)]*\)/g, ']()');
 function fencedCodeBlocks(markdown) {
@@ -304,7 +305,7 @@ try {
     if (guide.integration === 'advanced-orders-shared') {
       assert(Buffer.byteLength(document) < 40_000, 'Advanced Orders selector must not embed all implementation guides');
       const links = [...withoutFencedCode(document).matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)].map(match => new URL(match[1]));
-      for (const path of ['/advanced-orders/react', '/advanced-orders/typescript', '/advanced-orders/direct']) {
+      for (const path of ['/dspot/integrate/react-sdk', '/dspot/integrate/typescript-sdk', '/dspot/integrate/api']) {
         const handoff = links.find(link => link.pathname === `${path}/llms.txt`);
         assert(handoff, `Advanced Orders selector is missing ${path} instructions`);
         assert.equal(handoff.origin, origin);

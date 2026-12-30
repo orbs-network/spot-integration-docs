@@ -95,7 +95,7 @@ Then compare `client.platformFeeBps` (in basis points) with the fee you set in t
 
 ## Without an SDK
 
-With [API Only](/advanced-orders/direct) you send the same values yourself. The platform is a query parameter and is not part of the signed order.
+With [API Only](/dspot/integrate/api) you send the same values yourself. The platform is a query parameter and is not part of the signed order.
 
 | Request | No ID yet | Launch Portal ID |
 | --- | --- | --- |

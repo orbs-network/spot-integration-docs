@@ -5,7 +5,7 @@ Standalone documentation for integrating Orbs products into an existing DEX or s
 ## Products
 
 - **Swap (Orbs Spot)** exchanges tokens on the same chain using a Spot quote and a signed order. Compare its protected minimum output with an existing DEX route, submit the selected order, and track it until filled. See the [Swap product overview](content/dspot/swap-aggregator.md#product-overview).
-- **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/advanced-orders/shared.md#product-overview).
+- **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/dspot.md#product-overview).
 - **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/dperps/api.md).
 
 Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perpetual Hub in the [Orbs Launch Portal](https://launch.orbs.network/). New Perps integrations use `global` for routing and signing. Existing integrations keep their confirmed routing ID. Send the Perps DEX ID as the referral code when linking the trading wallet.
@@ -90,11 +90,11 @@ The pages in `content/dperps/` follow `orbs-network/perpetual-hub/docs/partner-i
 - `/llms-full.txt` contains all canonical guides once, with nested headings and absolute links. Load this file when the full documentation corpus is needed.
 - Each implementation path has a self-contained agent instructions document at `<guide>/llms.txt` (with `<guide>/llm.txt` as an alias). It includes the integration task, setup and implementation requirements, complete relevant guides, and their code examples. Share this URL with a coding agent to start that integration:
   - Swap: `/dspot/swap-aggregator/typescript-sdk/llms.txt`
-  - Advanced Orders React SDK: `/advanced-orders/react/llms.txt`
-  - Advanced Orders TypeScript SDK: `/advanced-orders/typescript/llms.txt`
-  - Advanced Orders API Only: `/advanced-orders/direct/llms.txt`
+  - Advanced Orders React SDK: `/dspot/integrate/react-sdk/llms.txt`
+  - Advanced Orders TypeScript SDK: `/dspot/integrate/typescript-sdk/llms.txt`
+  - Advanced Orders API Only: `/dspot/integrate/api/llms.txt`
   - Perps Direct API: `/dperps/api/llms.txt`
-  - Advanced Orders method selection: `/advanced-orders/shared/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
+  - Advanced Orders method selection: `/dspot/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
   - `/dspot/swap-aggregator/llms.txt` remains available for the Swap overview page; `/dspot/swap-aggregator/typescript-sdk/llms.txt` is the indexed Swap handoff.
 - Append `.md` to a guide URL to open its raw Markdown source, for example `/dspot/swap-aggregator/typescript-sdk.md`.
 - `/search-index.json` holds the text that search looks through. The browser fetches it when a reader first opens search.
@@ -102,7 +102,7 @@ The pages in `content/dperps/` follow `orbs-network/perpetual-hub/docs/partner-i
 
 To share partner-specific examples across the guides, append `partner` and
 `chainId` to the guide URL, for example
-`/advanced-orders/direct?partner=thena&chainId=56`. The page fetches that
+`/dspot/integrate/api?partner=thena&chainId=56`. The page fetches that
 partner's public Orders Sink configuration, validates it, and inserts its
 protocol addresses into the API-only examples that need them. The resolved
 partner and both signed chain IDs must match the URL before the page uses that
@@ -119,6 +119,6 @@ tab parameters while adding the validated partner and chain.
 
 Every guide includes **Integrate with AI**. Choose Codex (desktop) or Claude (browser) to open a new composer with an integration-specific task prompt. Preview or copy the same prompt for other coding agents. Prompts link to the complete Markdown guides, include selected Spot partner/chain context, and keep API-only and Perps requirements separate. `yarn check:agents` validates guide coverage, context, and launch-link encoding.
 
-Choose **Copy instructions link** in that menu to share the complete `llms.txt` document with any coding agent. Local pages use the current loopback origin and port for copied links, task prompts, and links inside the instructions documents, so an agent on the same machine can read unpublished changes. Public pages use the configured canonical site URL. Links preserve only the selected Spot `partner` and optional `chainId`, for example `/advanced-orders/direct/llms.txt?partner=thena&chainId=56`. The agent must still fetch and validate that partner's trusted protocol configuration before using it. Perps documents use their own lane configuration.
+Choose **Copy instructions link** in that menu to share the complete `llms.txt` document with any coding agent. Local pages use the current loopback origin and port for copied links, task prompts, and links inside the instructions documents, so an agent on the same machine can read unpublished changes. Public pages use the configured canonical site URL. Links preserve only the selected Spot `partner` and optional `chainId`, for example `/dspot/integrate/api/llms.txt?partner=thena&chainId=56`. The agent must still fetch and validate that partner's trusted protocol configuration before using it. Perps documents use their own lane configuration.
 
 Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin when it differs from the Vercel production URL.

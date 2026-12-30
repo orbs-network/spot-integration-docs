@@ -1,0 +1,81 @@
+---
+navTitle: TWAP and DCA
+description: "Split one trade into smaller trades over time, or repeat a fixed buy on a schedule"
+section: dspot
+group: Order types
+order: 6
+updated: 2026-12-30
+---
+
+# TWAP and DCA
+
+A TWAP order splits one trade into smaller trades spaced over time. The user signs once for the whole schedule.
+
+TWAP stands for time-weighted average price. Spreading a large trade over time reduces its price impact, especially on pairs with little liquidity. DCA (dollar cost averaging) is the same order with a longer interval, used to buy a fixed amount regularly.
+
+## When to use it
+
+- **Large trades** that would move the price if swapped at once.
+- **Pairs with little liquidity**, where even modest trades suffer price impact.
+- **Recurring buys**, for users who want to buy on a schedule without returning to your app.
+
+## Preview your first TWAP
+
+Install `@orbs-network/spot-ui@2.2.15` to run this local preview with illustrative prices and a sample balance. It splits 100 input tokens into four trades ten minutes apart.
+
+```bash
+npm install @orbs-network/spot-ui@2.2.15
+```
+
+```ts title="preview-twap.mjs"
+import { calculateOrder, OrderType, TimeUnit } from "@orbs-network/spot-ui";
+
+const preview = calculateOrder({
+  orderType: OrderType.TWAP, inputTokenDecimals: 6, outputTokenDecimals: 6,
+  quotedOutputAmountRaw: "100000000", inputBalanceRaw: "100000000",
+  inputTokenUsdPrice: "1", outputTokenUsdPrice: "1",
+  minTradeSizeUsd: 5, priceProtectionPercent: 3,
+  userInput: {
+    inputAmountUi: "100", isMarketOrder: true, tradeCount: 4,
+    tradeInterval: { value: 10, unit: TimeUnit.Minutes },
+    orderDuration: { value: 1, unit: TimeUnit.Hours },
+  },
+});
+console.log(preview.trades.totalTrades, preview.trades.inputAmountPerTrade.ui);
+```
+
+```bash
+node preview-twap.mjs
+# 4 25
+```
+
+Expect four trades of 25 input tokens each. Use the [React SDK](/dspot/integrate/react-sdk) for a provider-backed form, the [TypeScript SDK](/dspot/integrate/typescript-sdk) for your own form, or [API Only](/dspot/integrate/api) to build the same schedule without an SDK dependency.
+
+## How a TWAP runs
+
+1. **Set the schedule.** The user chooses the total amount, the number of trades and the interval. Your app supplies the current market quote, and the SDK works out the size of each trade.
+2. **Sign once.** The user approves the input token if needed and signs one order for the whole schedule.
+3. **Fill over time.** Orbs L3 nodes make one trade per interval, and the contracts check each one against the signed limits.
+
+Trades can execute at different prices, and an order can end partly filled. Cancelling stops the remaining trades and does not undo earlier ones. See [Order lifecycle](/concepts/order-lifecycle).
+
+## Intervals and limits
+
+- **Interval.** Each trade can happen once, at any time within its interval, so it is a window and not an exact time. In the signed order this is `epoch`, in seconds.
+- **Optional limit.** Without a limit, each trade must stay within the signed slippage of the oracle price at that moment. With one, a trade also needs the minimum output you set, so a schedule may only partly fill before the deadline.
+- **Minimum trade size.** `minTradeSizeUsd` applies to each trade, not to the total. See [Minimum trade size](/dspot#minimum-trade-size).
+
+The SDK order form adds its own limits. They are form rules, not protocol limits:
+
+| Limit | Value |
+| --- | --- |
+| Shortest interval between trades | 5 minutes |
+| Longest order duration | 60 days |
+| Most trades | Total input value in USD divided by `minTradeSizeUsd` |
+| Shortest duration | Long enough for every scheduled trade: `(trades - 1) × interval` |
+
+## Next steps
+
+- **React:** [schedule and trigger controls](/dspot/integrate/react-sdk#add-schedule-and-trigger-controls) has the trade count and interval inputs.
+- **TypeScript:** [calculate the order form](/dspot/integrate/typescript-sdk#calculate-the-order-form) lists every input and result.
+- **API only:** [strategy recipes](/dspot/integrate/api#strategy-recipes) has the field rules for the signed order.

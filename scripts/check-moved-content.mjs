@@ -13,12 +13,13 @@ import { unified } from "unified";
 import { loadGuides } from "../lib/guides.ts";
 import { resolveHash, resolveMovedHash, slugify } from "../lib/headings.ts";
 import { MOVED_PAGES } from "../lib/moved-pages.ts";
+import { ordersApi, ordersOverview, ordersReact, ordersSdk } from "./moved-content/advanced-orders.mjs";
 import { perpsApi } from "./moved-content/perps-api.mjs";
 import { swapOverview, swapSdk } from "./moved-content/swap.mjs";
 
 /** The last commit on `main` whose guides were moved. */
 const ORIGINAL_COMMIT = "80c2422";
-const MOVED_GUIDES = [perpsApi, swapOverview, swapSdk];
+const MOVED_GUIDES = [perpsApi, swapOverview, swapSdk, ordersOverview, ordersReact, ordersSdk, ordersApi];
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 });
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);

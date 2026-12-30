@@ -30,6 +30,12 @@ const THEME_INITIALIZER = `
   } catch (_) {}
 })();`;
 
+/** Animates scrolling from the first click, but not when a page opens at a heading. */
+const SMOOTH_SCROLL_INITIALIZER = `
+document.addEventListener("click", function () {
+  document.documentElement.dataset.smoothScroll = "";
+}, { capture: true, once: true });`;
+
 export const metadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: "Orbs" }],
@@ -75,6 +81,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html className={montserrat.variable} data-scroll-behavior="smooth" data-theme="dark" lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INITIALIZER }} />
+        <script dangerouslySetInnerHTML={{ __html: SMOOTH_SCROLL_INITIALIZER }} />
       </head>
       <body>
         <ProductBackground />
