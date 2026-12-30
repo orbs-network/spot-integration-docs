@@ -10,10 +10,12 @@ import { visit } from "unist-util-visit";
 import { CALLOUT_LABELS, isCalloutType } from "./markdown-plugins.ts";
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);
+// Without directives, because `a:b` in a heading is ordinary text.
+const headingParser = unified().use(remarkParse).use(remarkGfm);
 
 /** Heading text as the page shows it, so anchors built from it match the rendered IDs. */
 export function getHeadingText(heading: string): string {
-  return toString(parser.parse(`# ${heading}`));
+  return toString(headingParser.parse(`# ${heading}`));
 }
 
 interface DocsBlock {

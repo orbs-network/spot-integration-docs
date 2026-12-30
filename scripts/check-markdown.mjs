@@ -100,7 +100,7 @@ assert.equal(
   "> **Funds at risk**\n>\n> Text\n",
 );
 assert.equal(toPlainMarkdown(":::callout{type=danger}\nText\n:::"), "> **Danger**\n>\n> Text\n");
-for (const heading of ["Inputs &amp; outputs", "Use [`SDK`](/swap)s", "1. **In**stall"]) {
+for (const heading of ["Inputs &amp; outputs", "Use [`SDK`](/swap)s", "1. **In**stall", "partner:chain"]) {
   const [node] = render(`# ${heading}`).children;
   assert.equal(slugify(getHeadingText(heading)), node.data.hProperties.id, heading);
 }

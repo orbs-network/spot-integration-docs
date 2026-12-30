@@ -227,6 +227,11 @@ for (const href of [`${origin}/swap`, `${origin}/other.md`, `${origin}/guides/so
   assert(formattedFixture.includes(href), `Standalone Markdown must resolve ${href}`);
 }
 for (const block of fencedCodeBlocks(markdownFixture)) assert(formattedFixture.includes(block), 'Link and heading formatting must preserve fenced code exactly');
+const quotedCode = '> ```js\n> const link = "[next](/swap)";\n> ```';
+assert.equal(
+  dependencies['@/lib/agent-markdown'].formatAgentMarkdown(quotedCode, new URL(`${origin}/guides/source.md`)),
+  quotedCode, 'Code inside a callout must be preserved exactly',
+);
 assert(formattedFixture.endsWith('###### Deep heading'), 'Heading demotion must not produce invalid heading levels');
 const instructionUrls = new Set();
 const instructionDocuments = new Set();
