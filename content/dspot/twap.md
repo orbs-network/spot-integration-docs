@@ -71,7 +71,7 @@ The SDK order form adds its own limits. They are form rules, not protocol limits
 | Limit | Value |
 | --- | --- |
 | Shortest interval between trades | 5 minutes |
-| Longest order duration | 60 days |
+| Longest order duration | 60 days. If you set none, the SDK allows about twice the time the schedule needs, so [set it yourself](/dspot/guides/twap-recurring#set-the-duration-for-a-recurring-buy) for a schedule longer than about 30 days |
 | Most trades | Total input value in USD divided by `minTradeSizeUsd` |
 | Shortest duration | Long enough for every scheduled trade: `(trades - 1) × interval` |
 
@@ -147,6 +147,7 @@ The SDK keeps the number of trades the user chose when the amount changes. If it
 
 ## Next steps
 
+- **Guide:** [add TWAP or recurring buys to an app](/dspot/guides/twap-recurring), including schedules that run for weeks.
 - **React:** [schedule and trigger controls](/dspot/integrate/react-sdk#add-schedule-and-trigger-controls) has the trade count and interval inputs.
 - **TypeScript:** [calculate the order form](/dspot/integrate/typescript-sdk#calculate-the-order-form) lists every input and result.
 - **API only:** [strategy recipes](/dspot/integrate/api#strategy-recipes) has the field rules for the signed order.
