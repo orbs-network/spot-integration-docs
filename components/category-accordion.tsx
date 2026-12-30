@@ -9,7 +9,6 @@ export function CategoryAccordion({
   defaultOpen = true,
   description,
   headingLevel = 2,
-  selected = false,
   title,
 }: {
   children: ReactNode;
@@ -17,7 +16,6 @@ export function CategoryAccordion({
   defaultOpen?: boolean;
   description?: string;
   headingLevel?: 2 | 3;
-  selected?: boolean;
   title: string;
 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
@@ -72,7 +70,7 @@ export function CategoryAccordion({
   }
 
   return (
-    <details className={`category-accordion ${className}${selected ? " category-selected" : ""}`} open={defaultOpen}>
+    <details className={`category-accordion ${className}`} open={defaultOpen}>
       <summary className="category-summary" onClick={toggleCategory}>
         <Heading className="category-summary-copy">
           {title}

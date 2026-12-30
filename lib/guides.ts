@@ -3,11 +3,8 @@ import path from "node:path";
 
 import { parseContentFile, splitPage, type PageBody, type PageFrontmatter } from "./content.ts";
 import { INTEGRATIONS, type IntegrationId, type ProductId } from "./integrations.ts";
-import { slugify } from "./markdown-plugins.ts";
 import { getHeadingText, toPlainMarkdown } from "./plain-markdown.ts";
 import { SECTIONS } from "./sections.ts";
-
-export type { PageStep as GuideStep } from "./content.ts";
 
 export interface Guide extends PageFrontmatter, PageBody {
   /** Name outside the sidebar, where the group isn't visible. */
@@ -16,20 +13,18 @@ export interface Guide extends PageFrontmatter, PageBody {
   route: string;
 }
 
-export type IntegrationGuide = Guide & { integration: IntegrationId };
-
 export type GuideSummary = Pick<
   Guide,
   "description" | "group" | "integration" | "label" | "navTitle" | "product" | "route" | "section"
 >;
+
+export type IntegrationGuideSummary = GuideSummary & { integration: IntegrationId };
 
 export interface GuideSearchEntry {
   anchor: string;
   guideLabel: string;
   route: string;
   searchText: string;
-  stepId: string;
-  stepIndex: number;
   title: string;
 }
 
@@ -137,13 +132,18 @@ export function createGuideSearchIndex(
   return guides.flatMap((guide) => guide.steps.flatMap((step, stepIndex) => {
     const content = toPlainMarkdown(step.content).replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, "");
     const sections = content.split(/^(?=#{3,4} )/m);
+    // Looked up in page order, because repeated headings get numbered IDs.
+    let position = guide.headings.findIndex(({ id }) => id === step.id);
     return sections.map((section, index) => {
       const headingSource = section.match(/^#{3,4} (.+)/)?.[1];
       const heading = headingSource && getHeadingText(headingSource);
-      const anchor = heading ? `${step.id}--${slugify(heading)}` : step.id;
+      if (heading) {
+        position = guide.headings.findIndex(({ title }, at) => at > position && title === heading);
+        if (position < 0) throw new Error(`${guide.route}: "${heading}" is missing from the page's headings`);
+      }
       const title = heading ? `${step.title} · ${heading}` : step.title;
       return {
-        anchor, guideLabel: guide.label, route: guide.route, stepId: step.id, stepIndex, title,
+        anchor: guide.headings[position].id, guideLabel: guide.label, route: guide.route, title,
         searchText: normalizeSearchText(`${title} ${stepIndex === 0 && index === 0 ? guide.intro : ""} ${section}`),
       };
     });

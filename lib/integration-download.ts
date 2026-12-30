@@ -1,4 +1,4 @@
-import type { IntegrationGuide } from "./guides";
+import type { IntegrationGuideSummary } from "./guides";
 import type { ReferenceExample } from "./reference-examples";
 import { exampleReadme } from "./example-download";
 import { personalizeDocumentationMarkdown, personalizeReferenceExample, type PartnerDocumentationContext } from "../features/partner-documentation/partner-documentation";
@@ -6,7 +6,8 @@ import { personalizeDocumentationMarkdown, personalizeReferenceExample, type Par
 // Generated at build time from canonical source files, with local imports
 // resolved and colliding bindings renamed through TypeScript's symbol table.
 export async function buildIntegrationTypeScript(
-  guide: IntegrationGuide,
+  guide: IntegrationGuideSummary,
+  guideMarkdown: string,
   sharedMarkdown: string,
   sourceUrl: string,
   config?: PartnerDocumentationContext,
@@ -16,12 +17,12 @@ export async function buildIntegrationTypeScript(
   if (!source) throw new Error("No integration source for this guide");
   const example: ReferenceExample = {
     files: [{ name: "integration.ts", language: "typescript", code: source }],
-    help: "", label: "", purpose: "", title: guide.title,
+    help: "", label: "", purpose: "", title: guide.label,
     includePartnerContextFile: false,
   };
   const code = config ? personalizeReferenceExample(guide.integration, example, config).files[0].code : source;
   const notes = [
-    `${guide.title} — integration source`,
+    `${guide.label} — integration source`,
     `Source: ${sourceUrl}`,
     config?.chainId === undefined
       ? "Sample configuration. Partner activation on the selected chain is unverified. Use external for development."
@@ -34,7 +35,7 @@ export async function buildIntegrationTypeScript(
     "Dependencies referenced by the code" + exampleReadme([{ name: "integration.ts", language: "typescript", code }], sourceUrl)
       .split("## Dependencies referenced by the code")[1]
       .replace("Some imports may refer to your host application or another example in the guide. Resolve any missing modules before running; this archive includes only this example panel.", "Supply the listed host adapters before compiling in your application."),
-    [guide.intro, ...guide.steps.map(step => `${step.title}\n\n${step.content}`), sharedMarkdown]
+    [guideMarkdown, sharedMarkdown]
       .map(text => config ? personalizeDocumentationMarkdown(text, config) : text)
       .join("\n\n")
       .replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, ""),

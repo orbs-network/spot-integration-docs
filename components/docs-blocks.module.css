@@ -79,6 +79,11 @@
   content: "";
 }
 
+/* A step's title lines up with its number. */
+.step > :is(h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
 .step:last-child {
   padding-bottom: 0;
 }

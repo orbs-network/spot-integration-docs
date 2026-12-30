@@ -18,6 +18,7 @@ import {
 
 import { CodeFieldTooltip } from "@/components/code-field-tooltip";
 import { DownloadExampleButton } from "@/components/download-example-button";
+import { usePartnerText } from "@/features/partner-documentation/partner-provider";
 import { getConfigFieldTooltips, getOrderFieldTooltips } from "@/lib/order-field-tooltips";
 import type { ReferenceFile } from "@/lib/reference-examples";
 
@@ -199,7 +200,16 @@ function SyntaxHighlightedCode({
   );
 }
 
-export function CodeBlock({ code, language, name }: { code: string; language: string; name?: string }) {
+export function CodeBlock({
+  code: sampleCode,
+  language,
+  name,
+}: {
+  code: string;
+  language: string;
+  name?: string;
+}) {
+  const code = usePartnerText(sampleCode);
   const containerRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
   const [copyStatus, setCopyStatus] = useCopyStatus();

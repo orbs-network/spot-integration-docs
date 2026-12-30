@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -51,10 +52,11 @@ export function SiteSearch({
   onQueryChange,
   partnerRequest,
 }: {
-  onOpenResult: (result: GuideSearchEntry, query: string) => void;
+  onOpenResult?: (result: GuideSearchEntry, query: string) => void;
   onQueryChange?: () => void;
   partnerRequest?: PartnerDocumentationRequest;
 }) {
+  const router = useRouter();
   const { index, loadIndex } = useSearchIndex();
   const [search, setSearch] = useState("");
   const query = useDeferredValue(search.trim().toLowerCase());
@@ -64,6 +66,8 @@ export function SiteSearch({
   const resultRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const isRestoringFocus = useRef(false);
 
+  const getResultHref = ({ anchor, route }: GuideSearchEntry) =>
+    createPartnerDocumentationHref(route, partnerRequest, anchor);
   const matches = index.status === "ready" && query ? findMatches(index.entries, query) : [];
   const results = matches.slice(0, MAX_RESULTS);
 
@@ -84,7 +88,8 @@ export function SiteSearch({
   const openResult = (result: GuideSearchEntry) => {
     closeSearch();
     setSearch("");
-    onOpenResult(result, query);
+    onOpenResult?.(result, query);
+    router.push(getResultHref(result));
   };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -174,7 +179,7 @@ export function SiteSearch({
             <kbd aria-hidden="true">⌘K</kbd>
           </label>
           {!query ? (
-            <p className="search-empty">Search across Swap, Advanced Orders, and Perps guides, code, and shared references.</p>
+            <p className="search-empty">Search across every guide and reference.</p>
           ) : (
             <div className="search-results" id="guide-search-results">
               <p aria-live="polite">
@@ -195,7 +200,7 @@ export function SiteSearch({
                     <li key={`${result.route}#${result.anchor}`}>
                       <a
                         aria-label={`${result.title}, ${result.guideLabel}`}
-                        href={createPartnerDocumentationHref(result.route, partnerRequest, result.anchor)}
+                        href={getResultHref(result)}
                         onClick={(event) => {
                           if (isModifiedClick(event)) return;
                           event.preventDefault();
@@ -204,14 +209,11 @@ export function SiteSearch({
                         onKeyDown={(event) => navigateResults(event, resultIndex)}
                         ref={(element) => { resultRefs.current[resultIndex] = element; }}
                       >
-                        <span>{result.stepIndex + 1}</span>
-                        <span>
-                          <strong><HighlightedText query={query} text={result.title} /></strong>
-                          <em>{result.guideLabel}</em>
-                          <small>
-                            <HighlightedText query={query} text={getExcerpt(result.searchText, query)} />
-                          </small>
-                        </span>
+                        <strong><HighlightedText query={query} text={result.title} /></strong>
+                        <em>{result.guideLabel}</em>
+                        <small>
+                          <HighlightedText query={query} text={getExcerpt(result.searchText, query)} />
+                        </small>
                       </a>
                     </li>
                   ))}

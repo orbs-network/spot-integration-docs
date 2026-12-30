@@ -65,7 +65,9 @@ SPOT_UI_SOURCE=../spot-ui node scripts/check-integration-downloads.mjs
 
 `yarn generate:integrations` regenerates the `.ts`/`.tsx` downloads after editing guide examples. The build runs it automatically; lint rejects stale generated sources and runs download binding and execution-behavior checks. Downloads merge the canonical code into one module; host adapters and package dependencies still come from the integrating application.
 
-Guide content lives in `content/`, and each file's path is its address: `content/swap/shared.md` is `/swap/shared`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. Each level-2 Markdown heading becomes a navigable step with a stable hash link.
+`yarn build` ends with `yarn check:rendered`, which compares every built page with its content file. The build fails if a heading, paragraph, table cell, code block or link is missing or out of order.
+
+Guide content lives in `content/`, and each file's path is its address: `content/swap/shared.md` is `/swap/shared`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
 
 Every file starts with frontmatter, which `yarn check:markdown` validates:
 
@@ -74,7 +76,7 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 - `order`: position in the section, unique within it. Leave gaps so pages can be added between others.
 - `updated`: date of the last content change.
 - `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`.
-- `hashAliases` (optional): old heading IDs and the level-2 heading that replaced each one.
+- `hashAliases` (optional): old heading IDs and the heading that replaced each one, so existing links keep working after a rename.
 
 `content/perps/api.md` follows `orbs-network/perpetual-hub/docs/partner-integration/`, reviewed on 16 November 2026 against checkout `1aa0d6435` (handoff last changed at `f7a6ff4ce` on 7 November). Conflicting source prose was reconciled against the backend contracts for order-price precision, idempotent order retries, and REST/WebSocket fill identity. The Arbitrum examples use Global's production configuration (`global:42161`), replacing the source handoff's Orbs staging values. The Global config, market, and risk endpoints were checked read-only on 16 November; this does not establish funded-flow acceptance. Source headings are nested under eight guide steps and local cross-links point to those steps. Perps uses its own lane configuration; Spot partner-query personalization does not apply. Use `/perps/api.md` for the complete Markdown reference; there is no generated TypeScript integration download for this API-only handoff. See `perps-review-findings.md` for scope and verification details.
 
@@ -96,23 +98,23 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 
 To share partner-specific examples across the guides, append `partner` and
 `chainId` to the guide URL, for example
-`/advanced-orders/direct?partner=quickswap&chainId=137`. The page fetches that
+`/advanced-orders/direct?partner=thena&chainId=56`. The page fetches that
 partner's public Orders Sink configuration, validates it, and inserts its
 protocol addresses into the API-only examples that need them. The resolved
 partner and both signed chain IDs must match the URL before the page uses that
 response. Partner context is managed with `nuqs`, stays in the URL as readers
-move between guides and steps, and is forwarded to every interactive example.
+move between guides, and is forwarded to every interactive example.
 Wallet and token addresses remain illustrative. If configuration is missing,
 invalid, or unavailable, the page removes the managed `partner` and `chainId`
 parameters and safely restores the sample examples. Canonical links put the
-query before the step fragment
-(`?partner=quickswap&chainId=137#fetch-partner-config`); links using the common
-`#fetch-partner-config?partner=quickswap&chainId=137` ordering are normalized
+query before the heading fragment
+(`?partner=thena&chainId=56#fetch-partner-config`); links using the common
+`#fetch-partner-config?partner=thena&chainId=56` ordering are normalized
 automatically. Interactive-example links retain their existing `devMode` and
 tab parameters while adding the validated partner and chain.
 
 Every guide includes **Integrate with AI**. Choose Codex (desktop) or Claude (browser) to open a new composer with an integration-specific task prompt. Preview or copy the same prompt for other coding agents. Prompts link to the complete Markdown guides, include selected Spot partner/chain context, and keep API-only and Perps requirements separate. `yarn check:agents` validates guide coverage, context, and launch-link encoding.
 
-Choose **Copy instructions link** in that menu to share the complete `llms.txt` document with any coding agent. Local pages use the current loopback origin and port for copied links, task prompts, and links inside the instructions documents, so an agent on the same machine can read unpublished changes. Public pages use the configured canonical site URL. Links preserve only the selected Spot `partner` and optional `chainId`, for example `/advanced-orders/direct/llms.txt?partner=quickswap&chainId=137`. The agent must still fetch and validate that partner's trusted protocol configuration before using it. Perps documents use their own lane configuration.
+Choose **Copy instructions link** in that menu to share the complete `llms.txt` document with any coding agent. Local pages use the current loopback origin and port for copied links, task prompts, and links inside the instructions documents, so an agent on the same machine can read unpublished changes. Public pages use the configured canonical site URL. Links preserve only the selected Spot `partner` and optional `chainId`, for example `/advanced-orders/direct/llms.txt?partner=thena&chainId=56`. The agent must still fetch and validate that partner's trusted protocol configuration before using it. Perps documents use their own lane configuration.
 
 Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin when it differs from the Vercel production URL.

@@ -93,24 +93,27 @@ export function usePartnerDocumentation(): PartnerDocumentationState {
     };
   }, [requestChainId, requestKey, requestPartner, setPartnerQuery]);
 
-  if (query.kind === "partner-only") {
+  // Kept stable between renders, so it can be passed on through an effect.
+  return useMemo(() => {
+    if (query.kind === "partner-only") {
+      return {
+        kind: "ready",
+        request: query.request,
+        config: {
+          partner: query.request.partner,
+          requestedPartner: query.request.partner,
+        },
+      };
+    }
+    if (query.kind !== "valid") return { kind: "none" };
+    if (!settledRequest || settledRequest.key !== requestKey) {
+      return { kind: "loading", request: query.request };
+    }
+    if (settledRequest.kind === "error") return { kind: "error", request: query.request };
     return {
+      config: settledRequest.config,
       kind: "ready",
       request: query.request,
-      config: {
-        partner: query.request.partner,
-        requestedPartner: query.request.partner,
-      },
     };
-  }
-  if (query.kind !== "valid") return { kind: "none" };
-  if (!settledRequest || settledRequest.key !== requestKey) {
-    return { kind: "loading", request: query.request };
-  }
-  if (settledRequest.kind === "error") return { kind: "error", request: query.request };
-  return {
-    config: settledRequest.config,
-    kind: "ready",
-    request: query.request,
-  };
+  }, [query, requestKey, settledRequest]);
 }

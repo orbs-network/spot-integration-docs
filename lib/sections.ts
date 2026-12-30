@@ -34,3 +34,17 @@ export function groupPages<Page extends NavigationPage>(
   }
   return [...groups].map(([title, groupedPages]) => ({ pages: groupedPages, title }));
 }
+
+export interface NavigationSection<Page> {
+  firstPage: Page;
+  id: SectionId;
+  title: string;
+}
+
+/** The sections that have pages. */
+export function listSections<Page extends NavigationPage>(pages: readonly Page[]): NavigationSection<Page>[] {
+  return SECTIONS.flatMap(({ id, title }) => {
+    const firstPage = pages.find((page) => page.section === id);
+    return firstPage ? [{ firstPage, id, title }] : [];
+  });
+}

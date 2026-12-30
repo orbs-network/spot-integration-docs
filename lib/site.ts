@@ -3,6 +3,14 @@ export const SITE_NAME = "Orbs Integration Docs";
 export const SITE_DESCRIPTION =
   "Integration guides for Spot quotes, swaps, advanced orders, and the Perps API.";
 export const SITE_REPOSITORY = "https://github.com/orbs-network/spot-integration-docs";
+export const DEVELOPER_URL = "https://swap.orbs.network/dev?tab=twap";
+export const WEBSITE_URL = "https://www.orbs.com/";
+export const SITE_LINKS = [
+  { href: DEVELOPER_URL, title: "Developer link" },
+  { href: SITE_REPOSITORY, title: "GitHub" },
+  { href: WEBSITE_URL, title: "Orbs website" },
+  { href: ORBS_SUPPORT_URL, title: "Support chat" },
+] as const;
 export const SPOT_INTEGRATION_SKILLS = {
   swap: [
     { title: "Swap integration skill", href: "https://github.com/orbs-network/spot-ui/tree/master/skills/spot-swap-integration" },

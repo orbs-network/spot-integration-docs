@@ -1,10 +1,10 @@
 import type { Heading, Root } from "mdast";
-import { toString } from "mdast-util-to-string";
+import { visit } from "unist-util-visit";
 import { parse as parseYaml } from "yaml";
 
+import { createSlugger, type PageHeading } from "./headings.ts";
 import { isIntegrationId, type IntegrationId } from "./integrations.ts";
-import { slugify } from "./markdown-plugins.ts";
-import { parseMarkdown } from "./plain-markdown.ts";
+import { getHeadingText, parseMarkdown } from "./plain-markdown.ts";
 import { SECTIONS, type SectionId } from "./sections.ts";
 
 export interface PageFrontmatter {
@@ -12,7 +12,7 @@ export interface PageFrontmatter {
   description: string;
   /** Sidebar heading that the page sits under. */
   group: string;
-  /** Old heading IDs, each mapped to the H2 that now covers it. */
+  /** Old heading IDs, each mapped to the heading that now covers it. */
   hashAliases: Record<string, string>;
   integration?: IntegrationId;
   /** Short title for the sidebar. */
@@ -31,6 +31,10 @@ export interface PageStep {
 }
 
 export interface PageBody {
+  /** Everything after the title. */
+  body: string;
+  /** Every heading in `body`, in order. */
+  headings: PageHeading[];
   intro: string;
   steps: PageStep[];
   title: string;
@@ -120,18 +124,30 @@ export function splitPage(markdown: string): PageBody {
   if (!titleHeading || titleHeading !== tree.children[0]) throw new Error("the page must start with an H1");
   if (otherTitles.length) throw new Error("the page must have a single H1");
 
-  const headings = findHeadings(tree, 2);
+  const titleOf = ({ position }: Heading) =>
+    getHeadingText(markdown.slice(position?.start.offset, position?.end.offset).replace(/^#+\s*/, ""));
+  const createId = createSlugger();
+  const headings = new Map<Heading, PageHeading>();
+  visit(tree, "heading", (node) => {
+    if (node === titleHeading) return;
+    const title = titleOf(node);
+    headings.set(node, { depth: node.depth, id: createId(title), title });
+  });
+
+  const stepHeadings = findHeadings(tree, 2);
   const startOf = (heading?: Heading) => heading?.position?.start.offset ?? markdown.length;
   const endOf = (heading: Heading) => heading.position?.end.offset ?? 0;
 
   return {
-    intro: markdown.slice(endOf(titleHeading), startOf(headings[0])).trim(),
-    steps: headings.map((heading, index) => {
-      const title = toString(heading);
-      const content = markdown.slice(endOf(heading), startOf(headings[index + 1])).trim();
+    body: markdown.slice(endOf(titleHeading)).trim(),
+    headings: [...headings.values()],
+    intro: markdown.slice(endOf(titleHeading), startOf(stepHeadings[0])).trim(),
+    steps: stepHeadings.map((heading, index) => {
+      const { id = "", title = "" } = headings.get(heading) ?? {};
+      const content = markdown.slice(endOf(heading), startOf(stepHeadings[index + 1])).trim();
       if (!content) throw new Error(`"${title}" has no content`);
-      return { content, id: slugify(title), title };
+      return { content, id, title };
     }),
-    title: toString(titleHeading),
+    title: titleOf(titleHeading),
   };
 }

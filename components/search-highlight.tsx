@@ -61,44 +61,36 @@ function isAtOrAfter(element: Element, heading: Element): boolean {
 }
 
 /**
- * Marks a search query inside rendered content without changing the content
- * itself, so pages can stay static. Browsers without the CSS Custom Highlight
- * API still scroll to the first match.
+ * Marks a search query in the article without changing the content itself, so
+ * pages can stay static, and scrolls to the result's heading. Browsers without
+ * the CSS Custom Highlight API only scroll.
  */
 export function useSearchHighlight(
   contentRef: RefObject<HTMLElement | null>,
-  query: string,
-  { anchor, scope }: { anchor?: string; scope: string },
+  { anchor, query }: { anchor: string; query: string },
 ): void {
   useEffect(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return;
 
     const frame = window.requestAnimationFrame(() => {
-      if (!contentRef.current) return;
-      const matches = findMatches(contentRef.current, normalizedQuery);
+      const article = contentRef.current?.querySelector("article");
+      if (!article) return;
+      const matches = findMatches(article, normalizedQuery);
       if ("highlights" in CSS) CSS.highlights.set(HIGHLIGHT_NAME, new Highlight(...matches));
-      const heading = anchor ? document.getElementById(anchor) : null;
+
+      const heading = document.getElementById(anchor);
+      if (!heading) return;
       const firstMatch = matches
         .map((match) => match.startContainer.parentElement)
-        .find((element) => !heading || (element && isAtOrAfter(element, heading)));
-      if (!firstMatch) return;
-      if (heading) {
-        // The page scrolls to the heading itself; only make sure its match is visible.
-        openContainingTabs(firstMatch);
-        return;
-      }
-      scrollToContent(firstMatch, {
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "center",
-      });
+        .find((element) => element && isAtOrAfter(element, heading));
+      if (firstMatch) openContainingTabs(firstMatch);
+      scrollToContent(heading);
     });
 
     return () => {
       window.cancelAnimationFrame(frame);
       if ("highlights" in CSS) CSS.highlights.delete(HIGHLIGHT_NAME);
     };
-  }, [anchor, contentRef, query, scope]);
+  }, [anchor, contentRef, query]);
 }

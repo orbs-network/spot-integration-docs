@@ -1,4 +1,4 @@
-import type { IntegrationGuide } from "@/lib/guides";
+import type { IntegrationGuideSummary } from "@/lib/guides";
 import type { IntegrationId } from "@/lib/integrations";
 
 interface IntegrationPromptDefinition {
@@ -9,7 +9,7 @@ interface IntegrationPromptDefinition {
 }
 
 export interface IntegrationAgentPromptParams {
-  guide: Pick<IntegrationGuide, "integration" | "route">;
+  guide: Pick<IntegrationGuideSummary, "integration" | "route">;
   /** Documentation origin for the active local or public site. */
   siteUrl: string | URL;
   /** Already validated documentation context; protocol addresses stay in config. */
@@ -91,7 +91,7 @@ export function buildIntegrationInstructionsUrl({
   siteUrl,
   partnerConfig,
 }: {
-  guide: Pick<IntegrationGuide, "integration" | "route">;
+  guide: Pick<IntegrationGuideSummary, "integration" | "route">;
   siteUrl: string | URL;
   partnerConfig?: IntegrationAgentPromptParams["partnerConfig"];
 }): string {

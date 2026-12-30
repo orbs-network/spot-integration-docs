@@ -9,7 +9,7 @@ import {
   type PartnerDocumentationRequest,
 } from "@/features/partner-documentation/partner-documentation";
 import { createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
-import { loadGuides } from "@/lib/guides";
+import { createGuideSummaries, loadGuides } from "@/lib/guides";
 import { INTEGRATIONS, type IntegrationId, type ProductId } from "@/lib/integrations";
 import { ORBS_SUPPORT_URL, SITE_DESCRIPTION, SPOT_INTEGRATION_SKILLS } from "@/lib/site";
 
@@ -73,7 +73,7 @@ export default async function HomePage({
 
   return (
     <>
-      <AppHeader partnerRequest={partnerRequest} />
+      <AppHeader guides={createGuideSummaries(allGuides)} partnerRequest={partnerRequest} />
       <main className="docs-home" id="guide-content" tabIndex={-1}>
         <div className="docs-home-shell">
           <header className="docs-home-hero">

@@ -1,17 +1,12 @@
-import { ExternalLink } from "lucide-react";
-import { type ComponentProps, memo, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 
 import { CodeBlock } from "@/components/code-viewer";
 import { Callout, DocsImage, Step, Steps, Tab, Tabs } from "@/components/docs-blocks";
-import {
-  createPartnerDocumentationHref,
-} from "@/features/partner-documentation/query-state";
-import type {
-  PartnerDocumentationRequest,
-} from "@/features/partner-documentation/partner-documentation";
+import { DocsLink } from "@/components/docs-link";
+import { PartnerText } from "@/components/partner-text";
 import { remarkDocsBlocks, remarkHeadingIds } from "@/lib/markdown-plugins";
 
 type ElementProps<Tag extends keyof React.JSX.IntrinsicElements> =
@@ -50,43 +45,18 @@ function Table({ children, node }: ElementProps<"table">) {
   );
 }
 
-function DocsLink({
-  children,
-  href = "",
-  partnerRequest,
-}: {
-  children?: ReactNode;
-  href?: string;
-  partnerRequest?: PartnerDocumentationRequest;
-}) {
-  const external = /^https?:\/\//.test(href);
-  return (
-    <a
-      className="markdown-link"
-      href={href.startsWith("/") && partnerRequest
-        ? createPartnerDocumentationHref(href, partnerRequest)
-        : href}
-      rel={external ? "noreferrer" : undefined}
-      target={external ? "_blank" : undefined}
-    >
-      {children}
-      {external ? <ExternalLink aria-hidden="true" size={12} /> : null}
-    </a>
-  );
-}
-
 const COMPONENTS = {
+  a: ({ children, href }: ElementProps<"a">) => <DocsLink href={href}>{children}</DocsLink>,
   code: ({ children }: ElementProps<"code">) => (
-    <code className="inline-code" translate="no">{children}</code>
+    <code className="inline-code" translate="no">
+      {typeof children === "string" ? <PartnerText>{children}</PartnerText> : children}
+    </code>
   ),
   "docs-callout": Callout,
   "docs-step": Step,
   "docs-steps": Steps,
   "docs-tab": Tab,
   "docs-tabs": Tabs,
-  // The page title is the step's h1, so its own headings start at h2.
-  h3: ({ children, id }: ElementProps<"h3">) => <h2 id={id}>{children}</h2>,
-  h4: ({ children, id }: ElementProps<"h4">) => <h3 id={id}>{children}</h3>,
   img: ({ alt, src, title }: ElementProps<"img">) => (
     <DocsImage alt={alt ?? ""} src={typeof src === "string" ? src : ""} title={title} />
   ),
@@ -95,33 +65,30 @@ const COMPONENTS = {
   th: ({ children }: ElementProps<"th">) => <th scope="col">{children}</th>,
 } as Components;
 
-export const MarkdownContent = memo(function MarkdownContent({
+/** Renders a page's Markdown. `afterSection` adds content under a level-2 heading. */
+export function MarkdownContent({
+  afterSection,
   markdown,
-  partnerRequest,
-  sectionId,
 }: {
+  afterSection?: (id: string) => ReactNode;
   markdown: string;
-  partnerRequest?: PartnerDocumentationRequest;
-  sectionId?: string;
 }) {
   return (
     <div className="markdown-content">
       <Markdown
         components={{
           ...COMPONENTS,
-          a: ({ children, href }) => (
-            <DocsLink href={href} partnerRequest={partnerRequest}>{children}</DocsLink>
+          h2: ({ children, id = "" }) => (
+            <>
+              <h2 id={id}>{children}</h2>
+              {afterSection?.(id)}
+            </>
           ),
         }}
-        remarkPlugins={[
-          remarkGfm,
-          remarkDirective,
-          remarkDocsBlocks,
-          [remarkHeadingIds, { sectionId }],
-        ]}
+        remarkPlugins={[remarkGfm, remarkDirective, remarkDocsBlocks, remarkHeadingIds]}
       >
         {markdown}
       </Markdown>
     </div>
   );
-});
+}

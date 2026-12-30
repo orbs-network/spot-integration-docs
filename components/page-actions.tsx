@@ -15,9 +15,9 @@ import { DownloadIntegrationButton } from "@/components/download-integration-but
 import { IntegrationAgentButton } from "@/features/integration-agent/integration-agent-button";
 import { buildIntegrationAgentPrompt, buildIntegrationInstructionsUrl } from "@/features/integration-agent/integration-agent";
 import { getDocumentationSiteUrl } from "@/lib/site";
-import type { Guide } from "@/lib/guides";
+import type { GuideSummary } from "@/lib/guides";
 import { hasIntegration } from "@/lib/integrations";
-import type { PartnerDocumentationContext, PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
+import { usePartner } from "@/features/partner-documentation/partner-provider";
 
 type CopyStatus =
   | "copied-codex"
@@ -53,19 +53,10 @@ async function fetchMarkdownBlob(markdownPath: string): Promise<Blob> {
   return new Blob([await response.text()], { type: "text/plain" });
 }
 
-export function PageActions({
-  markdownPath,
-  pagePath,
-  guide,
-  partnerConfig,
-  partnerRequest,
-}: {
-  markdownPath: string;
-  pagePath: string;
-  guide: Guide;
-  partnerConfig?: PartnerDocumentationContext;
-  partnerRequest?: PartnerDocumentationRequest;
-}) {
+export function PageActions({ guide }: { guide: GuideSummary }) {
+  const { config: partnerConfig, request: partnerRequest } = usePartner();
+  const pagePath = guide.route;
+  const markdownPath = `${guide.route}.md`;
   const documentationOrigin = useSyncExternalStore(
     subscribeToOrigin,
     getBrowserDocumentationOrigin,
