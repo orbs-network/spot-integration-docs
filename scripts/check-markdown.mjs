@@ -63,6 +63,8 @@ for (const [markdown, message] of [
   [":::step\ntext\n:::", /must be inside "steps"/],
   ["::::tabs\n:::tab\ntext\n:::\n::::", /needs a title/],
   ["::::steps\ntext\n::::", /can only contain "step"/],
+  ["- :::callout\n  text\n  :::", /own line/],
+  ["> :::callout\n> text\n> :::", /own line/],
   [":::callout\ntext", /never closed/],
   ["::::steps\n:::step\ntext\n:::", /never closed/],
   [":::steps\n:::step\ntext\n:::", /never closed/],
@@ -122,6 +124,7 @@ assert.equal(
   [':::callout{type="info"}', "```", "{% tabs %}", "```", ":::"].join("\n"),
 );
 assert.throws(() => convertPage("[gone](gone.md)", "page.md", gitBookPages), /page\.md:1: link to a missing page/);
+assert.throws(() => convertPage("[a]: other.md", "page.md", gitBookPages), /cannot convert/);
 assert.throws(() => convertPage("{% embed %}", "page.md", gitBookPages), /unexpected tag/);
 
 const contentDirectory = path.join(root, "content");

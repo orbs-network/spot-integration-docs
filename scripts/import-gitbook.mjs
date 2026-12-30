@@ -155,7 +155,7 @@ export function convertPage(markdown, file, pages, stats = createStats()) {
         return;
       }
 
-      if (/\{%|<figure|<img/.test(line)) throw new Error(`cannot convert: ${line.slice(0, 80)}`);
+      if (/\{%|<figure|<img|^ {0,3}\[[^\]]+\]:\s/.test(line)) throw new Error(`cannot convert: ${line.slice(0, 80)}`);
       output.push(line.replace(LINK_PATTERN, (_match, opening, href) => `${opening}${convertLink(href, file, pages)}`));
     } catch (error) {
       throw new Error(`${file}:${index + 1}: ${error.message}`, { cause: error });

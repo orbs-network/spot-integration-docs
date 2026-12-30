@@ -50,6 +50,13 @@ function requireOnlyChildren(node: ContainerDirective, childName: string): Conta
   });
 }
 
+/** The plain Markdown export replaces whole marker lines, so nothing else can share them. */
+function requireOwnLine(node: ContainerDirective, source: string): void {
+  const start = node.position?.start.offset ?? 0;
+  const before = source.slice(source.lastIndexOf("\n", start - 1) + 1, start);
+  if (before.trim()) fail(node, `"${node.name}" must start on its own line`);
+}
+
 /** An unclosed block would silently swallow the rest of the page. */
 function requireClosed(node: ContainerDirective, source: string): void {
   const block = source.slice(node.position?.start.offset, node.position?.end.offset);
@@ -144,6 +151,7 @@ export function remarkDocsBlocks() {
 
     visit(tree, (node, index, parent) => {
       if (node.type === "containerDirective") {
+        requireOwnLine(node, source);
         requireClosed(node, source);
         convertContainer(node, parent);
         return;
