@@ -19,7 +19,7 @@ Guardians are the validators. They run the Orbs nodes and represent the communit
 
 - **Run a node.** Keep it online, monitor it, check its services daily, and keep between 0.5 and 1 ETH in the node's signing address.
 - **Serve delegators.** Accept delegated stake, set the delegators' share of rewards and keep them informed.
-- **Stake their own ORBS.** A Guardian's own stake must be at least 3% of its total delegated stake. Stake above that ratio earns no rewards.
+- **Stake their own ORBS.** A Guardian's own stake must be at least 3% of its total delegated stake. Below that, only part of the delegated stake counts, up to about 33 times the Guardian's own stake.
 - **Get certified (optional).** Certified Guardians on the committee receive a yearly bootstrap payment of 3,000 DAI. The [Orbs DAO](/network/dao) manages certification.
 
 Only the 22 Guardians with the most stake on each chain can earn staking rewards and bootstrap payments.

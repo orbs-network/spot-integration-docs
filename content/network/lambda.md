@@ -55,13 +55,13 @@ const closingAbi = [{/* ... */}];
 const positionAddress = "0xe93C0f419AF19297D320563214Adbb2f28EF4C0c";
 
 // globals
-let aaveContract; // the standard Aave contract
+let aaveContract; // the Aave V2 lending pool
 let closingContract; // contract for closing Aave positions, deployed for this lambda
 
 async function checkAavePosition(args) {
   if (!aaveContract) aaveContract = new args.web3.eth.Contract(aaveAbi, "0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9");
   if (!closingContract) closingContract = new args.web3.eth.Contract(closingAbi, "0xBB51bD166d68c3DC5860190844Dfe1056Cea3122");
-  const position = await aaveContract.methods.getPositionData(positionAddress).call();
+  const position = await aaveContract.methods.getUserAccountData(positionAddress).call();
   if (new BigNumber(position.healthFactor).dividedBy("1e18").toNumber() < 1.05) {
     await closingContract.methods.closePosition(positionAddress).send();
   }

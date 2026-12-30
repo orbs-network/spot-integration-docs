@@ -51,12 +51,12 @@ COPY dist ./dist
 CMD [ "npm", "start" ]
 
 # install healthcheck based on status.json
-COPY ./healthcheck.sh ./
+COPY --chmod=755 ./healthcheck.sh ./
 COPY ./healthcheck.js ./
 HEALTHCHECK CMD /opt/orbs/healthcheck.sh
 
 # install entry point executable
-COPY ./entrypoint.sh /opt/orbs/service
+COPY --chmod=755 ./entrypoint.sh /opt/orbs/service
 ```
 
 ```bash title="entrypoint.sh"
@@ -70,7 +70,7 @@ Node.js 16 no longer gets security updates, so use a current version for a new s
 
 Docker runs the health check about every 30 seconds. Exit code 0 means healthy. Three failures in a row restart the container, and an image that never becomes healthy might not be run at all.
 
-In this example, `healthcheck.sh` runs `node ./healthcheck.js`. The check fails when `status.json` is more than 5 minutes old:
+In this example, `healthcheck.sh` is a shell script like the one above that runs `node ./healthcheck.js`. The check fails when `status.json` is more than 5 minutes old:
 
 ```javascript title="healthcheck.js"
 const fs = require('fs');
