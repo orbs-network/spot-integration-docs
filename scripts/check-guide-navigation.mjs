@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { loadGuides } from '../lib/guides.ts';
-import { resolveHash } from '../lib/headings.ts';
+import { resolveHash, resolveMovedHash } from '../lib/headings.ts';
+import { MOVED_PAGES } from '../lib/moved-pages.ts';
 import { REFERENCE_EXAMPLES } from '../lib/reference-examples.ts';
 
 const guides = loadGuides();
@@ -11,6 +12,16 @@ for (const guide of guides) {
   const ids = guide.headings.map(heading => heading.id);
   assert.equal(new Set(ids).size, ids.length, `${guide.route}: duplicate heading IDs`);
   for (const [alias, target] of Object.entries(guide.hashAliases)) {
+    if (target.startsWith('/')) {
+      const [route, hash] = target.split('#');
+      const page = byRoute.get(route);
+      assert(page, `${guide.route}: #${alias} redirects to missing page ${route}`);
+      assert(hash === undefined || page.headings.some(({ id }) => id === hash),
+        `${guide.route}: #${alias} redirects to missing heading ${target}`);
+      assert(!resolveHash(alias, guide.headings, guide.hashAliases),
+        `${guide.route}: #${alias} moved to ${target} but is still a heading here`);
+      continue;
+    }
     assert(ids.includes(target), `${guide.route}: #${alias} redirects to missing #${target}`);
     // A real heading wins over an alias, so it has to be in the section the alias names.
     assert(!ids.includes(alias) || resolveHash(`${target}--${alias}`, guide.headings, {}) === alias,
@@ -24,6 +35,8 @@ for (const guide of guides) {
     assert(target, `${guide.route}: unknown guide link ${match[1]}`);
     if (url.hash) {
       const hash = decodeURIComponent(url.hash.slice(1));
+      assert(!resolveMovedHash(hash, target.hashAliases),
+        `${guide.route}: link ${match[1]} points to a heading that moved to another page`);
       assert(resolveHash(hash, target.headings, target.hashAliases),
         `${guide.route}: link ${match[1]} does not reach a heading`);
     }
@@ -33,8 +46,13 @@ for (const guide of guides) {
 
 for (const key of Object.keys(REFERENCE_EXAMPLES)) {
   const [integration, stepId] = key.split(':');
-  assert(guides.find(guide => guide.integration === integration)?.steps.some(step => step.id === stepId),
-    `Interactive example ${key} is no longer attached to a step`);
+  const places = guides.filter(guide => guide.integration === integration && guide.steps.some(step => step.id === stepId));
+  assert.equal(places.length, 1, `Interactive example ${key} must be attached to one step`);
+}
+
+for (const [from, to] of Object.entries(MOVED_PAGES)) {
+  assert(!byRoute.has(from), `${from} is a page, so its redirect to ${to} would hide it`);
+  assert(byRoute.has(to), `${from} redirects to missing page ${to}`);
 }
 
 console.log(`Guide navigation passed: ${guides.length} guides, ${linkCount} internal links, aliases, and interactive examples.`);

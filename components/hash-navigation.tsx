@@ -1,9 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { scrollToContent } from "@/components/scroll-to-content";
-import { resolveHash, type PageHeading } from "@/lib/headings";
+import { resolveHash, resolveMovedHash, type PageHeading } from "@/lib/headings";
 
 function decodeHash(hash: string): string {
   try {
@@ -14,8 +15,8 @@ function decodeHash(hash: string): string {
 }
 
 /**
- * Finishes what the browser can't do for a link to a heading: old heading IDs
- * and headings inside a closed tab.
+ * Finishes what the browser can't do for a link to a heading: old heading IDs,
+ * headings that moved to another page, and headings inside a closed tab.
  */
 export function HashNavigation({
   aliases,
@@ -24,6 +25,8 @@ export function HashNavigation({
   aliases: Readonly<Record<string, string>>;
   headings: readonly PageHeading[];
 }) {
+  const router = useRouter();
+
   useEffect(() => {
     let frame = 0;
     const openHash = () => {
@@ -33,7 +36,15 @@ export function HashNavigation({
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         const id = resolveHash(decodeHash(hash), headings, aliases);
-        const heading = id && document.getElementById(id);
+        if (!id) {
+          const movedTo = resolveMovedHash(decodeHash(hash), aliases);
+          if (!movedTo) return;
+          const [route, newHash] = movedTo.split("#");
+          const search = window.location.search || (query.length ? `?${query.join("?")}` : "");
+          router.replace(`${route}${search}${newHash ? `#${newHash}` : ""}`);
+          return;
+        }
+        const heading = document.getElementById(id);
         if (!heading) return;
 
         const isCurrentId = id === decodeHash(hash);
@@ -52,7 +63,7 @@ export function HashNavigation({
       window.cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openHash);
     };
-  }, [aliases, headings]);
+  }, [aliases, headings, router]);
 
   return null;
 }

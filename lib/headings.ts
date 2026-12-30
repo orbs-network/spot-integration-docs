@@ -44,3 +44,19 @@ export function resolveHash(
   const section = headings.slice(start + 1, next < 0 ? undefined : next);
   return (slug && section.find(({ title }) => slugify(title) === slug)?.id) || target;
 }
+
+/**
+ * Finds the new address of a heading that moved to another page, from an alias
+ * naming that page: `trading: /dperps/api/trading` also covers `trading--precision`.
+ */
+export function resolveMovedHash(
+  hash: string,
+  aliases: Readonly<Record<string, string>>,
+): string | undefined {
+  const [name, ...rest] = hash.split("--");
+  const isExact = Object.hasOwn(aliases, hash);
+  const target = isExact ? aliases[hash] : Object.hasOwn(aliases, name) ? aliases[name] : "";
+  if (!target.startsWith("/")) return undefined;
+  const slug = rest.join("--");
+  return isExact || !slug ? target : `${target.split("#")[0]}#${slug}`;
+}

@@ -75,8 +75,10 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 - `section`: a section from `lib/sections.ts`. `group`: the sidebar heading inside it.
 - `order`: position in the section, unique within it. Leave gaps so pages can be added between others.
 - `updated`: date of the last content change.
-- `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`.
-- `hashAliases` (optional): old heading IDs and the heading that replaced each one, so existing links keep working after a rename.
+- `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`. Several pages can share one. The first in order stands for the integration on the homepage and in `llms.txt`, and the agent prompt has to list them all.
+- `hashAliases` (optional): old heading IDs and what replaced each one, so existing links keep working. The replacement is a heading ID on the same page, or a page address such as `/swap/shared` or `/swap/shared#fees` when the section moved.
+
+When a page moves, add its old address to `lib/moved-pages.ts`. That redirects the page, its `.md` address and its `llms.txt`.
 
 `content/perps/api.md` follows `orbs-network/perpetual-hub/docs/partner-integration/`, reviewed on 16 November 2026 against checkout `1aa0d6435` (handoff last changed at `f7a6ff4ce` on 7 November). Conflicting source prose was reconciled against the backend contracts for order-price precision, idempotent order retries, and REST/WebSocket fill identity. The Arbitrum examples use Global's production configuration (`global:42161`), replacing the source handoff's Orbs staging values. The Global config, market, and risk endpoints were checked read-only on 16 November; this does not establish funded-flow acceptance. Source headings are nested under eight guide steps and local cross-links point to those steps. Perps uses its own lane configuration; Spot partner-query personalization does not apply. Use `/perps/api.md` for the complete Markdown reference; there is no generated TypeScript integration download for this API-only handoff. See `perps-review-findings.md` for scope and verification details.
 

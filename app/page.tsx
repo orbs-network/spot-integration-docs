@@ -10,7 +10,7 @@ import {
 } from "@/features/partner-documentation/partner-documentation";
 import { createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
 import { createGuideSummaries, loadGuides } from "@/lib/guides";
-import { INTEGRATIONS, type IntegrationId, type ProductId } from "@/lib/integrations";
+import { INTEGRATIONS, isIntegrationStart, type IntegrationId, type ProductId } from "@/lib/integrations";
 import { ORBS_SUPPORT_URL, SITE_DESCRIPTION, SPOT_INTEGRATION_SKILLS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -60,6 +60,7 @@ export default async function HomePage({
 }) {
   const params = await searchParams;
   const allGuides = loadGuides();
+  const integrationGuides = allGuides.filter(isIntegrationStart);
   const parsedPartnerQuery = parsePartnerDocumentationQuery(
     getSearchParam(params.partner),
     getSearchParam(params.chainId),
@@ -110,7 +111,7 @@ export default async function HomePage({
             <h2 className="sr-only" id="spot-heading">Spot</h2>
             <div className="docs-home-products">
               {PRODUCTS.map((product) => {
-                const guides = allGuides.filter(
+                const guides = integrationGuides.filter(
                   (guide) => guide.product === product.id,
                 );
 
@@ -127,7 +128,7 @@ export default async function HomePage({
                     >
                       {guides.map((guide) => (
                         <Link
-                          className={`docs-home-guide-link${guide.integration && INTEGRATIONS[guide.integration].isOverview ? " docs-home-guide-link-reference" : ""}`}
+                          className={`docs-home-guide-link${INTEGRATIONS[guide.integration].isOverview ? " docs-home-guide-link-reference" : ""}`}
                           href={guideHref(guide.route)}
                           key={guide.route}
                         >
@@ -135,7 +136,7 @@ export default async function HomePage({
                             <strong>{guide.navTitle}</strong>
                             <small>{guide.description}</small>
                           </span>
-                          {guide.integration && GUIDE_BADGES[guide.integration] ? (
+                          {GUIDE_BADGES[guide.integration] ? (
                             <em>{GUIDE_BADGES[guide.integration]}</em>
                           ) : null}
                           <ArrowRight aria-hidden="true" size={17} />
@@ -184,7 +185,7 @@ export default async function HomePage({
                   <span>Connect your backend to Perpetual Hub for collateral, signed orders, positions, and live market updates.</span>
                 </header>
                 <nav aria-label="Perps integration guides" className="docs-home-guide-list">
-                  {allGuides.filter((guide) => guide.product === "perps").map((guide) => (
+                  {integrationGuides.filter((guide) => guide.product === "perps").map((guide) => (
                     <Link className="docs-home-guide-link" href={guide.route} key={guide.route}>
                       <span>
                         <strong>{guide.navTitle}</strong>

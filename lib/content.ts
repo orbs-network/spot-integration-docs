@@ -12,7 +12,7 @@ export interface PageFrontmatter {
   description: string;
   /** Sidebar heading that the page sits under. */
   group: string;
-  /** Old heading IDs, each mapped to the heading that now covers it. */
+  /** Old heading IDs, each mapped to the heading or page address that now covers it. */
   hashAliases: Record<string, string>;
   integration?: IntegrationId;
   /** Short title for the sidebar. */
@@ -80,9 +80,9 @@ function readIntegration(value: unknown): IntegrationId | undefined {
 
 function readHashAliases(value: unknown): Record<string, string> {
   if (value === undefined) return {};
-  if (!isRecord(value)) throw new Error('"hashAliases" must map old heading IDs to current ones');
+  if (!isRecord(value)) throw new Error('"hashAliases" must map old heading IDs to current ones or page addresses');
   return Object.fromEntries(Object.entries(value).map(([alias, target]) => {
-    if (typeof target !== "string") throw new Error(`"hashAliases.${alias}" must be a heading ID`);
+    if (typeof target !== "string") throw new Error(`"hashAliases.${alias}" must be a heading ID or a page address`);
     return [alias, target];
   }));
 }

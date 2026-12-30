@@ -19,7 +19,7 @@ import { createIntegrationAgentHref } from '../features/integration-agent/agent-
 const { loadGuides, loadGuideMarkdown } = guideModule;
 const { fetchPartnerDocumentationConfig } = partnerModule;
 const pages = loadGuides();
-const guides = pages.filter(integrationModule.hasIntegration);
+const guides = pages.filter(integrationModule.isIntegrationStart);
 const origin = 'https://integration-docs.example';
 const siteUrl = new URL(`${origin}/preview?unrelated=private-value#old-step`);
 const expectedSkillPaths = {
@@ -236,6 +236,11 @@ assert.equal(
   quotedCode, 'Code inside a callout must be preserved exactly',
 );
 assert(formattedFixture.endsWith('###### Deep heading'), 'Heading demotion must not produce invalid heading levels');
+// Every page of an integration has to reach the agent, not only its first one.
+for (const page of pages.filter(integrationModule.hasIntegration)) {
+  assert(getIntegrationAgentReferencePaths(page.integration).includes(page.route), `${page.route}: missing from the ${page.integration} agent references`);
+}
+const instructionsRoute = loadServerModule('app/instructions/[...guide]/route.ts', dependencies);
 const instructionUrls = new Set();
 const instructionDocuments = new Set();
 
@@ -273,8 +278,9 @@ try {
     const sources = [...document.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
     assert.deepEqual(sources, embeddedReferences[guide.integration].map(route => `${origin}${route}.md`), `${guide.integration}: incomplete or unrelated embedded references`);
     for (const route of embeddedReferences[guide.integration]) {
-      const reference = guides.find(candidate => candidate.route === route);
+      const reference = pages.find(candidate => candidate.route === route);
       assertCompleteGuide(document, reference, guide.integration);
+      if (!integrationModule.isIntegrationStart(reference)) continue;
       for (const [key, example] of Object.entries(REFERENCE_EXAMPLES)) {
         if (!key.startsWith(`${reference.integration}:`)) continue;
         for (const file of example.files) {
@@ -297,14 +303,10 @@ try {
     }
 
     // Exercise both deployed route spellings against the same requested scope.
-    const segments = guide.route.slice(1).split('/');
-    const directory = segments.length === 1 ? 'app/[product]' : 'app/[product]/[integration]';
-    const canonicalRoute = loadServerModule(`${directory}/llms.txt/route.ts`, dependencies);
-    const aliasRoute = loadServerModule(`${directory}/llm.txt/route.ts`, { '../llms.txt/route': canonicalRoute });
-    const params = { product: segments[0], ...(segments.length === 2 ? { integration: segments[1] } : {}) };
+    const params = { guide: guide.route.slice(1).split('/') };
     const requestUrl = `https://untrusted-request-origin.example${url.pathname}${url.search}`;
-    const response = await canonicalRoute.GET(new Request(requestUrl), { params: Promise.resolve(params) });
-    const alias = await aliasRoute.GET(new Request(requestUrl.replace('/llms.txt', '/llm.txt')), { params: Promise.resolve(params) });
+    const response = await instructionsRoute.GET(new Request(requestUrl), { params: Promise.resolve(params) });
+    const alias = await instructionsRoute.GET(new Request(requestUrl.replace('/llms.txt', '/llm.txt')), { params: Promise.resolve(params) });
     assert.equal(response.status, 200, `${guide.integration}: instruction route failed`);
     assert.equal(alias.status, 200, `${guide.integration}: llm.txt alias failed`);
     assert.match(response.headers.get('content-type'), /^text\/plain; charset=utf-8$/);
@@ -324,7 +326,7 @@ try {
     assert(!localUrl.toString().includes('private-value'), `${guide.integration}: unrelated query leaked into local share link`);
     const localPrompt = buildIntegrationAgentPrompt({ guide, siteUrl: localSiteUrl, partnerConfig });
     assert(localPrompt.includes(localUrl.toString()), 'Local prompt must link to the scoped reference code');
-    const localResponse = await canonicalRoute.GET(new Request(localUrl), { params: Promise.resolve(params) });
+    const localResponse = await instructionsRoute.GET(new Request(localUrl), { params: Promise.resolve(params) });
     assert.equal(localResponse.status, 200, `${guide.integration}: local instructions failed`);
     const localDocument = await localResponse.text();
     const localSources = [...localDocument.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);

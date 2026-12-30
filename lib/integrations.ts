@@ -1,6 +1,6 @@
 /**
  * Integrations that have agent prompts, code downloads and interactive examples.
- * A page belongs to one by naming it as `integration` in its frontmatter.
+ * Pages belong to one by naming it as `integration` in their frontmatter.
  */
 export const INTEGRATIONS = {
   "swap-shared": { isOverview: true, product: "swap" },
@@ -17,6 +17,13 @@ export type ProductId = (typeof INTEGRATIONS)[IntegrationId]["product"];
 
 export function isIntegrationId(value: unknown): value is IntegrationId {
   return typeof value === "string" && Object.hasOwn(INTEGRATIONS, value);
+}
+
+/** Whether a page is its integration's first, which stands for the whole integration in lists. */
+export function isIntegrationStart<
+  Page extends { integration?: IntegrationId; integrationRoute?: string; route: string },
+>(page: Page): page is Page & { integration: IntegrationId; integrationRoute: string } {
+  return hasIntegration(page) && page.route === page.integrationRoute;
 }
 
 export function hasIntegration<Page extends { integration?: IntegrationId }>(

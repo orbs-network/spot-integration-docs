@@ -7,6 +7,8 @@ import { getHeadingText, toPlainMarkdown } from "./plain-markdown.ts";
 import { SECTIONS } from "./sections.ts";
 
 export interface Guide extends PageFrontmatter, PageBody {
+  /** First page of the same integration, which can span several pages. */
+  integrationRoute?: string;
   /** Name outside the sidebar, where the group isn't visible. */
   label: string;
   product?: ProductId;
@@ -15,7 +17,8 @@ export interface Guide extends PageFrontmatter, PageBody {
 
 export type GuideSummary = Pick<
   Guide,
-  "description" | "group" | "integration" | "label" | "navTitle" | "product" | "route" | "section"
+  | "description" | "group" | "integration" | "integrationRoute" | "label"
+  | "navTitle" | "product" | "route" | "section"
 >;
 
 export type IntegrationGuideSummary = GuideSummary & { integration: IntegrationId };
@@ -80,8 +83,14 @@ function readGuideFiles(): GuideFile[] {
 
   const guides = files.map(({ guide }) => guide);
   requireUnique(guides, "order", ({ order, section }) => `${section} ${order}`);
-  requireUnique(guides, "integration", ({ integration }) => integration);
-  return files;
+  return files.map(({ guide, markdown }) => ({
+    guide: {
+      ...guide,
+      integrationRoute: guide.integration
+        && guides.find(({ integration }) => integration === guide.integration)?.route,
+    },
+    markdown,
+  }));
 }
 
 let cachedFiles: GuideFile[] | undefined;
@@ -103,10 +112,13 @@ export function findGuide(route: string): Guide | undefined {
 }
 
 export function createGuideSummaries(guides: readonly Guide[]): GuideSummary[] {
-  return guides.map(({ description, group, integration, label, navTitle, product, route, section }) => ({
+  return guides.map(({
+    description, group, integration, integrationRoute, label, navTitle, product, route, section,
+  }) => ({
     description,
     group,
     integration,
+    integrationRoute,
     label,
     navTitle,
     product,

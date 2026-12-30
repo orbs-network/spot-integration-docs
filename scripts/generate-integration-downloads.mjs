@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { loadGuides } from "../lib/guides.ts";
-import { INTEGRATIONS } from "../lib/integrations.ts";
+import { INTEGRATIONS, isIntegrationStart } from "../lib/integrations.ts";
 import { REFERENCE_EXAMPLES } from "../lib/reference-examples.ts";
 
 // Build-time only: keep the TypeScript compiler out of the browser download.
@@ -125,7 +125,7 @@ function bundle(files, isReact) {
   return [(isReact ? '"use client";\n' : ''), ...imports, '', ...body].join('\n');
 }
 const output = {};
-for (const guide of loadGuides().filter(g => g.integration && !INTEGRATIONS[g.integration].isOverview && g.product !== 'perps')) {
+for (const guide of loadGuides().filter(g => isIntegrationStart(g) && !INTEGRATIONS[g.integration].isOverview && g.product !== 'perps')) {
   output[guide.integration] = bundle(filesFor(guide), guide.integration === 'advanced-orders-react');
 }
 const filename = path.join(import.meta.dirname, '../lib/generated-integration-sources.json');

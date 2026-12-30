@@ -1,41 +1,20 @@
 import type { NextConfig } from "next";
 
+import { createMovedPageRedirects } from "./lib/moved-pages";
+
 const nextConfig: NextConfig = {
   agentRules: false,
   // Pages rendered on request read the content files too.
   outputFileTracingIncludes: { "/**": ["./content/**/*.md"] },
   async rewrites() {
-    return [{ source: "/:path*.md", destination: "/markdown/:path*" }];
+    return [
+      { source: "/:path*.md", destination: "/markdown/:path*" },
+      { source: "/:path+/llms.txt", destination: "/instructions/:path+" },
+      { source: "/:path+/llm.txt", destination: "/instructions/:path+" },
+    ];
   },
   async redirects() {
-    return [
-      {
-        destination: "/swap",
-        permanent: true,
-        source: "/developers/liquidity-hub",
-      },
-      { source: "/liquidity-hub", destination: "/swap", permanent: true },
-      { source: "/liquidity-hub/shared", destination: "/swap/shared", permanent: true },
-      { source: "/liquidity-hub/direct", destination: "/swap", permanent: true },
-      { source: "/liquidity-hub.md", destination: "/swap.md", permanent: true },
-      { source: "/liquidity-hub/shared.md", destination: "/swap/shared.md", permanent: true },
-      { source: "/liquidity-hub/direct.md", destination: "/swap.md", permanent: true },
-      {
-        destination: "/advanced-orders/direct",
-        permanent: true,
-        source: "/developers/orders-sink",
-      },
-      {
-        destination: "/advanced-orders/direct",
-        permanent: true,
-        source: "/developers/orders-sink/direct",
-      },
-      {
-        destination: "/advanced-orders/react",
-        permanent: true,
-        source: "/developers/orders-sink/react",
-      },
-    ];
+    return createMovedPageRedirects();
   },
 };
 

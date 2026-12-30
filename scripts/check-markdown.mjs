@@ -10,7 +10,7 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
 import { parseContentFile, splitPage } from "../lib/content.ts";
-import { createSlugger, resolveHash, slugify } from "../lib/headings.ts";
+import { createSlugger, resolveHash, resolveMovedHash, slugify } from "../lib/headings.ts";
 import { getHeadingText, toPlainMarkdown } from "../lib/plain-markdown.ts";
 import { remarkDocsBlocks, remarkHeadingIds } from "../lib/markdown-plugins.ts";
 import { convertPage } from "./import-gitbook.mjs";
@@ -199,6 +199,19 @@ for (const [hash, id] of [
   ["gone", undefined],
   ["constructor", undefined],
 ]) assert.equal(resolveHash(hash, headings, { old: "three" }), id, hash);
+for (const [hash, address] of [
+  ["moved", "/page"],
+  ["moved--detail", "/page#detail"],
+  ["moved--split", "/other"],
+  ["part", "/page#part"],
+  ["part--detail", "/page#detail"],
+  ["old", undefined],
+  ["gone", undefined],
+  ["constructor", undefined],
+]) {
+  const aliases = { moved: "/page", "moved--split": "/other", old: "three", part: "/page#part" };
+  assert.equal(resolveMovedHash(hash, aliases), address, hash);
+}
 
 const contentDirectory = path.join(root, "content");
 const files = fs.readdirSync(contentDirectory, { recursive: true })
