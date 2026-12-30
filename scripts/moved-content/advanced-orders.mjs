@@ -5,6 +5,7 @@ export const ordersOverview = {
   changes: [
     { was: "Advanced Orders · Overview & Setup", now: "dSPOT" },
     { was: "Fees and Configuration", now: "Partner config and fees" },
+    { was: "spot-ui@2.2.15", now: "spot-ui@2.2.28" },
 
     // Launch Portal IDs go in `platform`; passed as the partner they silently get the shared configuration.
     { was: "or reuse your existing confirmed", now: "or use your existing confirmed" },

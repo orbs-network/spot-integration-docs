@@ -142,6 +142,7 @@ export async function executeSpotSwap(
       actual.netAmountOut !== quote.netAmountOut || actual.minimumAmountOut !== quote.minimumAmountOut ||
       actual.request.inAmount !== amount || actual.request.chainId !== expected.chainId ||
       actual.request.user !== expected.user || actual.request.partner !== expected.partner ||
+      actual.request.platform !== expected.platform ||
       actual.request.inToken !== expected.inToken || actual.request.outToken !== expected.outToken ||
       actual.request.slippage !== expected.slippage ||
       [attempt.prepared.order, typedData.message].some(order =>
@@ -164,12 +165,13 @@ export async function executeSpotSwap(
   return attempt.order;
 }
 
-// Restore this attempt and a client for its original partner and chain after reload.
+// Restore this attempt and a client for its original partner, platform and chain after reload.
 export async function lookupSwapAttempt(client: SpotClient, attempt: SwapAttempt, signal?: AbortSignal) {
   if (!attempt.signature || !attempt.prepared) throw new Error("Missing signed attempt");
   const request = attempt.prepared.quote.request;
-  if (client.chainId !== request.chainId || client.partner !== request.partner || client.apiUrl !== attempt.apiUrl) {
-    throw new Error("Restore the client for the original partner, chain and endpoint");
+  if (client.chainId !== request.chainId || client.partner !== request.partner ||
+      client.platform !== request.platform || client.apiUrl !== attempt.apiUrl) {
+    throw new Error("Restore the client for the original partner, platform, chain and endpoint");
   }
   if (attempt.order) return client.getOrder({ orderId: attempt.order.id, signal });
   const { orders } = await client.getOrders({ account: attempt.prepared.signingRequest.signerAddress, legacyOrders: false, getv1orders: false, signal });

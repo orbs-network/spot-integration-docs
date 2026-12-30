@@ -13,7 +13,7 @@ Start with a read-only quote. Your host app supplies wallet access when you add 
 
 ## Get your first quote
 
-Install `@orbs-network/spot-ui@2.2.15` and request a Polygon quote for one native USDC in wrapped ETH. The preview address can request quotes without connecting a wallet.
+Install `@orbs-network/spot-ui@2.2.28` and request a Polygon quote for one native USDC in wrapped ETH. The preview address can request quotes without connecting a wallet.
 
 ::::steps
 :::step
@@ -22,7 +22,7 @@ Install `@orbs-network/spot-ui@2.2.15` and request a Polygon quote for one nativ
 You need Node.js 18 or newer.
 
 ```bash
-npm install @orbs-network/spot-ui@2.2.15
+npm install @orbs-network/spot-ui@2.2.28
 ```
 :::
 

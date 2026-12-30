@@ -21,10 +21,10 @@ TWAP stands for time-weighted average price. Spreading a large trade over time r
 
 ## Preview your first TWAP
 
-Install `@orbs-network/spot-ui@2.2.15` to run this local preview with illustrative prices and a sample balance. It splits 100 input tokens into four trades ten minutes apart.
+Install `@orbs-network/spot-ui@2.2.28` to run this local preview with illustrative prices and a sample balance. It splits 100 input tokens into four trades ten minutes apart.
 
 ```bash
-npm install @orbs-network/spot-ui@2.2.15
+npm install @orbs-network/spot-ui@2.2.28
 ```
 
 ```ts title="preview-twap.mjs"

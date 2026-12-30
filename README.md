@@ -18,7 +18,7 @@ Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perp
 - Advanced Orders React SDK: `AdvancedOrdersProvider`, `OrderType`, focused hooks, execution lifecycle, and order history with `@orbs-network/spot-react`.
 - Perps Direct API: connection, EIP-712 signing and sessions, deposits and withdrawals, DEX ID and wallet linking, trading, account history, streaming, and reliability, on nine pages starting at `/dperps/api`.
 
-Spot downloads target published `@orbs-network/spot-ui@2.2.15` and `@orbs-network/spot-react@2.2.13`. Earlier published declarations require a partner enum. The 14 December 2026 source review used Spot UI commit `68780da091500130c61abcb5c0243ee857fd9a11`. Use the skill bundled with the installed SDK version and verify `manifest.json.sdkVersion` before adapting examples:
+Spot downloads target published `@orbs-network/spot-ui@2.2.28` and `@orbs-network/spot-react@2.2.23`. Earlier published declarations require a partner enum. The 14 December 2026 source review used Spot UI commit `68780da091500130c61abcb5c0243ee857fd9a11`. Use the skill bundled with the installed SDK version and verify `manifest.json.sdkVersion` before adapting examples:
 
 | Integration | Bundled skill |
 | --- | --- |

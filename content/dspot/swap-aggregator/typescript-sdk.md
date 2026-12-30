@@ -44,7 +44,7 @@ To try a read-only request, start with [Get your first quote](/quickstart/swap).
 npm install @orbs-network/spot-ui
 ```
 
-The examples target published `@orbs-network/spot-ui@2.2.15` (React re-exports in `@orbs-network/spot-react@2.2.13`). Create a client for your partner and connected chain, then reuse it:
+The examples target published `@orbs-network/spot-ui@2.2.28` (React re-exports in `@orbs-network/spot-react@2.2.23`). Create a client for your partner and connected chain, then reuse it:
 
 ```ts
 import { createClient } from "@orbs-network/spot-ui";
