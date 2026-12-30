@@ -126,9 +126,20 @@
   display: none;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1140px) {
   .tabs {
     gap: 14px;
+  }
+}
+
+/* Makes room for all six sections. */
+@media (min-width: 900px) and (max-width: 980px) {
+  .tabs {
+    gap: 10px;
+  }
+
+  .repository {
+    display: none;
   }
 }
 

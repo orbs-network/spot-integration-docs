@@ -216,7 +216,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1140px) {
   .trigger {
     width: 36px;
     justify-content: center;

@@ -51,7 +51,7 @@ export function AppHeader({ activeGuide, guides, onOpenResult, onQueryChange, pa
           <SiteSearch onOpenResult={onOpenResult} onQueryChange={onQueryChange} partnerRequest={partnerRequest} />
           <a
             aria-label="These docs on GitHub, in a new tab"
-            className={`${styles.iconButton} ${styles.wideOnly}`}
+            className={`${styles.iconButton} ${styles.repository} ${styles.wideOnly}`}
             href={SITE_REPOSITORY}
             rel="noopener noreferrer"
             target="_blank"
