@@ -1,67 +1,87 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-const THEME_STORAGE_KEY = "orbs-docs-theme";
+import { THEME_COLORS, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
-type Theme = "dark" | "light";
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
-function getCurrentTheme(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+function isTheme(value: string | null): value is Theme {
+  return value === "dark" || value === "light";
+}
+
+/** The page's `data-theme` is the current theme, so every toggle reads it from there. */
+function getTheme(): Theme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function subscribeToTheme(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function readStoredTheme(): Theme | null {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return isTheme(stored) ? stored : null;
+  } catch {
+    // Storage can be blocked. The system setting still applies.
+    return null;
+  }
 }
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
-  document
-    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-    .forEach((meta) => {
-      meta.content = theme === "light" ? "#f6f6f6" : "#121214";
-    });
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = THEME_COLORS[theme];
+  });
 }
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
+export function ThemeToggle({ className, showLabel }: { className?: string; showLabel?: boolean }) {
+  const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light");
 
+  // Follows other tabs, and the system setting until the reader picks a theme.
   useEffect(() => {
-    const syncTheme = () => setTheme(getCurrentTheme());
-    const syncStoredTheme = (event: StorageEvent) => {
-      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
-      const nextTheme =
-        event.newValue === "light" || event.newValue === "dark"
-          ? event.newValue
-          : "dark";
-      applyTheme(nextTheme);
-      setTheme(nextTheme);
+    const systemDark = window.matchMedia(SYSTEM_DARK_QUERY);
+    const sync = () => applyTheme(readStoredTheme() ?? (systemDark.matches ? "dark" : "light"));
+    const syncStorage = ({ key }: StorageEvent) => {
+      if (key === THEME_STORAGE_KEY || key === null) sync();
     };
-
-    syncTheme();
-    window.addEventListener("storage", syncStoredTheme);
+    const syncSystem = () => {
+      if (!readStoredTheme()) sync();
+    };
+    window.addEventListener("storage", syncStorage);
+    systemDark.addEventListener("change", syncSystem);
     return () => {
-      window.removeEventListener("storage", syncStoredTheme);
+      window.removeEventListener("storage", syncStorage);
+      systemDark.removeEventListener("change", syncSystem);
     };
   }, []);
 
   const toggleTheme = () => {
-    const nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
+    const nextTheme = getTheme() === "dark" ? "light" : "dark";
     applyTheme(nextTheme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {}
-    setTheme(nextTheme);
+    } catch {
+      // Storage can be blocked. The choice then lasts until the page reloads.
+    }
   };
+
+  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <button
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      className="theme-toggle"
+      aria-label={label}
+      className={className}
       onClick={toggleTheme}
-      title={theme === "dark" ? "Light mode" : "Dark mode"}
       type="button"
     >
-      <Sun aria-hidden="true" className="theme-icon-to-light" size={17} />
-      <Moon aria-hidden="true" className="theme-icon-to-dark" size={17} />
+      {theme === "dark" ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
+      {showLabel ? label : null}
     </button>
   );
 }

@@ -5,34 +5,38 @@
 
 .trigger {
   display: inline-flex;
-  min-height: var(--header-control-height);
+  height: 32px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 13px;
-  border: 1px solid var(--primary-border);
+  padding: 0 0 0 12px;
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--primary-soft);
-  color: var(--text);
+  background: var(--primary);
+  color: var(--on-primary);
   cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   touch-action: manipulation;
 }
 
-.trigger:hover,
-.trigger[aria-expanded="true"] {
-  border-color: var(--primary);
-  background: var(--panel-raised);
+.trigger:hover {
+  filter: brightness(1.08);
 }
 
-.trigger > svg:first-child {
-  color: var(--primary);
+/* Reads as the second half of a split button; both halves open the panel. */
+.chevron {
+  display: grid;
+  width: 32px;
+  height: 100%;
+  margin-left: 4px;
+  place-items: center;
+  border-left: 1px solid color-mix(in srgb, var(--on-primary) 30%, transparent);
 }
 
-.trigger[aria-expanded="true"] .chevron {
+.trigger[aria-expanded="true"] .chevron svg {
   transform: rotate(180deg);
 }
 
@@ -47,7 +51,7 @@
   overscroll-behavior: contain;
   padding: 16px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   background: var(--popover-background);
   box-shadow: 0 22px 60px var(--elevated-shadow);
 }
@@ -63,7 +67,7 @@
 .eyebrow {
   margin: 0 0 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -71,7 +75,7 @@
   margin: 0;
   color: var(--text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.5;
   text-wrap: balance;
 }
@@ -90,7 +94,7 @@
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   touch-action: manipulation;
 }
@@ -133,19 +137,19 @@
 .choice strong {
   color: var(--text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .choice small {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .hint {
   margin: 12px 0 14px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -160,7 +164,7 @@
 .instructions p {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -181,7 +185,7 @@
   gap: 6px;
   border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   touch-action: manipulation;
 }
@@ -234,7 +238,7 @@
   padding: 6px 0;
   color: var(--muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -277,7 +281,7 @@
 .error {
   margin: 8px 0 0;
   color: var(--danger);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -287,6 +291,24 @@
     top: 80px;
     right: 16px;
     max-height: calc(100dvh - 96px);
+  }
+}
+
+@media (max-width: 640px) {
+  .trigger {
+    width: 100%;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  /* The label stays in the middle of the button. */
+  .trigger > svg {
+    margin-left: auto;
+  }
+
+  .chevron {
+    width: 44px;
+    margin-left: auto;
   }
 }
 
@@ -301,9 +323,6 @@
     max-height: calc(100dvh - 48px);
   }
 
-  .trigger {
-    padding-inline: 10px;
-  }
 
   .preview textarea {
     font-size: 16px;

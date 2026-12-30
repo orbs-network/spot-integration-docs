@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import styles from "@/components/page-footer.module.css";
 import { usePartner } from "@/features/partner-documentation/partner-provider";
 import { createPageHref } from "@/features/partner-documentation/query-state";
 import type { GuideSummary } from "@/lib/guides";
@@ -18,30 +18,24 @@ export function PageFooter({ next, previous, updated }: {
   const { request } = usePartner();
 
   return (
-    <footer>
+    <footer className={styles.footer}>
       {previous || next ? (
-        <nav aria-label="Previous and next pages" className="step-footer">
+        <nav aria-label="Previous and next pages" className={styles.pages}>
           {previous ? (
-            <Link className="step-footer-link" href={createPageHref(previous, request)}>
-              <ChevronLeft aria-hidden="true" size={16} />
-              <span>
-                <small>Previous</small>
-                <strong>{previous.label}</strong>
-              </span>
+            <Link href={createPageHref(previous, request)}>
+              <small>Previous</small>
+              {previous.label}
             </Link>
-          ) : <span />}
+          ) : null}
           {next ? (
-            <Link className="step-footer-link step-footer-link-next" href={createPageHref(next, request)}>
-              <span>
-                <small>Next</small>
-                <strong>{next.label}</strong>
-              </span>
-              <ChevronRight aria-hidden="true" size={16} />
+            <Link className={styles.next} href={createPageHref(next, request)}>
+              <small>Next</small>
+              {next.label}
             </Link>
           ) : null}
         </nav>
       ) : null}
-      <p className="page-updated">
+      <p className={styles.updated}>
         Last updated <time dateTime={updated}>{DATE_FORMAT.format(new Date(updated))}</time>
       </p>
     </footer>

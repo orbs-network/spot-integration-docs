@@ -11,7 +11,7 @@ export function DownloadExampleButton({ files, name = "example" }: {
   const [failed, setFailed] = useState(false);
   return (
     <button
-      className="code-action download-example"
+      className="code-action"
       type="button"
       aria-label={failed ? "Download failed, retry example download" : "Download example"}
       title={files.length > 1 ? "Download all example files and setup README as a ZIP" : "Download example file"}
@@ -21,7 +21,7 @@ export function DownloadExampleButton({ files, name = "example" }: {
       }}
     >
       <Download aria-hidden="true" size={14} />
-      <span>{failed ? "Retry download" : "Download example"}</span>
+      {failed ? <span>Retry download</span> : null}
     </button>
   );
 }

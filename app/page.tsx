@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { AppHeader } from "@/components/app-header";
 import { CategoryAccordion } from "@/components/category-accordion";
+import { SiteFooter } from "@/components/site-footer";
 import {
   parsePartnerDocumentationQuery,
   type PartnerDocumentationRequest,
@@ -213,6 +214,7 @@ export default async function HomePage({
           </footer>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

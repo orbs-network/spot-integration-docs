@@ -1,17 +1,9 @@
 "use client";
 
-import {
-  Bot,
-  Check,
-  ChevronDown,
-  Clipboard,
-  ExternalLink,
-  FileText,
-  SquareTerminal,
-} from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { DownloadIntegrationButton } from "@/components/download-integration-button";
+import { canDownloadIntegration, DownloadIntegrationButton } from "@/components/download-integration-button";
+import styles from "@/components/page-actions.module.css";
 import { IntegrationAgentButton } from "@/features/integration-agent/integration-agent-button";
 import { buildIntegrationAgentPrompt, buildIntegrationInstructionsUrl } from "@/features/integration-agent/integration-agent";
 import { getDocumentationSiteUrl } from "@/lib/site";
@@ -19,12 +11,21 @@ import type { GuideSummary } from "@/lib/guides";
 import { hasIntegration } from "@/lib/integrations";
 import { usePartner } from "@/features/partner-documentation/partner-provider";
 
-type CopyStatus =
-  | "copied-codex"
-  | "copied-page"
-  | "copying-page"
-  | "failed"
-  | "idle";
+type CopyStatus = "copied" | "copying" | "failed" | "idle";
+
+const COPY_LABELS: Record<CopyStatus, string> = {
+  copied: "Copied",
+  copying: "Copying…",
+  failed: "Couldn’t copy",
+  idle: "Copy page",
+};
+
+const COPY_MESSAGES: Record<CopyStatus, string> = {
+  copied: "Page copied as Markdown",
+  copying: "Copying page",
+  failed: "Couldn’t copy. Open View as Markdown and copy the text there.",
+  idle: "",
+};
 
 // The origin stays fixed during client navigation. Separate snapshots keep
 // pre-rendering and hydration consistent before resolving the local browser URL.
@@ -77,29 +78,16 @@ export function PageActions({ guide }: { guide: GuideSummary }) {
   };
   const integrationPrompt = promptParams && buildIntegrationAgentPrompt(promptParams);
   const instructionsUrl = promptParams && buildIntegrationInstructionsUrl(promptParams);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [status, setStatus] = useState<CopyStatus>("idle");
 
   useEffect(() => {
-    if (status === "idle" || status === "copying-page") return;
+    if (status === "idle" || status === "copying") return;
     const timeout = window.setTimeout(() => setStatus("idle"), 2200);
     return () => window.clearTimeout(timeout);
   }, [status]);
 
-  useEffect(() => {
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
-  }, []);
-
   const copyPage = async () => {
-    setStatus("copying-page");
+    setStatus("copying");
 
     try {
       const markdownBlob = fetchMarkdownBlob(markdownPath);
@@ -115,17 +103,7 @@ export function PageActions({ guide }: { guide: GuideSummary }) {
         await navigator.clipboard.writeText(await (await markdownBlob).text());
       }
 
-      setStatus("copied-page");
-    } catch {
-      setStatus("failed");
-    }
-  };
-
-  const copyForCodex = async (prompt: string) => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setStatus("copied-codex");
-      setMenuOpen(false);
+      setStatus("copied");
     } catch {
       setStatus("failed");
     }
@@ -137,101 +115,23 @@ export function PageActions({ guide }: { guide: GuideSummary }) {
       prompt: getPagePrompt(pagePath),
     });
     window.open(`https://chatgpt.com/?${query}`, "_blank", "noopener,noreferrer");
-    setMenuOpen(false);
   };
 
-  const copied = status === "copied-page";
-  const copying = status === "copying-page";
-
   return (
-    <div className="page-tools">
-      <div className="page-actions">
-        {integrationGuide ? (
-          <DownloadIntegrationButton guide={integrationGuide} partnerConfig={partnerConfig} />
-        ) : null}
-        <button
-          aria-label={
-            copied
-              ? "Documentation page copied"
-              : copying
-                ? "Copying documentation page"
-                : "Copy documentation page as Markdown"
-          }
-          className="page-action-primary"
-          disabled={copying}
-          onClick={() => void copyPage()}
-          type="button"
-        >
-          {copied ? <Check aria-hidden="true" size={14} /> : <Clipboard aria-hidden="true" size={14} />}
-          <span>{copied ? "Copied" : copying ? "Copying…" : "Copy page"}</span>
-        </button>
-        <div
-          className="page-action-menu"
-          onKeyDown={(event) => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            setMenuOpen(false);
-            menuTriggerRef.current?.focus();
-          }}
-          ref={menuRef}
-        >
-          <button
-            aria-expanded={menuOpen}
-            aria-haspopup="true"
-            aria-label={menuOpen ? "Close page actions" : "Open page actions"}
-            className="page-action-menu-trigger"
-            onClick={() => setMenuOpen((open) => !open)}
-            ref={menuTriggerRef}
-            type="button"
-          >
-            <ChevronDown aria-hidden="true" size={15} />
+    <div className={styles.root}>
+      <ul className={styles.actions}>
+        <li>
+          <button disabled={status === "copying"} onClick={() => void copyPage()} type="button">
+            {COPY_LABELS[status]}
           </button>
-          {menuOpen ? (
-            <div className="page-action-popover">
-              <a href={markdownPath} rel="noreferrer" target="_blank">
-                <FileText aria-hidden="true" size={17} />
-                <span>
-                  <strong>View as Markdown</strong>
-                  <small>Open the AI-friendly source</small>
-                </span>
-                <ExternalLink aria-hidden="true" size={13} />
-              </a>
-              <button onClick={openInChatGPT} type="button">
-                <Bot aria-hidden="true" size={17} />
-                <span>
-                  <strong>Ask in ChatGPT</strong>
-                  <small>Open this page as context</small>
-                </span>
-                <ExternalLink aria-hidden="true" size={13} />
-              </button>
-              {integrationPrompt ? (
-                <button onClick={() => void copyForCodex(integrationPrompt)} type="button">
-                  {status === "copied-codex" ? (
-                    <Check aria-hidden="true" size={17} />
-                  ) : (
-                    <SquareTerminal aria-hidden="true" size={17} />
-                  )}
-                  <span>
-                    <strong>{status === "copied-codex" ? "Copied for Codex" : "Copy for Codex"}</strong>
-                    <small>Paste a context-ready task prompt</small>
-                  </span>
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-        <span aria-live="polite" className="sr-only">
-          {status === "copied-page"
-            ? "Documentation page copied as Markdown"
-            : status === "copied-codex"
-              ? "Codex prompt copied"
-              : status === "failed"
-                ? "Copy failed. Open View as Markdown and copy the source manually."
-                : status === "copying-page"
-                  ? "Copying documentation page"
-                : ""}
-        </span>
-      </div>
+        </li>
+        <li><a href={markdownPath} rel="noreferrer" target="_blank">View as Markdown</a></li>
+        <li><button onClick={openInChatGPT} type="button">Ask in ChatGPT</button></li>
+        {integrationGuide && canDownloadIntegration(integrationGuide) ? (
+          <li><DownloadIntegrationButton guide={integrationGuide} partnerConfig={partnerConfig} /></li>
+        ) : null}
+      </ul>
+      <span aria-live="polite" className="sr-only">{COPY_MESSAGES[status]}</span>
       {integrationPrompt && instructionsUrl ? (
         <IntegrationAgentButton
           guideLabel={guide.label}

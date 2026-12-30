@@ -1,9 +1,6 @@
 "use client";
 
 import {
-  Check,
-  Clipboard,
-  Code2,
   Maximize2,
   Minimize2,
 } from "lucide-react";
@@ -129,6 +126,7 @@ function SyntaxHighlightedCode({
   panelId,
   preRef,
   role,
+  showLineNumbers = true,
 }: {
   code: string;
   labelledBy?: string;
@@ -138,6 +136,7 @@ function SyntaxHighlightedCode({
   panelId?: string;
   preRef: RefObject<HTMLPreElement | null>;
   role?: "tabpanel";
+  showLineNumbers?: boolean;
 }) {
   const fieldTooltips = configFieldTooltips
     ? getConfigFieldTooltips(code)
@@ -165,9 +164,11 @@ function SyntaxHighlightedCode({
                   key={`line-${lineIndex}`}
                   style={lineProps.style}
                 >
-                  <span aria-hidden="true" className="line-number">
-                    {lineIndex + 1}
-                  </span>
+                  {showLineNumbers ? (
+                    <span aria-hidden="true" className="line-number">
+                      {lineIndex + 1}
+                    </span>
+                  ) : null}
                   <span className="code-line">
                     {line.map((token, tokenIndex) => {
                       const tokenProps = getTokenProps({ token });
@@ -250,10 +251,7 @@ export function CodeBlock({
   return (
     <div className="code-block" ref={containerRef}>
       <div className="code-toolbar">
-        <span className="code-language">
-          <Code2 aria-hidden="true" size={15} />
-          <span className="code-title" title={name}>{name ?? language}</span>
-        </span>
+        <span className="code-language code-title" title={name}>{name ?? language}</span>
         <span className="code-actions">
           <DownloadExampleButton files={[{ name: name ?? "example", code, language }]} />
           {fullscreenStatus === "failed" ? (
@@ -273,11 +271,6 @@ export function CodeBlock({
             onClick={() => void copyCode()}
             type="button"
           >
-            {copyStatus === "copied" ? (
-              <Check aria-hidden="true" size={14} />
-            ) : (
-              <Clipboard aria-hidden="true" size={14} />
-            )}
             {copyStatus === "copied"
               ? "Copied"
               : copyStatus === "failed"
@@ -291,6 +284,7 @@ export function CodeBlock({
                 : "Open code in full screen"
             }
             aria-pressed={fullscreenStatus === "active"}
+            title="Full screen"
             className="code-action"
             onClick={() => void toggleFullscreen()}
             type="button"
@@ -300,13 +294,10 @@ export function CodeBlock({
             ) : (
               <Maximize2 aria-hidden="true" size={14} />
             )}
-            <span className="desktop-only">
-              {fullscreenStatus === "active" ? "Exit" : "Full screen"}
-            </span>
           </button>
         </span>
       </div>
-      <SyntaxHighlightedCode code={code} language={language} preRef={preRef} />
+      <SyntaxHighlightedCode code={code} language={language} preRef={preRef} showLineNumbers={false} />
       <span aria-live="polite" className="sr-only">
         {copyStatus === "copied"
           ? "Code copied"
@@ -445,7 +436,6 @@ export function TabbedCodeViewer({
                 tabIndex={active ? 0 : -1}
                 type="button"
               >
-                <Code2 aria-hidden="true" size={14} />
                 {file.name}
               </button>
             );
@@ -469,11 +459,6 @@ export function TabbedCodeViewer({
             onClick={() => void copyCode()}
             type="button"
           >
-            {copyStatus === "copied" ? (
-              <Check aria-hidden="true" size={14} />
-            ) : (
-              <Clipboard aria-hidden="true" size={14} />
-            )}
             {copyStatus === "copied"
               ? "Copied"
               : copyStatus === "failed"
@@ -487,6 +472,7 @@ export function TabbedCodeViewer({
                 : "Open reference code in full screen"
             }
             aria-pressed={fullscreenStatus === "active"}
+            title="Full screen"
             onClick={() => void toggleFullscreen()}
             type="button"
           >
@@ -495,9 +481,6 @@ export function TabbedCodeViewer({
             ) : (
               <Maximize2 aria-hidden="true" size={14} />
             )}
-            <span className="reference-fullscreen-label">
-              {fullscreenStatus === "active" ? "Exit" : "Full screen"}
-            </span>
           </button>
         </div>
       </div>
@@ -563,13 +546,9 @@ export function RequestResponseCodeViewer({
 
   return (
     <div className="request-response-viewer" ref={containerRef}>
-      <div className="request-response-toolbar">
-        <div className="request-response-toolbar-left">
-          <div
-            aria-label="API request and response"
-            className="request-response-tabs"
-            role="tablist"
-          >
+      <div className="reference-code-toolbar">
+        <div className="request-response-files">
+          <div aria-label="API request and response" className="reference-file-tabs" role="tablist">
             {files.map((file, index) => {
               const active = activeFileIndex === index;
               const tabId = `${idPrefix}-file-${index}`;
@@ -577,7 +556,7 @@ export function RequestResponseCodeViewer({
                 <button
                   aria-controls={panelId}
                   aria-selected={active}
-                  className={active ? "active" : undefined}
+                  className={active ? "reference-file-tab active" : "reference-file-tab"}
                   id={tabId}
                   key={file.name}
                   onClick={() => selectFile(index)}
@@ -598,7 +577,7 @@ export function RequestResponseCodeViewer({
             {request.method ?? "GET"}
           </span>
         </div>
-        <div className="request-response-actions">
+        <div className="reference-code-actions">
           <DownloadExampleButton files={files} name={idPrefix} />
           {request.curl ? (
             <button
@@ -612,11 +591,6 @@ export function RequestResponseCodeViewer({
               onClick={() => void copyCurl()}
               type="button"
             >
-              {curlCopyStatus === "copied" ? (
-                <Check aria-hidden="true" size={14} />
-              ) : (
-                <Clipboard aria-hidden="true" size={14} />
-              )}
               {curlCopyStatus === "copied"
                 ? "Copied"
                 : curlCopyStatus === "failed"
@@ -635,11 +609,6 @@ export function RequestResponseCodeViewer({
             onClick={() => void copyCode()}
             type="button"
           >
-            {codeCopyStatus === "copied" ? (
-              <Check aria-hidden="true" size={14} />
-            ) : (
-              <Clipboard aria-hidden="true" size={14} />
-            )}
             {codeCopyStatus === "copied"
               ? "Copied"
               : codeCopyStatus === "failed"
@@ -658,6 +627,7 @@ export function RequestResponseCodeViewer({
                 : "Open request and response in full screen"
             }
             aria-pressed={fullscreenStatus === "active"}
+            title="Full screen"
             onClick={() => void toggleFullscreen()}
             type="button"
           >
@@ -666,9 +636,6 @@ export function RequestResponseCodeViewer({
             ) : (
               <Maximize2 aria-hidden="true" size={14} />
             )}
-            <span className="reference-fullscreen-label">
-              {fullscreenStatus === "active" ? "Exit" : "Full screen"}
-            </span>
           </button>
         </div>
       </div>

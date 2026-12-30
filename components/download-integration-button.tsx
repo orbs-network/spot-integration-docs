@@ -1,6 +1,5 @@
 "use client";
 
-import { Download } from "lucide-react";
 import { useState } from "react";
 import type { IntegrationGuideSummary } from "@/lib/guides";
 import { getIntegrationAgentReferencePaths } from "@/features/integration-agent/integration-agent";
@@ -13,9 +12,18 @@ async function fetchMarkdown(path: string): Promise<string> {
   return response.text();
 }
 
+const LABELS = {
+  failed: "Couldn’t download, try again",
+  idle: "Download code",
+  loading: "Preparing file…",
+} as const;
+
+export function canDownloadIntegration(guide: IntegrationGuideSummary): boolean {
+  return !INTEGRATIONS[guide.integration].isOverview && guide.product !== "perps";
+}
+
 export function DownloadIntegrationButton({guide, partnerConfig}: {guide: IntegrationGuideSummary; partnerConfig?: PartnerDocumentationContext}) {
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
-  if (INTEGRATIONS[guide.integration].isOverview || guide.product === "perps") return null;
   const download = async () => {
     setStatus("loading");
     try {
@@ -33,8 +41,15 @@ export function DownloadIntegrationButton({guide, partnerConfig}: {guide: Integr
       setStatus("idle");
     } catch { setStatus("failed"); }
   };
-  return <button aria-label={status === "loading" ? "Preparing integration download" : status === "failed" ? "Download failed, retry integration download" : "Download reference code"} title="Download the full integration as a TypeScript source reference" className="page-action-primary integration-download" type="button" disabled={status === "loading"} onClick={() => void download()}>
-    <Download aria-hidden="true" size={14} />
-    <span>{status === "loading" ? "Preparing file…" : status === "failed" ? "Retry integration download" : "Download reference code"}</span>
-  </button>;
+
+  return (
+    <button
+      disabled={status === "loading"}
+      onClick={() => void download()}
+      title="Download this integration as one TypeScript file"
+      type="button"
+    >
+      <span aria-live="polite">{LABELS[status]}</span>
+    </button>
+  );
 }

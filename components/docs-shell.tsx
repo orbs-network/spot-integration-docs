@@ -7,6 +7,7 @@ import { AppHeader } from "@/components/app-header";
 import styles from "@/components/docs-layout.module.css";
 import { SearchHighlightStyle, useSearchHighlight } from "@/components/search-highlight";
 import { SectionNavigation } from "@/components/section-navigation";
+import { SiteFooter } from "@/components/site-footer";
 import { PartnerProvider, usePartner } from "@/features/partner-documentation/partner-provider";
 import type { GuideSummary } from "@/lib/guides";
 import { SECTIONS } from "@/lib/sections";
@@ -37,7 +38,7 @@ function ShellFrame({ activeGuide, children, guides }: ShellFrameProps) {
         onQueryChange={() => setOpenedSearch(NO_SEARCH)}
         partnerRequest={request}
       />
-      <div className={styles.shell} data-product={activeGuide?.product}>
+      <div className={styles.shell}>
         {activeGuide ? (
           <nav
             aria-label={`${SECTIONS.find(({ id }) => id === activeGuide.section)?.title} pages`}
@@ -56,6 +57,7 @@ function ShellFrame({ activeGuide, children, guides }: ShellFrameProps) {
           {children}
         </main>
       </div>
+      <SiteFooter />
     </>
   );
 }
