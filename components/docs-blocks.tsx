@@ -106,12 +106,26 @@ export function Tab({ children, index }: { children?: ReactNode; index: number |
   );
 }
 
-export function DocsImage({ alt, src, title }: { alt: string; src: string; title?: string }) {
+export function DocsImage({ alt, height, src, title, width }: {
+  alt: string;
+  height: number;
+  src: string;
+  title?: string;
+  width: number;
+}) {
   return (
     <>
       {/* Mostly SVG diagrams, which next/image does not optimise. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt={alt} className={styles.image} decoding="async" loading="lazy" src={src} />
+      <img
+        alt={alt}
+        className={styles.image}
+        decoding="async"
+        height={height}
+        loading="lazy"
+        src={src}
+        width={width}
+      />
       {title ? <figcaption className={styles.caption}>{title}</figcaption> : null}
     </>
   );

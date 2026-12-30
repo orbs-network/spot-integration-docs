@@ -160,7 +160,17 @@ const expectedReferences = {
   'advanced-orders-sdk': ['/advanced-orders/shared', '/advanced-orders/typescript'],
   'advanced-orders-react': ['/advanced-orders/shared', '/advanced-orders/react'],
   'advanced-orders-direct': ['/advanced-orders/shared', '/advanced-orders/direct'],
-  'perps-api': ['/perps/api'],
+  'perps-api': [
+    '/dperps/api',
+    '/dperps/api/connection',
+    '/dperps/api/signing',
+    '/dperps/api/dex-id',
+    '/dperps/api/deposits-withdrawals',
+    '/dperps/api/trading',
+    '/dperps/api/account',
+    '/dperps/api/market-data',
+    '/dperps/api/reliability',
+  ],
 };
 const embeddedReferences = {
   ...expectedReferences,
@@ -353,7 +363,7 @@ try {
   const partnerOnly = await createIntegrationInstructionsResponse(['swap'], new Request(`${origin}/swap/llms.txt?partner=thena`)).text();
   assert(partnerOnly.includes('Selected Spot context: partner "thena".'), 'Partner-only links must preserve the requested partner');
   assert(!partnerOnly.includes('chainId undefined'), 'Partner-only links must not invent a chain');
-  const perpsResponse = createIntegrationInstructionsResponse(['perps', 'api'], new Request(`${origin}/perps/api/llms.txt?partner=spot-only-sentinel&chainId=NaN`));
+  const perpsResponse = createIntegrationInstructionsResponse(['dperps', 'api'], new Request(`${origin}/dperps/api/llms.txt?partner=spot-only-sentinel&chainId=NaN`));
   assert.equal(perpsResponse.status, 200, 'Perps must ignore even malformed Spot parameters');
   const perps = await perpsResponse.text();
   assert(!perps.includes('spot-only-sentinel'), 'Perps must ignore Spot query context');

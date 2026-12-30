@@ -12,6 +12,7 @@
     "lint": "eslint && yarn check:markdown && yarn check:guides && yarn check:agents && yarn check:examples && yarn check:integrations",
     "check:markdown": "node --no-warnings --experimental-strip-types scripts/check-markdown.mjs",
     "check:guides": "node --no-warnings --experimental-strip-types scripts/check-guide-navigation.mjs",
+    "check:moved": "node --no-warnings --experimental-strip-types scripts/check-moved-content.mjs",
     "check:rendered": "node --no-warnings --experimental-strip-types scripts/check-rendered.mjs",
     "typecheck": "tsc --noEmit",
     "generate:integrations": "node --no-warnings --experimental-strip-types scripts/generate-integration-downloads.mjs",

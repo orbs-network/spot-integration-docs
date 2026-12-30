@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/code-viewer";
 import { Callout, DocsImage, Step, Steps, Tab, Tabs } from "@/components/docs-blocks";
 import { DocsLink } from "@/components/docs-link";
 import { PartnerText } from "@/components/partner-text";
+import { readImageSize } from "@/lib/image-size";
 import { remarkDocsBlocks, remarkHeadingIds } from "@/lib/markdown-plugins";
 
 type ElementProps<Tag extends keyof React.JSX.IntrinsicElements> =
@@ -57,9 +58,10 @@ const COMPONENTS = {
   "docs-steps": Steps,
   "docs-tab": Tab,
   "docs-tabs": Tabs,
-  img: ({ alt, src, title }: ElementProps<"img">) => (
-    <DocsImage alt={alt ?? ""} src={typeof src === "string" ? src : ""} title={title} />
-  ),
+  img: ({ alt, src, title }: ElementProps<"img">) => {
+    const source = typeof src === "string" ? src : "";
+    return <DocsImage {...readImageSize(source)} alt={alt ?? ""} src={source} title={title} />;
+  },
   pre: Pre,
   table: Table,
   th: ({ children }: ElementProps<"th">) => <th scope="col">{children}</th>,

@@ -7,6 +7,7 @@ export const MOVED_PAGES: Readonly<Record<string, string>> = {
   "/liquidity-hub": "/swap",
   "/liquidity-hub/direct": "/swap",
   "/liquidity-hub/shared": "/swap/shared",
+  "/perps/api": "/dperps/api",
 };
 
 /** Every address a page answers on: the page, its Markdown and its agent instructions. */
