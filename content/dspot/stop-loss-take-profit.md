@@ -118,6 +118,7 @@ Stop loss and take profit run on the [dSPOT chains](/chains#dspot-chains), and f
 
 ## Next steps
 
+- **Guide:** [add stop loss and take profit to a wallet](/dspot/guides/sltp-wallet).
 - **React:** [build the order form](/dspot/integrate/react-sdk#build-with-focused-hooks).
 - **TypeScript:** [calculate the order form](/dspot/integrate/typescript-sdk#calculate-the-order-form) with `triggerPriceUi` or `triggerPricePercent`.
 - **API only:** [strategy recipes](/dspot/integrate/api#strategy-recipes) has the trigger fields.

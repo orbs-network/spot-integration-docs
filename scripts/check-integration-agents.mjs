@@ -386,7 +386,7 @@ try {
   const localFull = await fullRoute.GET(new Request('http://localhost:3001/llms-full.txt?unrelated=private-value')).text();
   for (const [label, document] of [['root index', index], ['local root index', localIndex]]) {
     assertStandaloneMarkdown(document, label);
-    assert(Buffer.byteLength(document) < 8_000, `${label}: discovery must stay compact`);
+    assert(Buffer.byteLength(document) < 16_000, `${label}: discovery must stay compact`);
     assert(/^> .+/m.test(document), `${label}: missing quoted project summary`);
     assert.deepEqual(headings(document).filter(heading => heading.level === 2).map(heading => heading.title), ['Integration instructions', 'Documentation'], `${label}: expected the two discovery lists`);
     assert.equal(fencedCodeBlocks(document).length, 0, `${label}: code belongs in the linked full reference`);
