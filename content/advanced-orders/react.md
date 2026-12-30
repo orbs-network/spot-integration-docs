@@ -45,7 +45,7 @@ hashAliases:
 
 Add scheduled or price-based trades to an existing **React app**. `@orbs-network/spot-react` supplies state and hooks; you build the controls and connect your wallet and market data. It uses the Orbs Spot protocol.
 
-Use `AdvancedOrdersProvider` for TWAP, limit, stop-loss, and take-profit forms. Swaps use the [Spot swap SDK flow](/swap) through this package's SDK re-exports: the host wraps and approves, calls `client.prepareSwap()`, signs inline, submits with `client.submitSwap()`, and polls status. Swaps have no provider or calculated order form.
+Use `AdvancedOrdersProvider` for TWAP, limit, stop-loss, and take-profit forms. Swaps use the [Spot swap SDK flow](/dspot/swap-aggregator/typescript-sdk) through this package's SDK re-exports: the host wraps and approves, calls `client.prepareSwap()`, signs inline, submits with `client.submitSwap()`, and polls status. Swaps have no provider or calculated order form.
 
 Follow this guide in order; setup requirements and implementation details are included as you need them. The goal is to create one order, track its fills in history, and cancel an open order. Order creation does not mean the trade has filled.
 

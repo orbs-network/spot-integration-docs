@@ -7,8 +7,9 @@ import { personalizeDocumentationMarkdown, personalizeReferenceExample, type Par
 // resolved and colliding bindings renamed through TypeScript's symbol table.
 export async function buildIntegrationTypeScript(
   guide: IntegrationGuideSummary,
-  guideMarkdown: string,
-  sharedMarkdown: string,
+  /** The guide's Markdown, then that of the other pages it relies on. */
+  references: readonly string[],
+  otherRoutes: readonly string[],
   sourceUrl: string,
   config?: PartnerDocumentationContext,
 ): Promise<string> {
@@ -30,12 +31,12 @@ export async function buildIntegrationTypeScript(
     "Reference code with sample values. Verify partner activation and chain configuration before use. Canonical examples merged into one module. Supply the documented host imports and dependencies.",
     "Browser examples require an injected wallet and active-chain RPC configuration.",
     "Follow the guide for installation, input validation, and acceptance checks.",
-    `Shared reference: /${guide.product}/shared`,
+    `Other pages: ${otherRoutes.join(", ")}`,
     // Preserve setup/reference instructions as comments, never executable alternatives.
     "Dependencies referenced by the code" + exampleReadme([{ name: "integration.ts", language: "typescript", code }], sourceUrl)
       .split("## Dependencies referenced by the code")[1]
       .replace("Some imports may refer to your host application or another example in the guide. Resolve any missing modules before running; this archive includes only this example panel.", "Supply the listed host adapters before compiling in your application."),
-    [guideMarkdown, sharedMarkdown]
+    references
       .map(text => config ? personalizeDocumentationMarkdown(text, config) : text)
       .join("\n\n")
       .replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, ""),

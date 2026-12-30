@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 export function ProductBackground() {
   const pathname = usePathname();
-  const product = pathname.startsWith("/swap")
+  const product = pathname.startsWith("/dspot/swap-aggregator")
     ? "swap"
     : pathname.startsWith("/advanced-orders")
       ? "advanced-orders"

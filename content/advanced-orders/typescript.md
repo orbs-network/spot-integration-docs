@@ -30,7 +30,7 @@ hashAliases:
 
 Add scheduled or price-based trades using the framework-neutral **Orbs Spot** SDK. Despite its name, `@orbs-network/spot-ui` does not render a UI or require React. Your app supplies the form, wallet, and order history screen.
 
-The same SDK also provides [Spot quotes and swaps](/swap). Reuse one partner- and chain-scoped client across these features. An existing DEX router uses `client.getQuote()`, host wrapping and approval, `client.prepareSwap()`, inline wallet signing, `client.submitSwap()`, and `client.getOrder()` status reads.
+The same SDK also provides [Spot quotes and swaps](/dspot/swap-aggregator/typescript-sdk). Reuse one partner- and chain-scoped client across these features. An existing DEX router uses `client.getQuote()`, host wrapping and approval, `client.prepareSwap()`, inline wallet signing, `client.submitSwap()`, and `client.getOrder()` status reads.
 
 Follow this guide from setup to create one order, find it in history, track its fills, and cancel an open order. An accepted order may execute later; creation is not fill completion.
 
@@ -98,7 +98,7 @@ The client exposes these read-only configuration values and operations:
 | `client.spenderAddress` | The RePermit verifying contract. Use it for ERC-20 allowance and approval; it is also the v2 cancellation contract. |
 | `client.exchangeAddress` | The configured exchange adapter used for order execution; it is not a v2 history query parameter. |
 | `client.getQuote(params)` | Fetches one Spot quote for exactly one raw `inAmount` or `outAmount` using this client's partner and chain. Advanced form market data should describe the complete current input. |
-| `client.prepareSwap({ quote, account, signal })` | Builds signing data from the exact supplied quote after the host checks freshness and the reviewed minimum. See [Swap](/swap). |
+| `client.prepareSwap({ quote, account, signal })` | Builds signing data from the exact supplied quote after the host checks freshness and the reviewed minimum. See [Swap](/dspot/swap-aggregator/typescript-sdk). |
 | `client.prepareOrder(params)` | Converts a submittable form snapshot into the exact protocol order, signing request, approval request, and fresh timestamps. It performs no wallet or network operation. |
 | `preparedOrder.signingRequest` | Contains `signerAddress` and `typedData` for the host wallet to sign. The client does not expose a `signOrder()` method. |
 | `client.submitOrder(preparedOrder.order, signature)` | Submits the exact signed protocol `order` and signature once and returns a normalized `Order`. |

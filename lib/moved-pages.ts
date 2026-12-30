@@ -1,13 +1,15 @@
 /** Old page addresses, each with the page that replaced it. */
 export const MOVED_PAGES: Readonly<Record<string, string>> = {
-  "/developers/liquidity-hub": "/swap",
+  "/developers/liquidity-hub": "/dspot/swap-aggregator/typescript-sdk",
   "/developers/orders-sink": "/advanced-orders/direct",
   "/developers/orders-sink/direct": "/advanced-orders/direct",
   "/developers/orders-sink/react": "/advanced-orders/react",
-  "/liquidity-hub": "/swap",
-  "/liquidity-hub/direct": "/swap",
-  "/liquidity-hub/shared": "/swap/shared",
+  "/liquidity-hub": "/dspot/swap-aggregator/typescript-sdk",
+  "/liquidity-hub/direct": "/dspot/swap-aggregator/typescript-sdk",
+  "/liquidity-hub/shared": "/dspot/swap-aggregator",
   "/perps/api": "/dperps/api",
+  "/swap": "/dspot/swap-aggregator/typescript-sdk",
+  "/swap/shared": "/dspot/swap-aggregator",
 };
 
 /** Every address a page answers on: the page, its Markdown and its agent instructions. */
