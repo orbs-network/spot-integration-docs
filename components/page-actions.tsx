@@ -66,7 +66,10 @@ export function PageActions({ guide }: { guide: GuideSummary }) {
   const promptPartner = partnerConfig ?? (partnerRequest
     ? { ...partnerRequest, requestedPartner: partnerRequest.partner }
     : undefined);
-  const integrationGuide = hasIntegration(guide) ? guide : undefined;
+  // An integration's pages share one task prompt and instructions document.
+  const integrationGuide = hasIntegration(guide)
+    ? { ...guide, route: guide.integrationRoute ?? guide.route }
+    : undefined;
   const promptParams = integrationGuide && {
     guide: integrationGuide,
     siteUrl: documentationOrigin,

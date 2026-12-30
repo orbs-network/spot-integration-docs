@@ -1,12 +1,12 @@
 import { loadGuides } from "@/lib/guides";
-import { hasIntegration } from "@/lib/integrations";
+import { isIntegrationStart } from "@/lib/integrations";
 import { createTextResponse } from "@/lib/markdown-response";
 import { getDocumentationSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export function GET(request?: Request): Response {
   const siteUrl = getDocumentationSiteUrl(request?.url);
   const guides = loadGuides();
-  const instructions = guides.filter(hasIntegration).filter((guide) => guide.integration !== "swap-shared").map((guide) => {
+  const instructions = guides.filter(isIntegrationStart).filter((guide) => guide.integration !== "swap-shared").map((guide) => {
     const url = new URL(`${guide.route}/llms.txt`, siteUrl).toString();
     const description = guide.integration === "advanced-orders-shared"
       ? "Product setup and links to choose one React SDK, TypeScript SDK, or API Only integration."

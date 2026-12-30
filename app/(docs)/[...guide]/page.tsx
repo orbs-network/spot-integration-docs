@@ -12,7 +12,7 @@ import { PageFooter } from "@/components/page-footer";
 import { PartnerLabel } from "@/components/partner-text";
 import { ReferenceExample } from "@/components/reference-example";
 import { createGuideSummaries, findGuide, loadGuides, type Guide } from "@/lib/guides";
-import { INTEGRATIONS } from "@/lib/integrations";
+import { INTEGRATIONS, isIntegrationStart } from "@/lib/integrations";
 import { hasReferenceExample } from "@/lib/reference-keys";
 
 interface GuidePageProps {
@@ -64,12 +64,13 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
 }
 
 /** The diagram and example that belong to a section of an integration's page. */
-function SectionExtras({ guide: { integration, steps }, id }: { guide: Guide; id: string }) {
+function SectionExtras({ guide, id }: { guide: Guide; id: string }) {
+  const { integration, steps } = guide;
   if (!integration) return null;
   const { isOverview, product } = INTEGRATIONS[integration];
   const hasFlow = isOverview
     ? id === "product-overview"
-    : product === "perps" && id === steps[0]?.id;
+    : product === "perps" && isIntegrationStart(guide) && id === steps[0]?.id;
 
   return (
     <>
@@ -111,7 +112,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
           afterSection={(id) => <SectionExtras guide={guide} id={id} />}
           markdown={guide.body}
         />
-        {guide.integration ? <ImplementationCallout integration={guide.integration} /> : null}
+        {isIntegrationStart(guide) ? <ImplementationCallout integration={guide.integration} /> : null}
         <PageFooter
           next={sectionPages[position + 1]}
           previous={sectionPages[position - 1]}

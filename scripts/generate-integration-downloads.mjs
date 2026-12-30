@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { loadGuides } from "../lib/guides.ts";
-import { INTEGRATIONS } from "../lib/integrations.ts";
+import { INTEGRATIONS, isIntegrationStart } from "../lib/integrations.ts";
 import { REFERENCE_EXAMPLES } from "../lib/reference-examples.ts";
 
 // Build-time only: keep the TypeScript compiler out of the browser download.
@@ -125,8 +125,11 @@ function bundle(files, isReact) {
   return [(isReact ? '"use client";\n' : ''), ...imports, '', ...body].join('\n');
 }
 const output = {};
-for (const guide of loadGuides().filter(g => g.integration && !INTEGRATIONS[g.integration].isOverview && g.product !== 'perps')) {
-  output[guide.integration] = bundle(filesFor(guide), guide.integration === 'advanced-orders-react');
+const guides = loadGuides();
+for (const { integration, product } of guides.filter(isIntegrationStart)) {
+  if (INTEGRATIONS[integration].isOverview || product === 'perps') continue;
+  const steps = guides.filter(guide => guide.integration === integration).flatMap(guide => guide.steps);
+  output[integration] = bundle(filesFor({ integration, steps }), integration === 'advanced-orders-react');
 }
 const filename = path.join(import.meta.dirname, '../lib/generated-integration-sources.json');
 const serialized = JSON.stringify(output, null, 2) + '\n';

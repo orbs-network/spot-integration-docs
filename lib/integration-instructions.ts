@@ -9,7 +9,7 @@ import {
   findGuide,
   loadGuides,
 } from "@/lib/guides";
-import { hasIntegration, type IntegrationId } from "@/lib/integrations";
+import { isIntegrationStart, type IntegrationId } from "@/lib/integrations";
 import { formatAgentMarkdown, renderAgentGuideMarkdown } from "@/lib/agent-markdown";
 import { createTextResponse } from "@/lib/markdown-response";
 import { REFERENCE_EXAMPLES, type ReferenceExample } from "@/lib/reference-examples";
@@ -42,12 +42,12 @@ function referenceExamples(integration: IntegrationId): string {
 /** Overview handoffs select a method; specific handoffs include its complete references. */
 export function buildIntegrationInstructions(params: IntegrationAgentPromptParams): string {
   const source = findGuide(params.guide.route);
-  if (!source || !hasIntegration(source)) throw new Error("Unknown integration guide");
+  if (!source || !isIntegrationStart(source)) throw new Error("Unknown integration guide");
 
   const choosingMethod = source.integration === "advanced-orders-shared";
   const methodLinks = choosingMethod
     ? loadGuides()
-      .filter(hasIntegration)
+      .filter(isIntegrationStart)
       .filter((guide) => guide.product === "advanced-orders" && guide.integration !== source.integration)
       .map((guide) => `- [${guide.label}](${buildIntegrationInstructionsUrl({
         guide,
@@ -60,7 +60,7 @@ export function buildIntegrationInstructions(params: IntegrationAgentPromptParam
     const reference = findGuide(route);
     if (!reference) throw new Error(`Unknown integration reference: ${route}`);
     const sourceUrl = new URL(`${route}.md`, params.siteUrl);
-    const examples = reference.integration && referenceExamples(reference.integration);
+    const examples = isIntegrationStart(reference) && referenceExamples(reference.integration);
     return [
       renderAgentGuideMarkdown(reference.route, params.siteUrl, 2),
       ...(examples ? ["", formatAgentMarkdown(examples, sourceUrl)] : []),
@@ -108,7 +108,7 @@ export function createIntegrationInstructionsResponse(
   request: Request,
 ): Response {
   const source = findGuide(`/${guideSegments.join("/")}`);
-  if (!source || !hasIntegration(source)) {
+  if (!source || !isIntegrationStart(source)) {
     return new Response("Integration guide not found.\n", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
