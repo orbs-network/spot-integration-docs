@@ -121,7 +121,7 @@ import { AdvancedOrdersProvider, OrderType } from "@orbs-network/spot-react";
 :::step
 ### Add the price and the submit button
 
-`useLimitPrice()` drives the price input, `useSubmitButton()` says whether the order can be placed, and `submitOrder()` from `useExecution()` wraps, approves, signs and submits.
+`useLimitPrice()` drives the price input, `useSubmitButton()` says whether the order can be placed, and `useExecution()` runs it: `submitOrder()` wraps, approves, signs and submits. After an order is accepted, the button stays disabled until your app calls `startNewOrder()`.
 
 ```tsx title="limit-panel.tsx"
 import { useExecution, useLimitPrice, useOrderForm, useSubmitButton } from "@orbs-network/spot-react";
@@ -130,7 +130,26 @@ export function LimitPanel() {
   const limit = useLimitPrice();
   const form = useOrderForm();
   const { disabled, loading, disabledReason } = useSubmitButton();
-  const { submitOrder } = useExecution();
+  const execution = useExecution();
+
+  // The finished order stays in place until you start a new one.
+  if (execution.isSuccess) {
+    return (
+      <>
+        <p role="status">Order submitted</p>
+        <button type="button" onClick={() => execution.startNewOrder()}>Place another order</button>
+      </>
+    );
+  }
+
+  // The order may have been accepted, so check before anything is signed again.
+  if (execution.isUnconfirmed) {
+    return (
+      <button type="button" disabled={execution.isCheckingOrderStatus} onClick={() => execution.checkOrderStatus()}>
+        Check order status
+      </button>
+    );
+  }
 
   return (
     <>
@@ -140,9 +159,10 @@ export function LimitPanel() {
           onChange={(event) => limit.onInputChange(event.target.value)} />
       </label>
       <p>You receive at least {form.minOutputAmountTotal.ui}</p>
-      <button type="button" disabled={disabled || loading} onClick={() => void submitOrder()}>
+      <button type="button" disabled={disabled || loading} onClick={() => execution.submitOrder()}>
         {disabledReason ? t(disabledReason) : "Place limit order"}
       </button>
+      {execution.error && <p role="alert">{execution.error.message}</p>}
     </>
   );
 }
