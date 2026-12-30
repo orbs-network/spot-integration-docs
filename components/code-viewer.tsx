@@ -199,7 +199,7 @@ function SyntaxHighlightedCode({
   );
 }
 
-export function CodeBlock({ code, language, name = "example" }: { code: string; language: string; name?: string }) {
+export function CodeBlock({ code, language, name }: { code: string; language: string; name?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
   const [copyStatus, setCopyStatus] = useCopyStatus();
@@ -242,10 +242,10 @@ export function CodeBlock({ code, language, name = "example" }: { code: string; 
       <div className="code-toolbar">
         <span className="code-language">
           <Code2 aria-hidden="true" size={15} />
-          {language}
+          <span className="code-title" title={name}>{name ?? language}</span>
         </span>
         <span className="code-actions">
-          <DownloadExampleButton files={[{ name, code, language }]} />
+          <DownloadExampleButton files={[{ name: name ?? "example", code, language }]} />
           {fullscreenStatus === "failed" ? (
             <span className="code-error" role="status">
               Full screen unavailable

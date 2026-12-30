@@ -1,0 +1,151 @@
+// Parses every content file with the site's own Markdown plugins. Unknown blocks,
+// raw HTML, missing alt text and missing images fail here instead of on the page.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import remarkDirective from "remark-directive";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
+
+import { getHeadingText, toPlainMarkdown } from "../lib/plain-markdown.ts";
+import { remarkDocsBlocks, remarkHeadingIds, slugify } from "../lib/markdown-plugins.ts";
+import { convertPage } from "./import-gitbook.mjs";
+
+const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkDirective)
+  .use(remarkDocsBlocks)
+  .use(remarkHeadingIds);
+
+function render(markdown) {
+  return processor.runSync(processor.parse(markdown), { value: markdown });
+}
+
+function elements(tree, name) {
+  const found = [];
+  visit(tree, (node) => {
+    if (node.data?.hName === name) found.push(node.data.hProperties ?? {});
+  });
+  return found;
+}
+
+function proseText(tree) {
+  const parts = [];
+  visit(tree, "text", (node) => { parts.push(node.value); });
+  return parts.join("");
+}
+
+// The block syntax itself.
+const blocks = render([
+  '::::::steps', ':::::step', '### Install', '::::tabs',
+  ':::tab{title="npm"}', '```bash title="install"', 'npm i', '```', ':::',
+  ':::tab{title="yarn"}', 'yarn add', ':::', '::::', ':::::',
+  ':::::step', '### Run', ':::callout{type="warning"}', 'Careful', ':::', ':::::', '::::::',
+].join("\n"));
+assert.equal(elements(blocks, "docs-step").length, 2);
+assert.deepEqual(elements(blocks, "docs-tabs"), [{ titles: '["npm","yarn"]' }]);
+assert.deepEqual(elements(blocks, "docs-tab"), [{ index: 0 }, { index: 1 }]);
+assert.equal(elements(blocks, "docs-callout")[0].type, "warning");
+
+// A colon in prose is text, not a directive.
+const prose = "Use partner:chain and a:b[c] as `global:42161`.";
+assert.equal(proseText(render(prose)), "Use partner:chain and a:b[c] as .");
+assert.equal(proseText(render("::note")), "::note");
+assert.equal(render("<!-- hidden -->").children.length, 0);
+
+for (const [markdown, message] of [
+  [":::note\ntext\n:::", /unknown block/],
+  [':::callout{type="odd"}\ntext\n:::', /unknown callout type/],
+  [":::step\ntext\n:::", /must be inside "steps"/],
+  ["::::tabs\n:::tab\ntext\n:::\n::::", /needs a title/],
+  ["::::steps\ntext\n::::", /can only contain "step"/],
+  ["- :::callout\n  text\n  :::", /own line/],
+  ["> :::callout\n> text\n> :::", /own line/],
+  [":::callout\ntext", /never closed/],
+  ["::::steps\n:::step\ntext\n:::", /never closed/],
+  [":::steps\n:::step\ntext\n:::", /never closed/],
+  ["<div>text</div>", /HTML is not supported/],
+  ["![](/a.svg)", /needs alt text/],
+  ["Text ![](/a.svg)", /needs alt text/],
+  ['Text ![A](/a.svg "Caption")', /needs its own paragraph/],
+  ["![A][a]\n\n[a]: /a.svg", /write images inline/],
+]) assert.throws(() => render(markdown), message, markdown);
+
+// Copied and downloaded Markdown uses standard syntax only, with examples untouched.
+assert.equal(
+  toPlainMarkdown([
+    ":::::steps", "::::step", "### Install", "",
+    ':::callout{type="warning"}', "Careful", "", "- one", ":::", "::::", ":::::", "",
+    "::::tabs", ':::tab{title="npm"}', "Text", ":::", "::::", "", "```md", ":::callout", "```",
+  ].join("\n")),
+  ["### Install", "", "> **Warning**", ">", "> Careful", ">", "> - one", "", "**npm**", "", "Text", "",
+    "```md", ":::callout", "```"].join("\n"),
+);
+
+assert.equal(toPlainMarkdown(":::callout\nOne  \nTwo\n:::"), "> **Note**\n>\n> One  \n> Two\n");
+// Block syntax inside code is an example, however the code is written.
+for (const code of ["    :::callout\n    :::\n", "- ```md\n  :::callout\n  :::\n  ```\n"]) {
+  assert.equal(toPlainMarkdown(`:::callout\nText\n:::\n\n${code}`), `> **Note**\n>\n> Text\n\n${code}`);
+}
+assert.equal(
+  toPlainMarkdown("1. Install\n\n   :::callout\n   Careful\n\n   Slowly\n   :::\n\n2. Run"),
+  "1. Install\n\n   > **Note**\n   >\n   > Careful\n   >\n   > Slowly\n\n2. Run",
+);
+
+assert.equal(
+  toPlainMarkdown(":::callout{type=danger title='Funds at risk'}\nText\n:::"),
+  "> **Funds at risk**\n>\n> Text\n",
+);
+assert.equal(toPlainMarkdown(":::callout{type=danger}\nText\n:::"), "> **Danger**\n>\n> Text\n");
+for (const heading of ["Inputs &amp; outputs", "Use [`SDK`](/swap)s", "1. **In**stall", "partner:chain"]) {
+  const [node] = render(`# ${heading}`).children;
+  assert.equal(slugify(getHeadingText(heading)), node.data.hProperties.id, heading);
+}
+
+// GitBook pages convert to the same blocks.
+const gitBookPages = new Map([["guides/other.md", "# Other\n\n## Upgrading from 2.1.x"]]);
+assert.equal(
+  convertPage([
+    "{% stepper %}", "{% step %}", "### Install", '{% hint style="info" %}',
+    "See [upgrades](other.md#upgrading-from-21x).", "{% endhint %}", "{% endstep %}", "{% endstepper %}",
+    '{% code title="a.ts" %}', "```ts", "{% hint %}", "```", "{% endcode %}",
+    '<figure><img src="../.gitbook/assets/flow (1).svg" alt="Flow"><figcaption><p>How it works.</p></figcaption></figure>',
+  ].join("\n"), "guides/page.md", gitBookPages),
+  [":::::steps", "::::step", "### Install", ':::callout{type="info"}',
+    "See [upgrades](/guides/other#upgrading-from-2-1-x).", ":::", "::::", ":::::",
+    '```ts title="a.ts"', "{% hint %}", "```",
+    '![Flow](/images/docs/flow%20%281%29.svg "How it works.")'].join("\n"),
+);
+assert.equal(
+  convertPage(['{% hint style="info" %}', "```", "{% tabs %}", "```", "{% endhint %}"].join("\n"), "page.md", gitBookPages),
+  [':::callout{type="info"}', "```", "{% tabs %}", "```", ":::"].join("\n"),
+);
+assert.equal(
+  convertPage("`[a](gone.md)` and [`b`](other.md)", "guides/page.md", gitBookPages),
+  "`[a](gone.md)` and [`b`](/guides/other)",
+);
+assert.throws(() => convertPage("[gone](gone.md)", "page.md", gitBookPages), /page\.md:1: link to a missing page/);
+assert.throws(() => convertPage("[a]: other.md", "page.md", gitBookPages), /cannot convert/);
+assert.throws(() => convertPage("{% embed %}", "page.md", gitBookPages), /unexpected tag/);
+
+const contentDirectory = path.join(root, "content");
+const files = fs.readdirSync(contentDirectory, { recursive: true })
+  .filter((file) => file.endsWith(".md"));
+for (const file of files) {
+  try {
+    const markdown = fs.readFileSync(path.join(contentDirectory, file), "utf8")
+      .replace(/^---\n[\s\S]*?\n---\n/, "");
+    visit(render(markdown), "image", (node) => {
+      if (!node.url.startsWith("/")) return;
+      assert(fs.existsSync(path.join(root, "public", decodeURIComponent(node.url))), `missing image ${node.url}`);
+    });
+  } catch (error) {
+    throw new Error(`content/${file}: ${error.message}`, { cause: error });
+  }
+}
+
+console.log(`Markdown check passed: block syntax and ${files.length} content files.`);

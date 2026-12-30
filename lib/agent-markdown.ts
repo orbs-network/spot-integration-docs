@@ -18,7 +18,7 @@ export function formatAgentMarkdown(
   let fence: { character: string; length: number } | undefined;
 
   return markdown.split("\n").map((line) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    const marker = line.match(/^ {0,3}(?:> ?)* {0,3}(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (marker && marker[1][0] === fence.character
         && marker[1].length >= fence.length && /^[ \t]*$/.test(marker[2])) {

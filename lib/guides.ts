@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { slugify } from "./markdown-plugins.ts";
+import { getHeadingText, toPlainMarkdown } from "./plain-markdown.ts";
+
 export type GuideId =
   | "swap-shared"
   | "advanced-orders-shared"
@@ -292,13 +295,6 @@ export const GUIDE_SOURCES = [
   },
 ] as const satisfies readonly GuideSource[];
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 function splitGuide(
   markdown: string,
   introSectionTitles: readonly string[],
@@ -393,6 +389,7 @@ export function createGuideSummaries(guides: readonly Guide[]): GuideSummary[] {
 function normalizeSearchText(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^(?:> ?)+/gm, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[`#|*_[\]()]/g, " ")
     .replace(/https?:\/\/\S+/g, " ")
@@ -407,10 +404,11 @@ export function createGuideSearchIndex(
     const introduction = `${guide.intro}\n\n${guide.introReference}`.trim();
 
     return guide.steps.flatMap((step, stepIndex) => {
-      const content = step.content.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, "");
+      const content = toPlainMarkdown(step.content).replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, "");
       const sections = content.split(/^(?=#{3,4} )/m);
       return sections.map((section, index) => {
-        const heading = section.match(/^#{3,4} (.+)/)?.[1];
+        const headingSource = section.match(/^#{3,4} (.+)/)?.[1];
+        const heading = headingSource && getHeadingText(headingSource);
         const anchor = heading ? `${step.id}--${slugify(heading)}` : step.id;
         const title = heading ? `${step.title} · ${heading}` : step.title;
         return {
@@ -427,10 +425,10 @@ export function loadGuideMarkdown(guideId: GuideId): string {
   const source = GUIDE_SOURCES.find((candidate) => candidate.id === guideId);
   if (!source) return "";
 
-  return fs.readFileSync(
+  return toPlainMarkdown(fs.readFileSync(
     path.join(process.cwd(), "content", source.fileName),
     "utf8",
-  );
+  ));
 }
 
 export function getGuideIdFromSegments(segments: readonly string[]): GuideId | undefined {
