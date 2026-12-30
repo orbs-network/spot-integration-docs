@@ -88,12 +88,12 @@ assert.equal(
     "{% stepper %}", "{% step %}", "### Install", '{% hint style="info" %}',
     "See [upgrades](other.md#upgrading-from-21x).", "{% endhint %}", "{% endstep %}", "{% endstepper %}",
     '{% code title="a.ts" %}', "```ts", "{% hint %}", "```", "{% endcode %}",
-    '<figure><img src="../.gitbook/assets/flow.svg" alt="Flow"><figcaption><p>How it works.</p></figcaption></figure>',
+    '<figure><img src="../.gitbook/assets/flow (1).svg" alt="Flow"><figcaption><p>How it works.</p></figcaption></figure>',
   ].join("\n"), "guides/page.md", gitBookPages),
   [":::::steps", "::::step", "### Install", ':::callout{type="info"}',
     "See [upgrades](/guides/other#upgrading-from-2-1-x).", ":::", "::::", ":::::",
     '```ts title="a.ts"', "{% hint %}", "```",
-    '![Flow](/images/docs/flow.svg "How it works.")'].join("\n"),
+    '![Flow](/images/docs/flow%20%281%29.svg "How it works.")'].join("\n"),
 );
 assert.equal(
   convertPage(['{% hint style="info" %}', "```", "{% tabs %}", "```", "{% endhint %}"].join("\n"), "page.md", gitBookPages),
@@ -111,7 +111,7 @@ for (const file of files) {
       .replace(/^---\n[\s\S]*?\n---\n/, "");
     visit(render(markdown), "image", (node) => {
       if (!node.url.startsWith("/")) return;
-      assert(fs.existsSync(path.join(root, "public", node.url)), `missing image ${node.url}`);
+      assert(fs.existsSync(path.join(root, "public", decodeURIComponent(node.url))), `missing image ${node.url}`);
     });
   } catch (error) {
     throw new Error(`content/${file}: ${error.message}`, { cause: error });

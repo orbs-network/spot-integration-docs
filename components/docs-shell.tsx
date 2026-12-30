@@ -824,6 +824,7 @@ function DocsShellContent({
           {activeStepIndex === 0 && introduction ? (
             <section aria-label={`${activeGuide.label} introduction`} className="guide-introduction">
               <MarkdownContent
+                key={activeGuide.id}
                 markdown={introduction}
                 partnerRequest={partnerRequest}
               />
@@ -846,6 +847,7 @@ function DocsShellContent({
               />
             ) : null}
             <MarkdownContent
+              key={`${activeGuide.id}/${activeStep.id}`}
               markdown={activeStepContent}
               sectionId={activeStep.id}
               partnerRequest={partnerRequest}

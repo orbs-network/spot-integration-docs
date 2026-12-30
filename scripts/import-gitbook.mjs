@@ -145,7 +145,9 @@ export function convertPage(markdown, file, pages, stats = createStats()) {
       if (figure) {
         const [, source, alt, caption] = figure;
         const title = caption ? ` "${caption.replaceAll('"', '\\"')}"` : "";
-        output.push(`![${alt.replace(/[[\]]/g, "\\$&")}](${IMAGE_ROUTE}/${path.posix.basename(source)}${title})`);
+        const image = encodeURIComponent(decodeURIComponent(path.posix.basename(source)))
+          .replace(/[()]/g, (character) => (character === "(" ? "%28" : "%29"));
+        output.push(`![${alt.replace(/[[\]]/g, "\\$&")}](${IMAGE_ROUTE}/${image}${title})`);
         stats.figure++;
         return;
       }
