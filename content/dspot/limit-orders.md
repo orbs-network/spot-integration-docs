@@ -101,7 +101,9 @@ Limit orders run on the [dSPOT chains](/chains#dspot-chains), and fees follow yo
 
 ## Next steps
 
+:::cards
 - [Quickstart: your first limit order](/quickstart/limit-order)
-- [Add orders without a DEX](/dspot/guides/without-a-dex), if your app has no swap screen
-- [TWAP and DCA](/dspot/twap), which can also carry a limit price for each trade
+- [Add orders without a DEX](/dspot/guides/without-a-dex): if your app has no swap screen
+- [TWAP and DCA](/dspot/twap): can also carry a limit price for each trade
 - [Order lifecycle](/concepts/order-lifecycle): statuses, cancelling and recovery
+:::

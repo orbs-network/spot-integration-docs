@@ -159,7 +159,11 @@ Check each skill's adjacent `manifest.json.sdkVersion` against the installed pac
 
 ## Next steps
 
+:::cards
 - [How it works](/dspot/how-it-works): who does what, and what the contracts check on every fill.
 - [TWAP and DCA](/dspot/twap): how a schedule is built, with a preview you can run.
 - [Order lifecycle](/concepts/order-lifecycle): order states, cancellation and recovery.
-- [Partner config and fees](/dspot/integrate/partner-config), [Get a partner ID](/partner-id) and [Supported chains](/chains).
+- [Partner config and fees](/dspot/integrate/partner-config): what your configuration contains, and how to set a fee.
+- [Get a partner ID](/partner-id): the ID your integration needs.
+- [Supported chains](/chains): where swaps and orders work.
+:::

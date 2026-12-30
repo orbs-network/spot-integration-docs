@@ -76,6 +76,8 @@ New dPERPS integrations run on Arbitrum One by default. To run your own perps ve
 
 ## Next steps
 
+:::cards
 - [Supported chains](/chains)
 - [Quickstart: your first limit order](/quickstart/limit-order)
 - [Perps in your DEX](/dperps/perps-in-your-dex)
+:::

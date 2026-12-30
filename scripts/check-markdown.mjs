@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { toString } from "mdast-util-to-string";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -53,6 +54,14 @@ assert.deepEqual(elements(blocks, "docs-tabs"), [{ titles: '["npm","yarn"]' }]);
 assert.deepEqual(elements(blocks, "docs-tab"), [{ index: 0 }, { index: 1 }]);
 assert.equal(elements(blocks, "docs-callout")[0].type, "warning");
 
+// A card's title and description become separate paragraphs, without the colon between them.
+const cards = render(":::cards\n- [Swap](/swap): how a `swap` works\n- [Fees](/fees)\n:::").children[0];
+assert.equal(cards.data.hName, "docs-cards");
+assert.deepEqual(
+  cards.children[0].children.map(({ children }) => children.map((child) => toString(child))),
+  [["Swap", "how a swap works"], ["Fees"]],
+);
+
 // A colon in prose is text, not a directive.
 const prose = "Use partner:chain and a:b[c] as `global:42161`.";
 assert.equal(proseText(render(prose)), "Use partner:chain and a:b[c] as .");
@@ -64,6 +73,13 @@ for (const [markdown, message] of [
   [':::callout{type="odd"}\ntext\n:::', /unknown callout type/],
   [":::step\ntext\n:::", /must be inside "steps"/],
   ["::::tabs\n:::tab\ntext\n:::\n::::", /needs a title/],
+  [":::cards\ntext\n:::", /one bulleted list/],
+  [":::cards\n1. [A](/a)\n:::", /one bulleted list/],
+  [":::cards\n- [A](/a)\n\ntext\n:::", /one bulleted list/],
+  [":::cards\n- text\n:::", /start with a link/],
+  [":::cards\n- [A](/a), text\n:::", /followed by ": "/],
+  [":::cards\n- [A](/a): see [B](/b)\n:::", /only have one link/],
+  [":::cards\n- [A](/a)\n  - [B](/b)\n:::", /a card is one line/],
   ["::::steps\ntext\n::::", /can only contain "step"/],
   ["- :::callout\n  text\n  :::", /own line/],
   ["> :::callout\n> text\n> :::", /own line/],
@@ -88,6 +104,7 @@ assert.equal(
     "```md", ":::callout", "```"].join("\n"),
 );
 
+assert.equal(toPlainMarkdown("Text\n\n:::cards\n- [A](/a): text\n- [B](/b)\n:::"), "Text\n\n- [A](/a): text\n- [B](/b)\n");
 assert.equal(toPlainMarkdown(":::callout\nOne  \nTwo\n:::"), "> **Note**\n>\n> One  \n> Two\n");
 // Block syntax inside code is an example, however the code is written.
 for (const code of ["    :::callout\n    :::\n", "- ```md\n  :::callout\n  :::\n  ```\n"]) {

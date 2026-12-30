@@ -134,5 +134,7 @@ Then cancel it after the first fill. The first output stays in the wallet and no
 
 ## Next steps
 
+:::cards
 - [TWAP and DCA](/dspot/twap): how the schedule works, and its limits
 - [Set your fee](/dspot/guides/set-fee)
+:::

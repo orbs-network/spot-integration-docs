@@ -1,4 +1,4 @@
-import type { Heading, Image, Nodes, Paragraph, Parent, Root, Table, TableRow } from "mdast";
+import type { Heading, Image, ListItem, Nodes, Paragraph, Parent, Root, Table, TableRow } from "mdast";
 import type { ContainerDirective, LeafDirective, TextDirective } from "mdast-util-directive";
 import { toString } from "mdast-util-to-string";
 import { SKIP, visit } from "unist-util-visit";
@@ -64,6 +64,30 @@ function requireClosed(node: ContainerDirective, source: string): void {
   if (closing < opening || isShared) fail(node, `"${node.name}" is never closed`);
 }
 
+/** Splits `[Title](/page): description` into a title and a description. */
+function convertCard(item: ListItem): void {
+  const [paragraph] = item.children;
+  if (item.children.length !== 1 || paragraph.type !== "paragraph") {
+    return fail(item, "a card is one line: [Title](/page): description");
+  }
+  const [link, separator, ...rest] = paragraph.children;
+  if (link?.type !== "link") return fail(item, "a card must start with a link");
+  // Without this, loose and tight lists would render differently.
+  item.spread = true;
+  if (!separator) return;
+
+  if (separator.type !== "text" || !/^:\s+/.test(separator.value)) {
+    return fail(item, `a card's link must be followed by ": " and a description`);
+  }
+  const description: Paragraph = {
+    type: "paragraph",
+    children: [{ ...separator, value: separator.value.replace(/^:\s+/, "") }, ...rest],
+  };
+  // The whole card is one link, so a second one could not be clicked.
+  visit(description, ["link", "linkReference"], (node) => fail(node, "a card can only have one link"));
+  item.children = [{ ...paragraph, children: [link] }, description];
+}
+
 function convertContainer(node: ContainerDirective, parent: Parent | undefined): void {
   const attributes = node.attributes ?? {};
   const parentName = parent?.type === "containerDirective" ? (parent as ContainerDirective).name : undefined;
@@ -76,6 +100,15 @@ function convertContainer(node: ContainerDirective, parent: Parent | undefined):
         hName: "docs-callout",
         hProperties: { title: attributes.title ?? undefined, type },
       });
+      return;
+    }
+    case "cards": {
+      const [list] = node.children;
+      if (node.children.length !== 1 || list.type !== "list" || list.ordered) {
+        return fail(node, `"cards" must contain one bulleted list`);
+      }
+      list.children.forEach(convertCard);
+      setElement(node, { hName: "docs-cards" });
       return;
     }
     case "steps":
@@ -137,7 +170,7 @@ function isStandaloneImage(node: Paragraph): boolean {
 
 /**
  * Turns the docs' block syntax into elements that `MarkdownContent` renders:
- * `:::callout`, `::::steps`, `::::tabs`, standalone images and labelled tables.
+ * `:::callout`, `:::cards`, `::::steps`, `::::tabs`, standalone images and labelled tables.
  * Unsupported markup throws, so it fails the build instead of disappearing.
  */
 export function remarkDocsBlocks() {

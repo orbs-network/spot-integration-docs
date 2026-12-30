@@ -241,6 +241,9 @@ Before you go live, save the signed order before it is submitted, so a timeout o
 
 ## Next steps
 
+:::cards
 - [React SDK](/dspot/integrate/react-sdk): review dialog, translations, progress and history.
 - [Order lifecycle](/concepts/order-lifecycle): what each status means and how to recover.
-- [Stop loss and take profit](/dspot/stop-loss-take-profit) and [TWAP and DCA](/dspot/twap) use the same provider with another `orderType`.
+- [Stop loss and take profit](/dspot/stop-loss-take-profit): use the same provider with another `orderType`.
+- [TWAP and DCA](/dspot/twap): split a trade over time, also with the same provider.
+:::

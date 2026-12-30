@@ -35,6 +35,69 @@
   line-height: 1.6;
 }
 
+.cards.cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.cards.cards > ul > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.cards.cards li:hover {
+  border-color: var(--primary);
+}
+
+.cards.cards li p {
+  line-height: 1.4;
+}
+
+.cards.cards li a {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Makes the whole card clickable. */
+.cards.cards li a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.cards.cards li a:focus-visible {
+  outline: none;
+}
+
+.cards.cards li:focus-within:has(a:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cards.cards li p + p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* In Markdown a description follows a colon, so it usually starts in lower case. */
+.cards.cards li p + p::first-letter {
+  text-transform: uppercase;
+}
+
 .steps.steps {
   display: flex;
   flex-direction: column;
