@@ -1,0 +1,118 @@
+"use client";
+
+import {
+  createContext,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useId,
+  useRef,
+  useState,
+} from "react";
+
+import styles from "@/components/docs-blocks.module.css";
+import { CALLOUT_LABELS, type CalloutType } from "@/lib/markdown-plugins";
+
+export function Callout({
+  children,
+  title,
+  type,
+}: {
+  children?: ReactNode;
+  title?: string;
+  type: CalloutType;
+}) {
+  return (
+    <div className={styles.callout} data-type={type} role="note">
+      <p className={styles.calloutTitle}>{title ?? CALLOUT_LABELS[type]}</p>
+      {children}
+    </div>
+  );
+}
+
+export function Steps({ children }: { children?: ReactNode }) {
+  return <ol className={styles.steps}>{children}</ol>;
+}
+
+export function Step({ children }: { children?: ReactNode }) {
+  return <li className={styles.step}>{children}</li>;
+}
+
+const TabsContext = createContext<{ activeIndex: number; id: string } | null>(null);
+
+export function Tabs({ children, titles }: { children?: ReactNode; titles: string }) {
+  const id = useId();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const labels = JSON.parse(titles) as string[];
+
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const last = labels.length - 1;
+    const next = {
+      ArrowLeft: activeIndex === 0 ? last : activeIndex - 1,
+      ArrowRight: activeIndex === last ? 0 : activeIndex + 1,
+      End: last,
+      Home: 0,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActiveIndex(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <div className={styles.tabs}>
+      <div className={styles.tabList} role="tablist">
+        {labels.map((label, index) => (
+          <button
+            aria-controls={`${id}-panel-${index}`}
+            aria-selected={index === activeIndex}
+            id={`${id}-tab-${index}`}
+            key={label}
+            onClick={() => setActiveIndex(index)}
+            onKeyDown={moveFocus}
+            ref={(element) => {
+              tabRefs.current[index] = element;
+            }}
+            role="tab"
+            tabIndex={index === activeIndex ? 0 : -1}
+            type="button"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <TabsContext.Provider value={{ activeIndex, id }}>{children}</TabsContext.Provider>
+    </div>
+  );
+}
+
+/** Every panel stays in the page, so search engines and "find" see all of them. */
+export function Tab({ children, index }: { children?: ReactNode; index: number | string }) {
+  const tabs = useContext(TabsContext);
+  if (!tabs) throw new Error("Tab must be rendered inside Tabs");
+  const tabIndex = Number(index);
+
+  return (
+    <div
+      aria-labelledby={`${tabs.id}-tab-${tabIndex}`}
+      className={styles.tabPanel}
+      hidden={tabs.activeIndex !== tabIndex}
+      id={`${tabs.id}-panel-${tabIndex}`}
+      role="tabpanel"
+    >
+      {children}
+    </div>
+  );
+}
+
+export function DocsImage({ alt, src, title }: { alt: string; src: string; title?: string }) {
+  return (
+    <>
+      {/* Mostly SVG diagrams, which next/image does not optimise. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img alt={alt} className={styles.image} decoding="async" loading="lazy" src={src} />
+      {title ? <figcaption className={styles.caption}>{title}</figcaption> : null}
+    </>
+  );
+}

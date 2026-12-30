@@ -1,0 +1,155 @@
+.callout {
+  --callout-color: var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  border-left: 2px solid var(--callout-color);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--panel-raised);
+}
+
+.callout[data-type="success"] {
+  --callout-color: var(--callout-success);
+}
+
+.callout[data-type="warning"] {
+  --callout-color: var(--callout-warning);
+}
+
+.callout[data-type="danger"] {
+  --callout-color: var(--danger);
+}
+
+.callout .calloutTitle {
+  color: var(--callout-color);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.callout > :is(p, ul, ol):not(.calloutTitle) {
+  color: var(--muted-strong);
+}
+
+.steps.steps {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.step.step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0 0 32px 44px;
+  counter-increment: step;
+}
+
+.step::before {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--text);
+  content: counter(step);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.step::after {
+  position: absolute;
+  top: 34px;
+  bottom: 8px;
+  left: 14px;
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step:last-child::after {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tabList {
+  display: flex;
+  overflow-x: auto;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabList button {
+  min-height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tabList button:hover {
+  color: var(--text);
+}
+
+.tabList button[aria-selected="true"] {
+  border-bottom-color: var(--primary);
+  color: var(--text);
+}
+
+.tabList button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.tabPanel:not([hidden]) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Inline code normally shares the callout's background. */
+.callout :global(.inline-code) {
+  background: var(--panel-soft);
+}

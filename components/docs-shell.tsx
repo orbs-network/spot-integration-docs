@@ -30,8 +30,9 @@ import {
 import { AppHeader } from "@/components/app-header";
 import { CategoryAccordion } from "@/components/category-accordion";
 import { IntegrationFlow } from "@/components/integration-flow";
-import { HighlightedText, MarkdownContent } from "@/components/markdown-content";
+import { MarkdownContent } from "@/components/markdown-content";
 import { PageActions } from "@/components/page-actions";
+import { HighlightedText, SearchHighlightStyle, useSearchHighlight } from "@/components/search-highlight";
 import {
   usePartnerDocumentation,
   type PartnerDocumentationState,
@@ -617,23 +618,14 @@ function DocsShellContent({
     return () => window.cancelAnimationFrame(frame);
   }, [activeGuide.id, activeStep.id, hash]);
 
-  useEffect(() => {
-    if (!highlightQuery || hash.includes("--")) return;
-    const frame = window.requestAnimationFrame(() => {
-      contentRef.current
-        ?.querySelector<HTMLElement>('[data-search-highlight="true"]')
-        ?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "auto"
-            : "smooth",
-          block: "center",
-        });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [activeStep.id, highlightQuery, hash]);
+  useSearchHighlight(contentRef, highlightQuery, {
+    scope: activeStep.id,
+    scroll: !hash.includes("--"),
+  });
 
   return (
     <>
+      <SearchHighlightStyle />
       <AppHeader partnerRequest={partnerRequest} search={
         <button className="navbar-search-trigger" type="button" ref={searchTriggerRef}
           aria-label="Search all docs" aria-haspopup="dialog" onFocus={showSearch} onClick={showSearch}>
@@ -814,7 +806,7 @@ function DocsShellContent({
             <div className="guide-title-row">
               <div className="guide-heading-row">
               <h1 id="guide-step-title">
-                <HighlightedText query={highlightQuery} text={activeStep.title} />
+                {activeStep.title}
               </h1>
                 <PageActions
                   guide={activeGuide}
@@ -831,7 +823,6 @@ function DocsShellContent({
           {activeStepIndex === 0 && introduction ? (
             <section aria-label={`${activeGuide.label} introduction`} className="guide-introduction">
               <MarkdownContent
-                highlightQuery={highlightQuery}
                 markdown={introduction}
                 partnerRequest={partnerRequest}
               />
@@ -854,7 +845,6 @@ function DocsShellContent({
               />
             ) : null}
             <MarkdownContent
-              highlightQuery={highlightQuery}
               markdown={activeStepContent}
               sectionId={activeStep.id}
               partnerRequest={partnerRequest}
