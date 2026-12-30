@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryStates } from "nuqs";
 
+import { scrollToContent } from "@/components/scroll-to-content";
 import {
   fetchPartnerDocumentationConfig,
   parsePartnerDocumentationQuery,
@@ -64,6 +65,9 @@ export function usePartnerDocumentation(): PartnerDocumentationState {
     window.dispatchEvent(
       new PopStateEvent("popstate", { state: window.history.state }),
     );
+    // The browser didn't recognise the original hash, and replaceState doesn't scroll.
+    const heading = document.getElementById(window.location.hash.slice(1));
+    if (heading) scrollToContent(heading);
   }, []);
 
   useEffect(() => {
