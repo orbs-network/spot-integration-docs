@@ -1,7 +1,8 @@
 // Guards the docs' one-flavour-per-guide rule: React and Wagmi belong in the
-// React SDK guide only. Every other guide is framework-neutral TypeScript, so a
-// reader on the API-only or TypeScript SDK track is never shown a hook they
-// would have to unpick. Run via `yarn lint`.
+// React guides, or in a tab labelled "React SDK" next to a neutral one. Every
+// other sample is framework-neutral TypeScript, so a reader on the API-only or
+// TypeScript SDK track is never shown a hook they would have to unpick.
+// Run via `yarn lint`.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -23,9 +24,13 @@ function stripComments(code) {
     );
 }
 
-// The one guide whose subject is React.
+// The guides whose subject is React.
 const REACT_GUIDE = "advanced-orders-react";
-const REACT_CONTENT_FILE = path.join("dspot", "integrate", "react-sdk.md");
+const REACT_CONTENT_FILES = new Set([
+  path.join("dspot", "integrate", "react-sdk.md"),
+  path.join("quickstart", "limit-order.md"),
+]);
+const REACT_TAB = /^:::tab\{title="React SDK"\}\s*$/;
 
 // Any future exception must be keyed by "<example key>::<file name>" and justified.
 const ALLOWED = new Map();
@@ -50,19 +55,25 @@ for (const [key, example] of Object.entries(REFERENCE_EXAMPLES)) {
 
 const contentDirectory = path.join(import.meta.dirname, "..", "content");
 for (const fileName of fs.readdirSync(contentDirectory, { recursive: true }).sort()) {
-  if (!fileName.endsWith(".md") || fileName === REACT_CONTENT_FILE) continue;
+  if (!fileName.endsWith(".md") || REACT_CONTENT_FILES.has(fileName)) continue;
 
   const lines = stripComments(
     fs.readFileSync(path.join(contentDirectory, fileName), "utf8"),
   ).split("\n");
   let inFence = false;
+  let inReactTab = false;
 
   lines.forEach((line, index) => {
     if (line.startsWith("```")) {
       inFence = !inFence;
       return;
     }
-    if (!inFence) return;
+    if (!inFence) {
+      if (REACT_TAB.test(line)) inReactTab = true;
+      else if (/^:::+\s*$/.test(line)) inReactTab = false;
+      return;
+    }
+    if (inReactTab) return;
 
     const match = line.match(REACT_MARKERS);
     if (match) {
@@ -73,7 +84,7 @@ for (const fileName of fs.readdirSync(contentDirectory, { recursive: true }).sor
 
 if (failures.length > 0) {
   console.error(
-    `\nFramework-neutral check failed - React or Wagmi found outside the ${REACT_GUIDE} guide:\n`,
+    `\nFramework-neutral check failed - React or Wagmi found outside a React guide or a React SDK tab:\n`,
   );
   for (const failure of failures) console.error(`  ${failure}`);
   console.error(

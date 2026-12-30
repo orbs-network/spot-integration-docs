@@ -65,7 +65,7 @@ An order that isn't `Completed` can still contain fills, so read `order.fills` a
 
 To cancel, the wallet that signed the order sends `cancel([metadata.repermitDigest])` to the RePermit contract. This is a transaction and costs gas. It stops future fills only: trades already made stay made, and a fill can still happen until the cancellation confirms.
 
-Wait for the receipt, then refresh history. The order can stay open in history for a short time after that. The code is in each guide: [React SDK](/dspot/integrate/react-sdk#order-history-and-cancellation), [TypeScript SDK](/dspot/integrate/typescript-sdk#cancel-order) and [API only](/dspot/integrate/api#cancel-order-sink-orders).
+Wait for the receipt, then refresh history. The order can stay open in history for a short time after that. An order cancelled after some of its trades were made can stay `Open` in the SDKs until its deadline, so treat the confirmed receipt as final. The code is in each guide: [React SDK](/dspot/integrate/react-sdk#order-history-and-cancellation), [TypeScript SDK](/dspot/integrate/typescript-sdk#cancel-order) and [API only](/dspot/integrate/api#cancel-order-sink-orders).
 
 ## Errors and recovery
 

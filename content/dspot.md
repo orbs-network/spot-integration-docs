@@ -53,6 +53,8 @@ Use this product to add scheduled trades and conditional orders to a DEX or trad
 | Stop Loss | Makes an order eligible when the lower price trigger is reached. The order can use market execution or a separate minimum output after triggering. | “Trigger a sale of my WETH if its price falls to my lower threshold.” |
 | Take Profit | Makes an order eligible when the upper price trigger is reached. The order can use market execution or a separate minimum output after triggering. | “Trigger a sale of my WETH if its price rises to my target.” |
 
+Each type has its own page: [limit orders](/dspot/limit-orders), [TWAP and DCA](/dspot/twap), and [stop loss and take profit](/dspot/stop-loss-take-profit).
+
 These examples explain behavior, not recommended trading settings. A trigger makes an order eligible for execution; it does not guarantee a fill at the trigger price. Available liquidity, the order's execution constraints, and its deadline still matter. TWAP fills may execute at different prices, and an order can remain partially filled or unfilled.
 
 ### Example user journey

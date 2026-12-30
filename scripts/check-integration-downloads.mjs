@@ -52,7 +52,7 @@ function checkDocumentedSdkSource() {
     probes.push(code);
     origins.set(probes.length - 1, origin);
   };
-  for (const guide of ['dspot/swap-aggregator/typescript-sdk', 'dspot/swap-aggregator', 'quickstart/swap', 'dspot', 'dspot/twap', 'dspot/integrate/typescript-sdk', 'dspot/integrate/react-sdk']) {
+  for (const guide of ['dspot/swap-aggregator/typescript-sdk', 'dspot/swap-aggregator', 'quickstart/swap', 'quickstart/limit-order', 'dspot', 'dspot/limit-orders', 'dspot/twap', 'dspot/stop-loss-take-profit', 'dspot/integrate/typescript-sdk', 'dspot/integrate/react-sdk']) {
     const relative = `content/${guide}.md`;
     const markdown = fs.readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
     const originAt = offset => `${relative}:${markdown.slice(0, offset).split('\n').length}`;
