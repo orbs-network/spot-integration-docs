@@ -32,7 +32,10 @@ export function resolveHash(
   headings: readonly PageHeading[],
   aliases: Readonly<Record<string, string>>,
 ): string | undefined {
-  if (headings.some(({ id }) => id === hash)) return hash;
+  const isHeading = (value: string) => headings.some(({ id }) => id === value);
+  if (isHeading(hash)) return hash;
+  // An alias for the whole hash is more specific than one for its section.
+  if (Object.hasOwn(aliases, hash)) return isHeading(aliases[hash]) ? aliases[hash] : undefined;
 
   const [name, ...rest] = hash.split("--");
   const target = Object.hasOwn(aliases, name) ? aliases[name] : name;

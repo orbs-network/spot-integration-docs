@@ -199,6 +199,9 @@ for (const [hash, id] of [
   ["gone", undefined],
   ["constructor", undefined],
 ]) assert.equal(resolveHash(hash, headings, { old: "three" }), id, hash);
+// A subsection can move or be renamed while its section stays.
+assert.equal(resolveHash("three--detail", headings, { "three--detail": "/page" }), undefined);
+assert.equal(resolveHash("three--detail", headings, { "three--detail": "one-two" }), "one-two");
 for (const [hash, address] of [
   ["moved", "/page"],
   ["moved--detail", "/page#detail"],
