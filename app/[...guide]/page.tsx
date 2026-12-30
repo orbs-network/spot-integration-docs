@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { DocsShell } from "@/components/docs-shell";
 import {
-  createGuideSearchIndex,
   createGuideSummaries,
   findGuide,
   loadGuides,
@@ -67,7 +66,6 @@ export default async function GuidePage({ params }: GuidePageProps) {
     <DocsShell
       activeGuide={activeGuide}
       guides={createGuideSummaries(guides)}
-      searchIndex={createGuideSearchIndex(guides)}
     />
   );
 }
