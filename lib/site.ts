@@ -1,10 +1,8 @@
-export const ORBS_SUPPORT_URL = "https://t.me/dTWAPSupportGroup";
 export const SITE_NAME = "Orbs Docs";
 export const SITE_DESCRIPTION =
   "Launch a perps exchange under your own brand with Orbs dPERPS, and add swaps and advanced orders to any app with Orbs dSPOT.";
 export const HOME_ROUTE = "/";
 export const SITE_REPOSITORY = "https://github.com/orbs-network/spot-integration-docs";
-export const DEVELOPER_URL = "https://swap.orbs.network/dev?tab=twap";
 export const WEBSITE_URL = "https://www.orbs.com/";
 export const LAUNCH_ROUTE = "/dperps/launch";
 /** In the footer of every page and at the end of the menu. */
@@ -12,10 +10,16 @@ export const SITE_LINKS: readonly { href: string; title: string }[] = [
   { href: WEBSITE_URL, title: "orbs.com" },
   { href: "https://github.com/orbs-network", title: "GitHub" },
   { href: "https://x.com/orbs_network", title: "X" },
-  { href: DEVELOPER_URL, title: "Developer playground" },
-  { href: ORBS_SUPPORT_URL, title: "Get help" },
+  { href: "/playground", title: "Playground" },
+  { href: "/help", title: "Get help" },
   { href: "/llms.txt", title: "llms.txt" },
 ];
+
+/** Pages of these docs open in the same tab. */
+export function getLinkTarget(href: string): "_blank" | undefined {
+  return href.startsWith("/") ? undefined : "_blank";
+}
+
 export const SPOT_INTEGRATION_SKILLS = {
   swap: [
     { title: "Swap integration skill", href: "https://github.com/orbs-network/spot-ui/tree/master/skills/spot-swap-integration" },

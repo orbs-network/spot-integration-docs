@@ -55,7 +55,7 @@ const client = await createClient("external", 137);
 Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use your existing confirmed ID. The arguments depend on the ID you have:
 
 - **No confirmed ID yet:** use `"external"`, as above. It earns no platform fee.
-- **An ID from the Launch Portal:** pass `"launch"` as the partner and your ID as `platform`. For example, if the Portal confirms `my-dex`, initialize with `createClient("launch", 137, { platform: "my-dex" })`. This needs `spot-ui` 2.2.27 or `spot-react` 2.2.22, or newer.
+- **An ID from the Launch Portal:** pass `"launch"` as the partner and your ID as `platform`. For example, if the Portal confirms `my-dex`, initialize with `createClient("launch", 137, { platform: "my-dex" })`. Use `spot-ui` 2.2.27 or `spot-react` 2.2.22, or newer.
 - **An older ID agreed directly with Orbs:** pass it as the partner, without a platform.
 
 :::callout{type="warning"}

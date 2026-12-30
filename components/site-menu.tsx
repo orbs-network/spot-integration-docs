@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import type { PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
 import type { GuideSummary } from "@/lib/guides";
 import type { NavigationSection } from "@/lib/sections";
-import { LAUNCH_ROUTE, SITE_LINKS } from "@/lib/site";
+import { getLinkTarget, LAUNCH_ROUTE, SITE_LINKS } from "@/lib/site";
 
 /** All navigation in one dialog, for windows too narrow for tabs and a sidebar. */
 export function SiteMenu({
@@ -72,7 +72,7 @@ export function SiteMenu({
           <ul className={styles.menuLinks}>
             {SITE_LINKS.map(({ href, title }) => (
               <li key={href}>
-                <a href={href} rel="noopener noreferrer" target="_blank">{title}</a>
+                <a href={href} rel="noopener noreferrer" target={getLinkTarget(href)}>{title}</a>
               </li>
             ))}
           </ul>

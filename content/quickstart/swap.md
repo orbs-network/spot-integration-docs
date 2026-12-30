@@ -134,5 +134,5 @@ A timeout or a reload can leave you without an answer although the service accep
 :::cards
 - [Swap Aggregator TypeScript SDK](/dspot/swap-aggregator/typescript-sdk): review, sign, submit and track the swap.
 - [Swap Aggregator](/dspot/swap-aggregator): how a swap works and which integration to choose.
-- [Developer playground](https://swap.orbs.network/dev): try the flow in a working app.
+- [Playground](/playground): try the flow in a working app.
 :::

@@ -39,7 +39,7 @@ For a native app or another framework, the [TypeScript SDK](/dspot/integrate/typ
 
 ### Do users need a smart contract wallet?
 
-No. They sign with a regular account. If your users have smart contract wallets, [ask Orbs](https://t.me/dTWAPSupportGroup) before you offer orders to them.
+No. They sign with a regular account. If your users have smart contract wallets, [ask Orbs](/help) before you offer orders to them.
 
 ### Where do users see their orders?
 

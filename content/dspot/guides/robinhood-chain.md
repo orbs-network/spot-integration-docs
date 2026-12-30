@@ -12,7 +12,7 @@ updated: 2026-12-30
 Robinhood Chain (chain ID `4663`) is in the dSPOT configuration, so you can build limit, TWAP, stop loss and take profit orders for it with the same SDKs and API as any other chain.
 
 :::callout{type="info"}
-dSPOT is not yet live in production on Robinhood Chain. Build and test now, and [ask Orbs](https://t.me/dTWAPSupportGroup) about timing before you offer orders to users. Orbs perps are already live there: see [dPERPS](/dperps).
+dSPOT is not yet live in production on Robinhood Chain. Build and test now, and [ask Orbs](/help) about timing before you offer orders to users. Orbs perps are already live there: see [dPERPS](/dperps).
 :::
 
 ## What is available

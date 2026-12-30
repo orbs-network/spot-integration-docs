@@ -106,7 +106,7 @@ Sign exactly what `prepareOrder()` returns, and submit the wallet's original `0x
 
 Any wallet that signs EIP-712 typed data with the account's own key (an EOA) can place orders, and signing costs no gas. The signer must be the account that owns the order, and only that account can cancel it.
 
-If your users have smart contract wallets, [ask Orbs](https://t.me/dTWAPSupportGroup) before you offer orders to them. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
+If your users have smart contract wallets, [ask Orbs](/help) before you offer orders to them. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
 
 ## Check that it works
 
@@ -123,4 +123,5 @@ With a funded development wallet:
 - [Stop loss and take profit](/dspot/stop-loss-take-profit): how triggers work
 - [Add TWAP or recurring buys](/dspot/guides/twap-recurring)
 - [Order lifecycle](/concepts/order-lifecycle): statuses, errors and recovery
+- [How orders protect users](/concepts/how-orders-protect-users)
 :::

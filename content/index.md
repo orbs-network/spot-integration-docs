@@ -33,9 +33,9 @@ Orbs provides trading infrastructure for DEXs, wallets and apps. With dPERPS you
 - [dSPOT overview](/dspot): Swap Aggregator, limit orders, TWAP and DCA, stop loss and take profit.
 :::
 
-dSPOT works today with the shared partner ID `external`. To earn your own fee, [get a partner ID](/partner-id) in the Orbs Launch Portal. You can also [try the interactive example](https://orbs-spot.vercel.app/?devMode=true) first.
+dSPOT works today with the shared partner ID `external`. To earn your own fee, [get a partner ID](/partner-id) in the Orbs Launch Portal. You can also [try the playground](/playground) first.
 
-For Private and Sealed Orders, [contact the Orbs team](https://t.me/dTWAPSupportGroup) for access and integration guidance.
+For Private and Sealed Orders, [contact the Orbs team](/help) for access and integration guidance.
 
 ## For AI agents
 
@@ -44,7 +44,8 @@ Agents can read these docs as plain text and prepare dSPOT orders for a user's w
 - **[/llms.txt](/llms.txt):** every page in one line each, and the instruction file for each integration.
 - **[/llms-full.txt](/llms-full.txt):** the full docs in one file.
 - **Markdown pages:** add `.md` to any page address, for example [/dperps/launch.md](/dperps/launch.md).
-- **Order tools:** an MCP server and an agent skill for dSPOT orders. See [Let an AI agent place orders](/dspot/guides/ai-agent).
+- **Order tools:** an MCP server and an agent skill for dSPOT orders. See [Build with AI](/ai).
+- **[/AGENTS.md](/AGENTS.md):** the rules for agents that use these docs.
 
 ```text title="Paste into Claude Code, Cursor or Codex"
 Read https://docs.orbs.com/llms.txt and
@@ -57,4 +58,11 @@ config and market list for the Global lane (global:42161).
 
 ![dPERPS offers a branded venue set up in the Launch Portal and the Perps API. dSPOT groups the Swap Aggregator, limit orders, TWAP and DCA, and stop loss and take profit. Both run on the Orbs L3 network.](/assets/diagrams/product-map.svg)
 
-See the [supported chains](/chains) for dSPOT. If you get stuck, [ask the Orbs team on Telegram](https://t.me/dTWAPSupportGroup).
+See the [supported chains](/chains) for dSPOT. If you get stuck, see [Errors and troubleshooting](/errors) or [get help](/help).
+
+## Latest
+
+- **29 December 2026:** `spot-ui` 2.2.28 and `spot-react` 2.2.23, the versions these docs use.
+- **21 December 2026:** the SDKs accept an ID from the Orbs Launch Portal.
+
+See the [changelog](/changelog) for the rest.

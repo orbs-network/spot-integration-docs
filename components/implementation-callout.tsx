@@ -16,7 +16,7 @@ const RESOURCES: Record<
     sourceHref: "https://github.com/orbs-network/spot-integration-docs/tree/main/content/dperps",
   },
   "swap-shared": {
-    primaryHref: "https://orbs-spot.vercel.app/?devMode=true",
+    primaryHref: "https://swap.orbs.network/dev",
     primaryLabel: "Open Interactive Example",
     sourceHref: "https://github.com/orbs-network/spot-ui/tree/master/packages/spot-ui",
   },
@@ -26,13 +26,13 @@ const RESOURCES: Record<
     sourceHref: "https://github.com/orbs-network/spot/blob/master/config.json",
   },
   "swap": {
-    primaryHref: "https://orbs-spot.vercel.app/?devMode=true",
+    primaryHref: "https://swap.orbs.network/dev",
     primaryLabel: "Open Interactive Example",
     sourceHref:
       "https://github.com/orbs-network/spot-ui/blob/master/packages/spot-ui/examples/router-swap.ts",
   },
   "advanced-orders-direct": {
-    primaryHref: "https://orbs-spot.vercel.app/?devMode=true",
+    primaryHref: "https://swap.orbs.network/dev",
     primaryLabel: "Open Interactive Example",
     sourceHref:
       "https://github.com/orbs-network/spot-ui/tree/master/packages/spot-ui",

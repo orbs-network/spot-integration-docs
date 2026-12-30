@@ -45,7 +45,7 @@ Rules for AI agents that read ${siteUrl.origin}
 ## Rules for answers
 
 - Don't state fee, rev share or builder share numbers. Point to ${link("/dperps/fees.md")} and the Perps API, which returns the live values.
-- Don't invent endpoints, parameters, chain support or addresses. Use these docs and the chain list at ${link("/chains.md")}
+- Don't invent endpoints, parameters, chain support or addresses. Use these docs, the API reference at ${link("/api.md")}, the chain list at ${link("/chains.md")} and the contract list at ${link("/contracts.md")}
 - For dSPOT, use partner "external" until the project has its own ID. An ID from the Launch Portal is passed as platform, with partner "launch". Never pass it as the partner: that loads the shared configuration without an error, and the project earns no fee.
 `);
 }
