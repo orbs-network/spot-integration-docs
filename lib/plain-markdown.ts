@@ -55,8 +55,10 @@ function isBlank(line: string): boolean {
 
 /** Outer blocks come first, so quote the innermost before the indent moves. */
 function quote(line: string, callouts: readonly DocsBlock[]): string {
-  return callouts.reduceRight((text, { indent }) =>
-    `${text.slice(0, indent).padEnd(indent)}> ${text.slice(indent)}`.trimEnd(), line);
+  return callouts.reduceRight((text, { indent }) => {
+    const content = text.slice(indent);
+    return `${text.slice(0, indent).padEnd(indent)}>${content ? ` ${content}` : ""}`;
+  }, line);
 }
 
 /**

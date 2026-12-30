@@ -86,6 +86,7 @@ assert.equal(
     "```md", ":::callout", "```"].join("\n"),
 );
 
+assert.equal(toPlainMarkdown(":::callout\nOne  \nTwo\n:::"), "> **Note**\n>\n> One  \n> Two\n");
 // Block syntax inside code is an example, however the code is written.
 for (const code of ["    :::callout\n    :::\n", "- ```md\n  :::callout\n  :::\n  ```\n"]) {
   assert.equal(toPlainMarkdown(`:::callout\nText\n:::\n\n${code}`), `> **Note**\n>\n> Text\n\n${code}`);
@@ -122,6 +123,10 @@ assert.equal(
 assert.equal(
   convertPage(['{% hint style="info" %}', "```", "{% tabs %}", "```", "{% endhint %}"].join("\n"), "page.md", gitBookPages),
   [':::callout{type="info"}', "```", "{% tabs %}", "```", ":::"].join("\n"),
+);
+assert.equal(
+  convertPage("`[a](gone.md)` and [`b`](other.md)", "guides/page.md", gitBookPages),
+  "`[a](gone.md)` and [`b`](/guides/other)",
 );
 assert.throws(() => convertPage("[gone](gone.md)", "page.md", gitBookPages), /page\.md:1: link to a missing page/);
 assert.throws(() => convertPage("[a]: other.md", "page.md", gitBookPages), /cannot convert/);

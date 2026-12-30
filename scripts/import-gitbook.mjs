@@ -12,7 +12,8 @@ const IMAGE_ROUTE = "/images/docs";
 const TAG_PATTERN = /^\{%\s*(\w+)((?:\s+\w+="[^"]*")*)\s*%\}\s*$/;
 const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/;
 const FIGURE_PATTERN = /^<figure><img src="([^"]+)" alt="([^"]*)">(?:<figcaption>(?:<p>)?(.*?)(?:<\/p>)?<\/figcaption>)?<\/figure>$/;
-const LINK_PATTERN = /(\]\()([^)\s]+)(?=[)\s])/g;
+// Matches inline code first, so links written as examples are left alone.
+const LINK_PATTERN = /(`+)(?!`).*?(?<!`)\1(?!`)|(\]\()([^)\s]+)(?=[)\s])/g;
 
 const BLOCKS = {
   hint: "callout",
@@ -156,7 +157,8 @@ export function convertPage(markdown, file, pages, stats = createStats()) {
       }
 
       if (/\{%|<figure|<img|^ {0,3}\[[^\]]+\]:\s/.test(line)) throw new Error(`cannot convert: ${line.slice(0, 80)}`);
-      output.push(line.replace(LINK_PATTERN, (_match, opening, href) => `${opening}${convertLink(href, file, pages)}`));
+      output.push(line.replace(LINK_PATTERN, (match, _code, opening, href) =>
+        (opening ? `${opening}${convertLink(href, file, pages)}` : match)));
     } catch (error) {
       throw new Error(`${file}:${index + 1}: ${error.message}`, { cause: error });
     }
