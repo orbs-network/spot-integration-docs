@@ -15,6 +15,7 @@ import {
 
 import { isModifiedClick } from "@/components/modified-click";
 import { HighlightedText } from "@/components/search-highlight";
+import styles from "@/components/site-search.module.css";
 import { useSearchIndex } from "@/components/use-search-index";
 import type { PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
 import { createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
@@ -46,6 +47,11 @@ function isOutside(event: MouseEvent<HTMLElement>): boolean {
     || event.clientY < box.top || event.clientY > box.bottom;
 }
 
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement
+    && (target.isContentEditable || target.matches("input, textarea, select"));
+}
+
 /** Search button and dialog. The index loads when the dialog first opens. */
 export function SiteSearch({
   onOpenResult,
@@ -64,7 +70,6 @@ export function SiteSearch({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const resultRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const isRestoringFocus = useRef(false);
 
   const getResultHref = ({ anchor, route }: GuideSearchEntry) =>
     createPartnerDocumentationHref(route, partnerRequest, anchor);
@@ -72,17 +77,14 @@ export function SiteSearch({
   const results = matches.slice(0, MAX_RESULTS);
 
   const openSearch = useCallback(() => {
-    if (isRestoringFocus.current) return;
     loadIndex();
     if (!dialogRef.current?.open) dialogRef.current?.showModal();
     inputRef.current?.focus({ preventScroll: true });
   }, [loadIndex]);
 
   const closeSearch = () => {
-    isRestoringFocus.current = true;
     dialogRef.current?.close();
     triggerRef.current?.focus({ preventScroll: true });
-    queueMicrotask(() => { isRestoringFocus.current = false; });
   };
 
   const openResult = (result: GuideSearchEntry) => {
@@ -112,7 +114,12 @@ export function SiteSearch({
 
   useEffect(() => {
     const openWithShortcut = (event: globalThis.KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      const hasModifier = event.metaKey || event.ctrlKey;
+      const isShortcut = hasModifier
+        ? event.key.toLowerCase() === "k"
+        : event.key === "/" && !event.altKey && !isTyping(event.target);
+      // Another dialog, such as the menu, keeps the keyboard while it is open.
+      if (!isShortcut || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       openSearch();
       inputRef.current?.select();
@@ -125,77 +132,78 @@ export function SiteSearch({
     <>
       <button
         aria-haspopup="dialog"
-        aria-label="Search all docs"
-        className="navbar-search-trigger"
+        aria-keyshortcuts="/ Control+K Meta+K"
+        aria-label="Search the docs"
+        className={styles.trigger}
         onClick={openSearch}
-        onFocus={openSearch}
         ref={triggerRef}
         type="button"
       >
         <Search aria-hidden="true" size={16} />
-        <span>Search all docs…</span><kbd aria-hidden="true">⌘K</kbd>
+        <span>Search</span>
+        <kbd aria-hidden="true">/</kbd>
       </button>
       <dialog
-        aria-label="Search all documentation"
-        className="docs-search-dialog"
+        aria-label="Search the docs"
+        className={styles.dialog}
         onCancel={(event) => { event.preventDefault(); closeSearch(); }}
         onClick={(event) => {
           if (event.target === event.currentTarget && isOutside(event)) closeSearch();
         }}
         ref={dialogRef}
       >
-        <div className="docs-search-dialog-heading">
-          <strong>Search documentation</strong>
-          <button aria-label="Close search" onClick={closeSearch} type="button"><X aria-hidden="true" size={18} /></button>
-        </div>
-        <form className="guide-search" onSubmit={submitSearch} role="search">
-          <label>
-            <span className="sr-only">Search all integration documentation</span>
-            <Search aria-hidden="true" size={16} />
-            <input
-              aria-controls="guide-search-results"
-              autoComplete="off"
-              name="guide-search"
-              onChange={(event) => {
-                setSearch(event.target.value);
-                onQueryChange?.();
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  closeSearch();
-                  return;
-                }
-                if (event.key === "ArrowDown" && results.length) {
-                  event.preventDefault();
-                  resultRefs.current[0]?.focus();
-                }
-              }}
-              placeholder="Search all docs…"
-              ref={inputRef}
-              type="search"
-              value={search}
-            />
-            <kbd aria-hidden="true">⌘K</kbd>
-          </label>
+        <form onSubmit={submitSearch} role="search">
+          <div className={styles.field}>
+            <label>
+              <span className="sr-only">Search the docs</span>
+              <Search aria-hidden="true" size={16} />
+              <input
+                aria-controls="guide-search-results"
+                autoComplete="off"
+                name="guide-search"
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  onQueryChange?.();
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    closeSearch();
+                    return;
+                  }
+                  if (event.key === "ArrowDown" && results.length) {
+                    event.preventDefault();
+                    resultRefs.current[0]?.focus();
+                  }
+                }}
+                placeholder="Search the docs"
+                ref={inputRef}
+                type="search"
+                value={search}
+              />
+            </label>
+            <button aria-label="Close search" className={styles.close} onClick={closeSearch} type="button">
+              <X aria-hidden="true" size={18} />
+            </button>
+          </div>
           {!query ? (
-            <p className="search-empty">Search across every guide and reference.</p>
+            <p className={styles.status}>Search every guide and reference page.</p>
           ) : (
-            <div className="search-results" id="guide-search-results">
-              <p aria-live="polite">
+            <div id="guide-search-results">
+              <p aria-live="polite" className={styles.status}>
                 {index.status === "ready"
-                  ? `${matches.length} ${matches.length === 1 ? "section" : "sections"} found across all guides${
-                    matches.length > results.length ? ` · showing first ${results.length}` : ""}`
+                  ? `${matches.length} ${matches.length === 1 ? "section" : "sections"} found${
+                    matches.length > results.length ? `, showing the first ${results.length}` : ""}`
                   : index.status === "failed" ? "Search couldn’t load." : "Loading search…"}
               </p>
               {index.status === "failed" ? (
-                <button className="search-retry" onClick={loadIndex} type="button">Try again</button>
+                <button className={styles.retry} onClick={loadIndex} type="button">Try again</button>
               ) : null}
               {index.status === "ready" && !results.length ? (
-                <span className="search-empty">Try a field, endpoint, or lifecycle stage.</span>
+                <p className={styles.status}>Try a field name, an endpoint or an order status.</p>
               ) : null}
               {results.length ? (
-                <ul>
+                <ul className={styles.results}>
                   {results.map((result, resultIndex) => (
                     <li key={`${result.route}#${result.anchor}`}>
                       <a
@@ -210,7 +218,7 @@ export function SiteSearch({
                         ref={(element) => { resultRefs.current[resultIndex] = element; }}
                       >
                         <strong><HighlightedText query={query} text={result.title} /></strong>
-                        <em>{result.guideLabel}</em>
+                        <span>{result.guideLabel}</span>
                         <small>
                           <HighlightedText query={query} text={getExcerpt(result.searchText, query)} />
                         </small>

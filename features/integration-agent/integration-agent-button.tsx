@@ -81,7 +81,7 @@ export function IntegrationAgentButton({
       >
         <Sparkles aria-hidden="true" size={15} />
         <span>Integrate with AI</span>
-        <ChevronDown aria-hidden="true" className={styles.chevron} size={13} />
+        <span aria-hidden="true" className={styles.chevron}><ChevronDown size={14} /></span>
       </button>
       {open ? (
         <div aria-label="Integration prompt" className={styles.panel} id={panelId} role="region">

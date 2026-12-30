@@ -4,8 +4,9 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { downloadExample, type DownloadFile } from "@/lib/example-download";
 
-export function DownloadExampleButton({ files, name = "example" }: {
+export function DownloadExampleButton({ files, iconOnly = false, name = "example" }: {
   files: readonly DownloadFile[];
+  iconOnly?: boolean;
   name?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -21,7 +22,7 @@ export function DownloadExampleButton({ files, name = "example" }: {
       }}
     >
       <Download aria-hidden="true" size={14} />
-      <span>{failed ? "Retry download" : "Download example"}</span>
+      {failed || !iconOnly ? <span>{failed ? "Retry download" : "Download example"}</span> : null}
     </button>
   );
 }

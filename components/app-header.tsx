@@ -1,18 +1,18 @@
 "use client";
 
+import { Github } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { createPageHref, createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
-import type { PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
-import { ExternalLink, Github, Globe, MessageCircle } from "lucide-react";
 
-import styles from "@/components/docs-layout.module.css";
+import styles from "@/components/app-header.module.css";
 import { SiteMenu } from "@/components/site-menu";
 import { SiteSearch } from "@/components/site-search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import type { PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
+import { createPageHref, createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
 import type { GuideSearchEntry, GuideSummary } from "@/lib/guides";
 import { listSections } from "@/lib/sections";
-import { DEVELOPER_URL, ORBS_SUPPORT_URL, SITE_REPOSITORY, WEBSITE_URL } from "@/lib/site";
+import { LAUNCH_ROUTE, SITE_REPOSITORY } from "@/lib/site";
 
 interface AppHeaderProps {
   activeGuide?: GuideSummary;
@@ -23,79 +23,55 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ activeGuide, guides, onOpenResult, onQueryChange, partnerRequest }: AppHeaderProps) {
-  const homeHref = createPartnerDocumentationHref("/", partnerRequest);
   const sections = listSections(guides);
+
   return (
-    <header className="app-header">
-      <Link
-        aria-label="Orbs documentation home"
-        className="app-logo-link"
-        href={homeHref}
-      >
-        <Image
-          alt=""
-          height="28"
-          priority
-          src="/orbs-logo.svg"
-          width="28"
-        />
-        <span className="app-wordmark">Orbs</span>
-      </Link>
-      <nav aria-label="Sections" className={styles.tabs}>
-        {sections.map(({ firstPage, id, title }) => (
-          <Link
-            aria-current={id === activeGuide?.section ? "true" : undefined}
-            href={createPageHref(firstPage, partnerRequest)}
-            key={id}
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link
+          aria-label="Orbs docs home"
+          className={styles.logo}
+          href={createPartnerDocumentationHref("/", partnerRequest)}
+        >
+          <Image alt="" height="24" priority src="/orbs-logo.svg" width="24" />
+          <span>ORBS</span>
+        </Link>
+        <nav aria-label="Sections" className={styles.tabs}>
+          {sections.map(({ firstPage, id, title }) => (
+            <Link
+              aria-current={id === activeGuide?.section ? "true" : undefined}
+              href={createPageHref(firstPage, partnerRequest)}
+              key={id}
+            >
+              {title}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.actions}>
+          <SiteSearch onOpenResult={onOpenResult} onQueryChange={onQueryChange} partnerRequest={partnerRequest} />
+          <a
+            aria-label="These docs on GitHub, in a new tab"
+            className={`${styles.iconButton} ${styles.wideOnly}`}
+            href={SITE_REPOSITORY}
+            rel="noopener noreferrer"
+            target="_blank"
           >
-            {title}
-          </Link>
-        ))}
-      </nav>
-      <SiteSearch onOpenResult={onOpenResult} onQueryChange={onQueryChange} partnerRequest={partnerRequest} />
-      <div className="app-header-actions">
-        <a
-          className="playground-link"
-          href={DEVELOPER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open developer link in a new tab"
-        >
-          <span>Developer link</span>
-          <ExternalLink aria-hidden="true" size={14} />
-        </a>
-        <a
-          aria-label="Open integration docs on GitHub in a new tab"
-          className="github-nav-link"
-          href={SITE_REPOSITORY}
-          rel="noopener noreferrer"
-          target="_blank"
-          title="View on GitHub"
-        >
-          <Github aria-hidden="true" size={18} />
-        </a>
-        <a
-          aria-label="Open Orbs website in a new tab"
-          className="website-nav-link"
-          href={WEBSITE_URL}
-          rel="noopener noreferrer"
-          target="_blank"
-          title="Orbs website"
-        >
-          <Globe aria-hidden="true" size={18} />
-        </a>
-        <a
-          aria-label="Open support chat on Telegram in a new tab"
-          className="support-nav-link"
-          href={ORBS_SUPPORT_URL}
-          rel="noopener noreferrer"
-          target="_blank"
-          title="Support chat · @dTWAPSupportGroup"
-        >
-          <MessageCircle aria-hidden="true" size={18} />
-        </a>
-        <ThemeToggle />
-        <SiteMenu activeGuide={activeGuide} guides={guides} partnerRequest={partnerRequest} sections={sections} />
+            <Github aria-hidden="true" size={18} />
+          </a>
+          <span className={styles.wideOnly}>
+            <ThemeToggle className={styles.iconButton} />
+          </span>
+          <Link className={styles.launch} href={LAUNCH_ROUTE}>Launch perps</Link>
+          <span className={styles.menuOnly}>
+            <SiteMenu
+              activeGuide={activeGuide}
+              buttonClassName={styles.iconButton}
+              guides={guides}
+              partnerRequest={partnerRequest}
+              sections={sections}
+            />
+          </span>
+        </div>
       </div>
     </header>
   );

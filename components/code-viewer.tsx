@@ -129,6 +129,7 @@ function SyntaxHighlightedCode({
   panelId,
   preRef,
   role,
+  showLineNumbers = true,
 }: {
   code: string;
   labelledBy?: string;
@@ -138,6 +139,7 @@ function SyntaxHighlightedCode({
   panelId?: string;
   preRef: RefObject<HTMLPreElement | null>;
   role?: "tabpanel";
+  showLineNumbers?: boolean;
 }) {
   const fieldTooltips = configFieldTooltips
     ? getConfigFieldTooltips(code)
@@ -165,9 +167,11 @@ function SyntaxHighlightedCode({
                   key={`line-${lineIndex}`}
                   style={lineProps.style}
                 >
-                  <span aria-hidden="true" className="line-number">
-                    {lineIndex + 1}
-                  </span>
+                  {showLineNumbers ? (
+                    <span aria-hidden="true" className="line-number">
+                      {lineIndex + 1}
+                    </span>
+                  ) : null}
                   <span className="code-line">
                     {line.map((token, tokenIndex) => {
                       const tokenProps = getTokenProps({ token });
@@ -250,12 +254,9 @@ export function CodeBlock({
   return (
     <div className="code-block" ref={containerRef}>
       <div className="code-toolbar">
-        <span className="code-language">
-          <Code2 aria-hidden="true" size={15} />
-          <span className="code-title" title={name}>{name ?? language}</span>
-        </span>
+        <span className="code-language code-title" title={name}>{name ?? language}</span>
         <span className="code-actions">
-          <DownloadExampleButton files={[{ name: name ?? "example", code, language }]} />
+          <DownloadExampleButton files={[{ name: name ?? "example", code, language }]} iconOnly />
           {fullscreenStatus === "failed" ? (
             <span className="code-error" role="status">
               Full screen unavailable
@@ -273,11 +274,6 @@ export function CodeBlock({
             onClick={() => void copyCode()}
             type="button"
           >
-            {copyStatus === "copied" ? (
-              <Check aria-hidden="true" size={14} />
-            ) : (
-              <Clipboard aria-hidden="true" size={14} />
-            )}
             {copyStatus === "copied"
               ? "Copied"
               : copyStatus === "failed"
@@ -300,13 +296,10 @@ export function CodeBlock({
             ) : (
               <Maximize2 aria-hidden="true" size={14} />
             )}
-            <span className="desktop-only">
-              {fullscreenStatus === "active" ? "Exit" : "Full screen"}
-            </span>
           </button>
         </span>
       </div>
-      <SyntaxHighlightedCode code={code} language={language} preRef={preRef} />
+      <SyntaxHighlightedCode code={code} language={language} preRef={preRef} showLineNumbers={false} />
       <span aria-live="polite" className="sr-only">
         {copyStatus === "copied"
           ? "Code copied"
