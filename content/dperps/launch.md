@@ -111,6 +111,8 @@ Before you open to traders, work through the [acceptance checklist](/dperps/api/
 
 ## Next
 
+:::cards
 - [Perps in your DEX](/dperps/perps-in-your-dex): adding perps next to spot.
 - [For KOLs and groups](/dperps/kols): launching for a community.
 - [Builder terms](/dperps/terms): what a venue must keep in place.
+:::

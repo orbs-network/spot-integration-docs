@@ -107,6 +107,8 @@ Then place and cancel a small order with a funded wallet. If a chain you need ha
 
 ## Next steps
 
+:::cards
 - [Add stop loss and take profit to a wallet](/dspot/guides/sltp-wallet)
 - [Add TWAP or recurring buys](/dspot/guides/twap-recurring)
 - [Set your fee](/dspot/guides/set-fee)
+:::

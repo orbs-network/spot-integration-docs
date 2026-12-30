@@ -120,6 +120,8 @@ All the [dSPOT chains](/chains#dspot-chains). The skill has its own list, and th
 
 ## Next steps
 
+:::cards
 - [How dSPOT works](/dspot/how-it-works)
 - [Order lifecycle](/concepts/order-lifecycle)
-- [Get a partner ID](/partner-id), if you are building a product around the agent
+- [Get a partner ID](/partner-id): if you are building a product around the agent
+:::

@@ -245,7 +245,9 @@ To launch a branded perps exchange without writing code, choose **Use a ready-ma
 
 ## Next
 
+:::cards
 - [DEX ID and wallet linking](/dperps/api/dex-id): the checks, the signed message and recovery after a timeout.
 - [Perps API overview](/dperps/api): account model and the full endpoint index.
 - [Trading](/dperps/api/trading): order families, brackets, replacement and leverage.
 - [Deposits and withdrawals](/dperps/api/deposits-withdrawals): units, payout rules and cooldowns.
+:::

@@ -76,6 +76,10 @@ The preview reads order values in your browser; it does not sign, place, or chan
 
 ## Next steps
 
+:::cards
 - [Order lifecycle](/concepts/order-lifecycle): the steps from configuration to cancellation, and what to do when one fails.
 - [Partner config and fees](/dspot/integrate/partner-config): which values to use exactly as returned.
-- Integrate with the [React SDK](/dspot/integrate/react-sdk), the [TypeScript SDK](/dspot/integrate/typescript-sdk) or the [API only](/dspot/integrate/api).
+- [React SDK](/dspot/integrate/react-sdk): hooks and a provider for React apps.
+- [TypeScript SDK](/dspot/integrate/typescript-sdk): the same order logic for any framework.
+- [API only](/dspot/integrate/api): build and sign orders without an SDK.
+:::

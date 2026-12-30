@@ -75,6 +75,8 @@ dPERPS is beta software under active development. Read the [Risk notice](/dperps
 
 ## Next steps
 
+:::cards
 - [Launch a perps exchange](/dperps/launch): Launch Portal or Perps API, from setup to a live branded venue.
-- [Perps API quickstart](/quickstart/perps-exchange): Connect a backend and place a first small order.
+- [Perps API quickstart](/quickstart/perps-exchange): connect a backend and place a first small order.
 - [Perps API](/dperps/api): REST and WebSocket for server side trading.
+:::

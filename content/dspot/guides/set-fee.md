@@ -95,5 +95,7 @@ If the fee is 0 or the address is missing, the ID is not registered yet, is miss
 
 ## Next steps
 
+:::cards
 - [Partner config and fees](/dspot/integrate/partner-config)
 - [Get a partner ID](/partner-id)
+:::

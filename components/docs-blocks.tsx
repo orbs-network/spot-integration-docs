@@ -30,6 +30,10 @@ export function Callout({
   );
 }
 
+export function Cards({ children }: { children?: ReactNode }) {
+  return <div className={styles.cards}>{children}</div>;
+}
+
 export function Steps({ children }: { children?: ReactNode }) {
   return <ol className={styles.steps}>{children}</ol>;
 }

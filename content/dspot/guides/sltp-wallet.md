@@ -119,6 +119,8 @@ With a funded development wallet:
 
 ## Next steps
 
+:::cards
 - [Stop loss and take profit](/dspot/stop-loss-take-profit): how triggers work
 - [Add TWAP or recurring buys](/dspot/guides/twap-recurring)
 - [Order lifecycle](/concepts/order-lifecycle): statuses, errors and recovery
+:::

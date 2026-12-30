@@ -275,5 +275,7 @@ An unlinked wallet with no code of its own returns `{"referredUsers":[]}`. Leavi
 
 ## Next
 
+:::cards
 - [Signing and session keys](/dperps/api/signing#session-registration-flow): register the session once the wallet is linked.
 - [Acceptance checklist](/dperps/api/reliability#integration-acceptance-checklist): the linking cases to test before launch.
+:::
