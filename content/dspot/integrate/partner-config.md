@@ -82,6 +82,8 @@ A missing display estimate does not establish that an order has no fees. Show es
 
 Use the executable amounts returned by the quote. `netAmountOut` is the net output and `minimumAmountOut` is its protected minimum; do not subtract slippage or a display fee again. Confirm partner fee terms with Orbs before showing a fixed rate. Wrapping and approval have separate network gas costs that belong in the host's review.
 
+A quote can also split its total `feeAmount` into `protocolFeeAmount` and `platformFeeAmount`, in base units of the output token. The matching rates are `protocolFeeBps` and `platformFeeBps`, which can be fractional: 30.1 basis points is 0.301%. Prefer the quote's rate over the client's when both are present, including when it is zero.
+
 Quote USD totals are optional decimal strings for the complete amount. Standalone `getTokenUsd({ tokenAddress, chainId, signal })` returns USD per whole token from the default production price service. If the host needs automatic slippage policy, compute the total USD amount with its decimal library and pass it to synchronous `getSwapSlippage({ amountUsd, slippage })`. Custom mode selects its percentage directly. Use the effective percentage for both display and quote requests. See [USD prices and slippage](/dspot/swap-aggregator/typescript-sdk#usd-prices-and-effective-slippage). Router integrations can reuse their resolved auto/custom slippage and keep their existing trade and gas policy.
 
 Continue with [API Only](/dspot/integrate/api), [TypeScript SDK](/dspot/integrate/typescript-sdk), or [React SDK](/dspot/integrate/react-sdk) for method-specific implementation details.
