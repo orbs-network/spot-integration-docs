@@ -34,7 +34,7 @@ export function HighlightedText({ query, text }: { query?: string; text: string 
 export function SearchHighlightStyle() {
   return (
     <style>
-      {`::highlight(${HIGHLIGHT_NAME}) { background-color: color-mix(in srgb, var(--product-color) 32%, transparent); }`}
+      {`::highlight(${HIGHLIGHT_NAME}) { background-color: color-mix(in srgb, var(--primary) 32%, transparent); }`}
     </style>
   );
 }

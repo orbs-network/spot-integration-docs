@@ -65,27 +65,36 @@ function requireClosed(node: ContainerDirective, source: string): void {
 }
 
 /** Splits `[Title](/page): description` into a title and a description. */
-function convertCard(item: ListItem): void {
+function convertLinkItem(item: ListItem): void {
   const [paragraph] = item.children;
   if (item.children.length !== 1 || paragraph.type !== "paragraph") {
-    return fail(item, "a card is one line: [Title](/page): description");
+    return fail(item, "this must be one line: [Title](/page): description");
   }
   const [link, separator, ...rest] = paragraph.children;
-  if (link?.type !== "link") return fail(item, "a card must start with a link");
+  if (link?.type !== "link") return fail(item, "this must start with a link");
   // Without this, loose and tight lists would render differently.
   item.spread = true;
   if (!separator) return;
 
   if (separator.type !== "text" || !/^:\s+/.test(separator.value)) {
-    return fail(item, `a card's link must be followed by ": " and a description`);
+    return fail(item, `the link must be followed by ": " and a description`);
   }
   const description: Paragraph = {
     type: "paragraph",
     children: [{ ...separator, value: separator.value.replace(/^:\s+/, "") }, ...rest],
   };
   // The whole card is one link, so a second one could not be clicked.
-  visit(description, ["link", "linkReference"], (node) => fail(node, "a card can only have one link"));
+  visit(description, ["link", "linkReference"], (node) => fail(node, "this can only have one link"));
   item.children = [{ ...paragraph, children: [link] }, description];
+}
+
+function convertLinkList(node: ContainerDirective): ListItem[] {
+  const [list] = node.children;
+  if (node.children.length !== 1 || list.type !== "list" || list.ordered) {
+    return fail(node, `"${node.name}" must contain one bulleted list`);
+  }
+  list.children.forEach(convertLinkItem);
+  return list.children;
 }
 
 function convertContainer(node: ContainerDirective, parent: Parent | undefined): void {
@@ -102,15 +111,16 @@ function convertContainer(node: ContainerDirective, parent: Parent | undefined):
       });
       return;
     }
-    case "cards": {
-      const [list] = node.children;
-      if (node.children.length !== 1 || list.type !== "list" || list.ordered) {
-        return fail(node, `"cards" must contain one bulleted list`);
+    case "buttons":
+      for (const item of convertLinkList(node)) {
+        if (item.children.length > 1) fail(item, "a button cannot have a description");
       }
-      list.children.forEach(convertCard);
+      setElement(node, { hName: "docs-buttons" });
+      return;
+    case "cards":
+      convertLinkList(node);
       setElement(node, { hName: "docs-cards" });
       return;
-    }
     case "steps":
       requireOnlyChildren(node, "step");
       setElement(node, { hName: "docs-steps" });
@@ -170,7 +180,7 @@ function isStandaloneImage(node: Paragraph): boolean {
 
 /**
  * Turns the docs' block syntax into elements that `MarkdownContent` renders:
- * `:::callout`, `:::cards`, `::::steps`, `::::tabs`, standalone images and labelled tables.
+ * `:::buttons`, `:::callout`, `:::cards`, `::::steps`, `::::tabs`, standalone images and labelled tables.
  * Unsupported markup throws, so it fails the build instead of disappearing.
  */
 export function remarkDocsBlocks() {

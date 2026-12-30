@@ -6,7 +6,7 @@ import { canDownloadIntegration, DownloadIntegrationButton } from "@/components/
 import styles from "@/components/page-actions.module.css";
 import { IntegrationAgentButton } from "@/features/integration-agent/integration-agent-button";
 import { buildIntegrationAgentPrompt, buildIntegrationInstructionsUrl } from "@/features/integration-agent/integration-agent";
-import { getDocumentationSiteUrl } from "@/lib/site";
+import { getDocumentationSiteUrl, getMarkdownPath } from "@/lib/site";
 import type { GuideSummary } from "@/lib/guides";
 import { hasIntegration } from "@/lib/integrations";
 import { usePartner } from "@/features/partner-documentation/partner-provider";
@@ -57,7 +57,7 @@ async function fetchMarkdownBlob(markdownPath: string): Promise<Blob> {
 export function PageActions({ guide }: { guide: GuideSummary }) {
   const { config: partnerConfig, request: partnerRequest } = usePartner();
   const pagePath = guide.route;
-  const markdownPath = `${guide.route}.md`;
+  const markdownPath = getMarkdownPath(guide.route);
   const documentationOrigin = useSyncExternalStore(
     subscribeToOrigin,
     getBrowserDocumentationOrigin,

@@ -324,7 +324,7 @@ try {
     assert.match(response.headers.get('content-type'), /^text\/plain; charset=utf-8$/);
     const text = await response.text();
     assert.equal(await alias.text(), text, `${guide.integration}: route spellings returned different instructions`);
-    assert(text.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.integration}: response must use trusted site origin`);
+    assert(text.includes(new URL(siteModule.getMarkdownPath(guide.route), siteModule.getSiteUrl()).toString()), `${guide.integration}: response must use trusted site origin`);
     assert(!text.includes('untrusted-request-origin.example'), `${guide.integration}: request origin leaked into document links`);
     if (guide.product !== 'perps') {
       assert(text.includes(`Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner)}, chainId ${partnerConfig.chainId}`), `${guide.integration}: shared-link scope was lost by the server route`);
@@ -403,16 +403,16 @@ try {
   assert(index.includes(new URL('/llms-full.txt', siteModule.getSiteUrl()).toString()), 'Root index must link to full documentation');
   assert(localIndex.includes('http://localhost:3001/llms-full.txt'), 'Local root index must link to local full documentation');
   const fullSources = [...full.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-  assert.deepEqual(fullSources, pages.map(guide => new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), 'Full reference must contain each canonical guide once');
+  assert.deepEqual(fullSources, pages.map(guide => new URL(siteModule.getMarkdownPath(guide.route), siteModule.getSiteUrl()).toString()), 'Full reference must contain each canonical guide once');
   const localFullSources = [...localFull.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-  assert.deepEqual(localFullSources, pages.map(guide => `http://localhost:3001${guide.route}.md`), 'Local full reference must preserve local source links');
+  assert.deepEqual(localFullSources, pages.map(guide => `http://localhost:3001${siteModule.getMarkdownPath(guide.route)}`), 'Local full reference must preserve local source links');
   for (const guide of guides) {
     if (guide.integration !== 'swap-shared') {
       assert(index.includes(new URL(`${guide.route}/llms.txt`, siteModule.getSiteUrl()).toString()), `${guide.integration}: missing discovery link in root llms.txt`);
       assert(localIndex.includes(`http://localhost:3001${guide.route}/llms.txt`), `${guide.integration}: local root index must link to local instruction documents`);
     }
-    assert(index.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.integration}: missing canonical Markdown link`);
-    assert(localIndex.includes(`http://localhost:3001${guide.route}.md`), `${guide.integration}: local root index must link to local Markdown guides`);
+    assert(index.includes(new URL(siteModule.getMarkdownPath(guide.route), siteModule.getSiteUrl()).toString()), `${guide.integration}: missing canonical Markdown link`);
+    assert(localIndex.includes(`http://localhost:3001${siteModule.getMarkdownPath(guide.route)}`), `${guide.integration}: local root index must link to local Markdown guides`);
     assertCompleteGuide(full, guide, 'full documentation');
     assertCompleteGuide(localFull, guide, 'local full documentation');
   }

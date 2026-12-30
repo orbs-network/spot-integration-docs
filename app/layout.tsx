@@ -29,9 +29,11 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     "Orbs",
-    "Spot",
+    "dPERPS",
+    "Perps API",
+    "dSPOT",
     "Swap quotes",
-    "Advanced Orders",
+    "Advanced orders",
     "DEX integration",
     "DeFi",
   ],

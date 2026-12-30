@@ -1,7 +1,8 @@
 export const ORBS_SUPPORT_URL = "https://t.me/dTWAPSupportGroup";
-export const SITE_NAME = "Orbs Integration Docs";
+export const SITE_NAME = "Orbs Docs";
 export const SITE_DESCRIPTION =
-  "Integration guides for Spot quotes, swaps, advanced orders, and the Perps API.";
+  "Launch a perps exchange under your own brand with Orbs dPERPS, and add swaps and advanced orders to any app with Orbs dSPOT.";
+export const HOME_ROUTE = "/";
 export const SITE_REPOSITORY = "https://github.com/orbs-network/spot-integration-docs";
 export const DEVELOPER_URL = "https://swap.orbs.network/dev?tab=twap";
 export const WEBSITE_URL = "https://www.orbs.com/";
@@ -24,6 +25,11 @@ export const SPOT_INTEGRATION_SKILLS = {
     { title: "React integration skill", href: "https://github.com/orbs-network/spot-ui/tree/master/skills/spot-advanced-orders-react-integration" },
   ],
 } as const;
+
+/** The address of a page's Markdown version. */
+export function getMarkdownPath(route: string): string {
+  return `${route === HOME_ROUTE ? "/index" : route}.md`;
+}
 
 const DEFAULT_SITE_URL = "https://spot-integration-docs.vercel.app";
 

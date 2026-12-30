@@ -42,7 +42,7 @@ function listBlocks(node, route) {
 }
 
 function readPage(route) {
-  const html = fs.readFileSync(path.join(BUILD_DIRECTORY, `${route}.html`), "utf8");
+  const html = fs.readFileSync(path.join(BUILD_DIRECTORY, `${route === "/" ? "/index" : route}.html`), "utf8");
   const start = html.indexOf('<div class="markdown-content">');
   const end = html.indexOf("</article>", start);
   assert(start >= 0 && end >= 0, `${route}: the page has no content`);
