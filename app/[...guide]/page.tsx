@@ -5,8 +5,7 @@ import { DocsShell } from "@/components/docs-shell";
 import {
   createGuideSearchIndex,
   createGuideSummaries,
-  getGuideIdFromSegments,
-  GUIDE_SOURCES,
+  findGuide,
   loadGuides,
 } from "@/lib/guides";
 
@@ -17,13 +16,12 @@ interface GuidePageProps {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return GUIDE_SOURCES.map((source) => ({ guide: [...source.segments] }));
+  return loadGuides().map(({ route }) => ({ guide: route.slice(1).split("/") }));
 }
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
   const { guide: segments } = await params;
-  const guideId = getGuideIdFromSegments(segments);
-  const source = GUIDE_SOURCES.find((candidate) => candidate.id === guideId);
+  const source = findGuide(`/${segments.join("/")}`);
 
   if (!source) return {};
 
@@ -61,11 +59,8 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
 
 export default async function GuidePage({ params }: GuidePageProps) {
   const { guide: segments } = await params;
-  const guideId = getGuideIdFromSegments(segments);
-  if (!guideId) notFound();
-
   const guides = loadGuides();
-  const activeGuide = guides.find((guide) => guide.id === guideId);
+  const activeGuide = findGuide(`/${segments.join("/")}`);
   if (!activeGuide) notFound();
 
   return (

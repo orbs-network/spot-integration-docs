@@ -1,4 +1,4 @@
-import type { GuideId } from "@/lib/guides";
+import type { IntegrationId } from "@/lib/integrations";
 import type {
   ReferenceExample,
   ReferenceFile,
@@ -246,7 +246,7 @@ export function personalizeDocumentationMarkdown(
 }
 
 function createPartnerContextFile(
-  guideId: GuideId,
+  integration: IntegrationId,
   config: PartnerDocumentationContext,
 ): ReferenceFile {
   const context = {
@@ -255,7 +255,7 @@ function createPartnerContextFile(
     requestedPartner: config.requestedPartner,
     partnerName: config.partner,
     configurationStatus: config.chainId === undefined ? "unverified sample" : "partner and chain matched",
-    ...(guideId === "advanced-orders-direct" && config.chainId !== undefined
+    ...(integration === "advanced-orders-direct" && config.chainId !== undefined
       ? {
           ordersSink: {
             addresses: config.addresses,
@@ -273,7 +273,7 @@ function createPartnerContextFile(
 }
 
 export function personalizeReferenceExample(
-  guideId: GuideId,
+  integration: IntegrationId,
   example: ReferenceExample,
   config: PartnerDocumentationContext,
 ): ReferenceExample {
@@ -289,7 +289,7 @@ export function personalizeReferenceExample(
     ["example-session_137", `example-session_${config.chainId}`],
   ] : []);
 
-  if (guideId === "advanced-orders-direct" && config.chainId !== undefined) {
+  if (integration === "advanced-orders-direct" && config.chainId !== undefined) {
     commonReplacements.set(
       DIRECT_API_PLACEHOLDERS.adapter,
       config.addresses.adapter,
@@ -359,6 +359,6 @@ export function personalizeReferenceExample(
     files:
       example.includePartnerContextFile === false
         ? files
-        : [...files, createPartnerContextFile(guideId, config)],
+        : [...files, createPartnerContextFile(integration, config)],
   };
 }

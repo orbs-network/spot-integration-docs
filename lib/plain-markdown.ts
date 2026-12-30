@@ -13,6 +13,10 @@ const parser = unified().use(remarkParse).use(remarkGfm).use(remarkDirective);
 // Without directives, because `a:b` in a heading is ordinary text.
 const headingParser = unified().use(remarkParse).use(remarkGfm);
 
+export function parseMarkdown(markdown: string): Root {
+  return parser.parse(markdown);
+}
+
 /** Heading text as the page shows it, so anchors built from it match the rendered IDs. */
 export function getHeadingText(heading: string): string {
   return toString(headingParser.parse(`# ${heading}`));
@@ -67,7 +71,7 @@ function quote(line: string, callouts: readonly DocsBlock[]): string {
  * their own headings. Everything else, including code, is unchanged.
  */
 export function toPlainMarkdown(markdown: string): string {
-  const blocks = findBlocks(parser.parse(markdown));
+  const blocks = findBlocks(parseMarkdown(markdown));
   if (!blocks.length) return markdown;
 
   const starts = new Map(blocks.map((block) => [block.startLine, block]));

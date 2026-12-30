@@ -1,3 +1,21 @@
+---
+navTitle: Overview & Setup
+description: "Start here: product basics, prerequisites, and method selection"
+section: dspot
+group: Swap
+order: 10
+updated: 2026-12-14
+integration: swap-shared
+hashAliases:
+  choose-an-integration: integration-options
+  integration-resources: integration-options
+  concepts: how-it-works
+  integration-lifecycle: how-it-works
+  input-tokens: how-it-works
+  fees: fees-and-configuration
+  partner-configuration: fees-and-configuration
+---
+
 # Swap · Overview & Setup
 
 Use **Orbs Spot** to quote and execute token swaps on the same chain. Spot also powers [Advanced Orders](/advanced-orders/shared), so both features share the SDK, partner configuration, token permissions, signing, and order service.

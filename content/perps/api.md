@@ -1,3 +1,13 @@
+---
+navTitle: Direct API
+description: "Integrate account signing, collateral, trading, and live updates through the Perps API"
+section: dperps
+group: Perps
+order: 10
+updated: 2026-12-14
+integration: perps-api
+---
+
 # Perps API Integration
 
 Integrate Perpetual Hub into your app through REST, WebSocket updates, and on-chain collateral deposits. These examples run on your backend and do not require a Perpetual Hub SDK.

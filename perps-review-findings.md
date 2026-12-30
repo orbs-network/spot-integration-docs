@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-Updated `content/perps-api.md` against the current local `perpetual-hub` partner handoff: `docs/partner-integration/README.md` and chapters `01`–`07`, at repository HEAD `1aa0d643593e8d3ab4bc0934ba55f40dbadcfb89`. The latest commit affecting that handoff is `f7a6ff4ce` (7 November 2026). The source checkout contains unrelated Partner Portal work; it was read only and was not changed by this review.
+Updated `content/perps/api.md` against the current local `perpetual-hub` partner handoff: `docs/partner-integration/README.md` and chapters `01`–`07`, at repository HEAD `1aa0d643593e8d3ab4bc0934ba55f40dbadcfb89`. The latest commit affecting that handoff is `f7a6ff4ce` (7 November 2026). The source checkout contains unrelated Partner Portal work; it was read only and was not changed by this review.
 
 The site retains its eight existing guide steps and local `/perps/api#…` links. Global production remains the site's default; the upstream handoff's Orbs staging deployment is a separate lane and is not substituted into these examples.
 

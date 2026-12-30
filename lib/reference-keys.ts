@@ -1,4 +1,4 @@
-import type { GuideId } from "@/lib/guides";
+import type { IntegrationId } from "@/lib/integrations";
 import type { ReferenceExampleKey } from "@/lib/reference-examples";
 
 const REFERENCE_KEYS = {
@@ -10,6 +10,6 @@ const REFERENCE_KEYS = {
   "swap:submit-swap": true,
 } as const satisfies Record<ReferenceExampleKey, true>;
 
-export function hasReferenceExample(guideId: GuideId, stepId: string): boolean {
-  return Object.hasOwn(REFERENCE_KEYS, `${guideId}:${stepId}`);
+export function hasReferenceExample(integration: IntegrationId, stepId: string): boolean {
+  return Object.hasOwn(REFERENCE_KEYS, `${integration}:${stepId}`);
 }

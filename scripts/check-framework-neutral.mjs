@@ -25,7 +25,7 @@ function stripComments(code) {
 
 // The one guide whose subject is React.
 const REACT_GUIDE = "advanced-orders-react";
-const REACT_CONTENT_FILE = "advanced-orders-react.md";
+const REACT_CONTENT_FILE = path.join("advanced-orders", "react.md");
 
 // Any future exception must be keyed by "<example key>::<file name>" and justified.
 const ALLOWED = new Map();
@@ -49,7 +49,7 @@ for (const [key, example] of Object.entries(REFERENCE_EXAMPLES)) {
 }
 
 const contentDirectory = path.join(import.meta.dirname, "..", "content");
-for (const fileName of fs.readdirSync(contentDirectory).sort()) {
+for (const fileName of fs.readdirSync(contentDirectory, { recursive: true }).sort()) {
   if (!fileName.endsWith(".md") || fileName === REACT_CONTENT_FILE) continue;
 
   const lines = stripComments(

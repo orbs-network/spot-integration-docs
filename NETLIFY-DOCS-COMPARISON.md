@@ -27,7 +27,7 @@ The trading guide applies `tickSize × 1e6` without restricting it to legacy-com
 
 **Correction:** Distinguish legacy `price`/`stopPrice` integers at `1e6` from exact `priceDecimal`/`stopPriceDecimal` strings. Snap exact prices at `1e18`, sign those exact values at `1e18`, and use the `1e6` recipe only when the value and tick are exactly representable. Apply the same distinction to bracket legs and replacement requests.
 
-Reference: [Numerical encoding and exact prices](content/perps-api.md#numerical-encoding), [Precision and snapping](content/perps-api.md#precision). Backend exact-price tests confirm support for values such as `0.00000951` and `1e-18`.
+Reference: [Numerical encoding and exact prices](content/perps/api.md#numerical-encoding), [Precision and snapping](content/perps/api.md#precision). Backend exact-price tests confirm support for values such as `0.00000951` and `1e-18`.
 
 ### 2. P1 — Swap signing slippage still describes the previous SDK behavior
 
@@ -60,7 +60,7 @@ The same page implies that exact approval is the SDK default. The SDK's suggeste
 
 **Correction:** Replace the adapter example with the current six-method contract. Separate the required allowance from the suggested approval cap, and explain how the host chooses exact or standing approval. Transaction methods must wait for successful receipts.
 
-Reference: [Implement wallet interactions](content/advanced-orders-react.md#implement-wallet-interactions), [Prepare and submit an order](content/advanced-orders-sdk.md#prepare-and-submit-an-order).
+Reference: [Implement wallet interactions](content/advanced-orders/react.md#implement-wallet-interactions), [Prepare and submit an order](content/advanced-orders/typescript.md#prepare-and-submit-an-order).
 
 ### 4. P2 — The limit-order quickstart calls a Hook at module scope
 
@@ -77,7 +77,7 @@ Copying the snippet as a module causes an invalid Hook call.
 
 **Correction:** Put the history Hook and list rendering inside a component mounted beneath `AdvancedOrdersProvider`. Give `CancelButton` an explicit order prop type in a complete TypeScript example.
 
-Reference: [Order history and cancellation](content/advanced-orders-react.md#order-history-and-cancellation).
+Reference: [Order history and cancellation](content/advanced-orders/react.md#order-history-and-cancellation).
 
 ### 5. P2 — The Perps signing retry warning omits the same-request-ID exception
 
@@ -90,7 +90,7 @@ The signing warning suggests that a new timestamp/signature can create a second 
 
 **Correction:** State that same-ID order replay protection compares the economic intent and tolerates refreshed timestamps/signatures. A new request ID can create a new intent. Keep cancellation and withdrawal retry rules separate rather than generalizing order replay behavior to them.
 
-Reference: [Request IDs and retries](content/perps-api.md#request-ids-and-retries). Confirmed against the backend order replay implementation.
+Reference: [Request IDs and retries](content/perps/api.md#request-ids-and-retries). Confirmed against the backend order replay implementation.
 
 ### 6. P2 — TWAP SDK policy is mixed with raw protocol timing
 

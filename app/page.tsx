@@ -9,7 +9,8 @@ import {
   type PartnerDocumentationRequest,
 } from "@/features/partner-documentation/partner-documentation";
 import { createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
-import { GUIDE_SOURCES, type GuideProductId } from "@/lib/guides";
+import { loadGuides } from "@/lib/guides";
+import { INTEGRATIONS, type IntegrationId, type ProductId } from "@/lib/integrations";
 import { ORBS_SUPPORT_URL, SITE_DESCRIPTION, SPOT_INTEGRATION_SKILLS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 const PRODUCTS: readonly {
   description: string;
-  id: Exclude<GuideProductId, "perps">;
+  id: Exclude<ProductId, "perps">;
   kicker: string;
   title: string;
 }[] = [
@@ -40,7 +41,7 @@ const PRODUCTS: readonly {
   },
 ];
 
-const GUIDE_BADGES: Partial<Record<(typeof GUIDE_SOURCES)[number]["id"], string>> = {
+const GUIDE_BADGES: Partial<Record<IntegrationId, string>> = {
   "advanced-orders-react": "For React",
   "advanced-orders-sdk": "Any Framework",
   "swap": "Any Framework",
@@ -58,6 +59,7 @@ export default async function HomePage({
   searchParams: HomeSearchParams;
 }) {
   const params = await searchParams;
+  const allGuides = loadGuides();
   const parsedPartnerQuery = parsePartnerDocumentationQuery(
     getSearchParam(params.partner),
     getSearchParam(params.chainId),
@@ -108,7 +110,7 @@ export default async function HomePage({
             <h2 className="sr-only" id="spot-heading">Spot</h2>
             <div className="docs-home-products">
               {PRODUCTS.map((product) => {
-                const guides = GUIDE_SOURCES.filter(
+                const guides = allGuides.filter(
                   (guide) => guide.product === product.id,
                 );
 
@@ -125,16 +127,16 @@ export default async function HomePage({
                     >
                       {guides.map((guide) => (
                         <Link
-                          className={`docs-home-guide-link${guide.id.endsWith("-shared") ? " docs-home-guide-link-reference" : ""}`}
+                          className={`docs-home-guide-link${guide.integration && INTEGRATIONS[guide.integration].isOverview ? " docs-home-guide-link-reference" : ""}`}
                           href={guideHref(guide.route)}
-                          key={guide.id}
+                          key={guide.route}
                         >
                           <span>
-                            <strong>{guide.variantLabel}</strong>
+                            <strong>{guide.navTitle}</strong>
                             <small>{guide.description}</small>
                           </span>
-                          {GUIDE_BADGES[guide.id] ? (
-                            <em>{GUIDE_BADGES[guide.id]}</em>
+                          {guide.integration && GUIDE_BADGES[guide.integration] ? (
+                            <em>{GUIDE_BADGES[guide.integration]}</em>
                           ) : null}
                           <ArrowRight aria-hidden="true" size={17} />
                         </Link>
@@ -182,10 +184,10 @@ export default async function HomePage({
                   <span>Connect your backend to Perpetual Hub for collateral, signed orders, positions, and live market updates.</span>
                 </header>
                 <nav aria-label="Perps integration guides" className="docs-home-guide-list">
-                  {GUIDE_SOURCES.filter((guide) => guide.product === "perps").map((guide) => (
-                    <Link className="docs-home-guide-link" href={guide.route} key={guide.id}>
+                  {allGuides.filter((guide) => guide.product === "perps").map((guide) => (
+                    <Link className="docs-home-guide-link" href={guide.route} key={guide.route}>
                       <span>
-                        <strong>{guide.variantLabel}</strong>
+                        <strong>{guide.navTitle}</strong>
                         <small>{guide.description}</small>
                       </span>
                       <ArrowRight aria-hidden="true" size={17} />

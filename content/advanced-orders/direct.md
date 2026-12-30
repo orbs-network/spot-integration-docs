@@ -1,3 +1,33 @@
+---
+navTitle: API Only
+description: "Build, sign, and submit orders without an Orbs SDK"
+section: dspot
+group: Advanced Orders
+order: 60
+updated: 2026-12-14
+integration: advanced-orders-direct
+hashAliases:
+  quickstart: integration-setup
+  allowance: create-order
+  cancel-order: cancel-order-sink-orders
+  core-setup: create-order
+  end-to-end: create-order
+  fetch-orders: fetch-order-sink-orders
+  build-the-order: create-order
+  generated-order-fields: create-order
+  fetch-partner-config: fetch-config
+  overview: integration-setup
+  prerequisites: integration-setup
+  output-limit-and-trigger-rules: create-order
+  protocol-reference: create-order
+  sign: create-order
+  submit: create-order
+  witness-fields: create-order
+  build-the-form-input: strategy-recipes
+  check-signing-and-submission-results: create-order
+  end-to-end-acceptance-run: operational-checklist
+---
+
 # Advanced Orders · API Only
 
 Integrate **Orbs Spot** without an Orbs SDK. Your app constructs the order, requests a wallet signature, submits it to **Order Sink** (the HTTP service that accepts and tracks orders), and sends on-chain cancellation transactions. The examples use TypeScript and Viem; the HTTP contracts also apply to other stacks.

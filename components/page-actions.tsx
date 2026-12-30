@@ -16,6 +16,7 @@ import { IntegrationAgentButton } from "@/features/integration-agent/integration
 import { buildIntegrationAgentPrompt, buildIntegrationInstructionsUrl } from "@/features/integration-agent/integration-agent";
 import { getDocumentationSiteUrl } from "@/lib/site";
 import type { Guide } from "@/lib/guides";
+import { hasIntegration } from "@/lib/integrations";
 import type { PartnerDocumentationContext, PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
 
 type CopyStatus =
@@ -74,16 +75,14 @@ export function PageActions({
   const promptPartner = partnerConfig ?? (partnerRequest
     ? { ...partnerRequest, requestedPartner: partnerRequest.partner }
     : undefined);
-  const integrationPrompt = buildIntegrationAgentPrompt({
-    guide,
+  const integrationGuide = hasIntegration(guide) ? guide : undefined;
+  const promptParams = integrationGuide && {
+    guide: integrationGuide,
     siteUrl: documentationOrigin,
     partnerConfig: promptPartner,
-  });
-  const instructionsUrl = buildIntegrationInstructionsUrl({
-    guide,
-    siteUrl: documentationOrigin,
-    partnerConfig: promptPartner,
-  });
+  };
+  const integrationPrompt = promptParams && buildIntegrationAgentPrompt(promptParams);
+  const instructionsUrl = promptParams && buildIntegrationInstructionsUrl(promptParams);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -128,9 +127,9 @@ export function PageActions({
     }
   };
 
-  const copyForCodex = async () => {
+  const copyForCodex = async (prompt: string) => {
     try {
-      await navigator.clipboard.writeText(integrationPrompt);
+      await navigator.clipboard.writeText(prompt);
       setStatus("copied-codex");
       setMenuOpen(false);
     } catch {
@@ -153,7 +152,9 @@ export function PageActions({
   return (
     <div className="page-tools">
       <div className="page-actions">
-        <DownloadIntegrationButton guide={guide} partnerConfig={partnerConfig} />
+        {integrationGuide ? (
+          <DownloadIntegrationButton guide={integrationGuide} partnerConfig={partnerConfig} />
+        ) : null}
         <button
           aria-label={
             copied
@@ -209,17 +210,19 @@ export function PageActions({
                 </span>
                 <ExternalLink aria-hidden="true" size={13} />
               </button>
-              <button onClick={() => void copyForCodex()} type="button">
-                {status === "copied-codex" ? (
-                  <Check aria-hidden="true" size={17} />
-                ) : (
-                  <SquareTerminal aria-hidden="true" size={17} />
-                )}
-                <span>
-                  <strong>{status === "copied-codex" ? "Copied for Codex" : "Copy for Codex"}</strong>
-                  <small>Paste a context-ready task prompt</small>
-                </span>
-              </button>
+              {integrationPrompt ? (
+                <button onClick={() => void copyForCodex(integrationPrompt)} type="button">
+                  {status === "copied-codex" ? (
+                    <Check aria-hidden="true" size={17} />
+                  ) : (
+                    <SquareTerminal aria-hidden="true" size={17} />
+                  )}
+                  <span>
+                    <strong>{status === "copied-codex" ? "Copied for Codex" : "Copy for Codex"}</strong>
+                    <small>Paste a context-ready task prompt</small>
+                  </span>
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -235,12 +238,14 @@ export function PageActions({
                 : ""}
         </span>
       </div>
-      <IntegrationAgentButton
-        guideLabel={guide.label}
-        instructionsUrl={instructionsUrl}
-        key={`${guide.id}:${promptPartner?.requestedPartner ?? ""}:${promptPartner?.chainId ?? ""}`}
-        prompt={integrationPrompt}
-      />
+      {integrationPrompt && instructionsUrl ? (
+        <IntegrationAgentButton
+          guideLabel={guide.label}
+          instructionsUrl={instructionsUrl}
+          key={`${guide.route}:${promptPartner?.requestedPartner ?? ""}:${promptPartner?.chainId ?? ""}`}
+          prompt={integrationPrompt}
+        />
+      ) : null}
     </div>
   );
 }

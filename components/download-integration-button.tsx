@@ -2,12 +2,13 @@
 
 import { Download } from "lucide-react";
 import { useState } from "react";
-import type { Guide } from "@/lib/guides";
+import type { IntegrationGuide } from "@/lib/guides";
+import { INTEGRATIONS } from "@/lib/integrations";
 import type { PartnerDocumentationContext } from "@/features/partner-documentation/partner-documentation";
 
-export function DownloadIntegrationButton({guide, partnerConfig}: {guide: Guide; partnerConfig?: PartnerDocumentationContext}) {
+export function DownloadIntegrationButton({guide, partnerConfig}: {guide: IntegrationGuide; partnerConfig?: PartnerDocumentationContext}) {
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
-  if (guide.id.endsWith("-shared") || guide.product === "perps") return null;
+  if (INTEGRATIONS[guide.integration].isOverview || guide.product === "perps") return null;
   const download = async () => {
     setStatus("loading");
     try {
@@ -19,7 +20,7 @@ export function DownloadIntegrationButton({guide, partnerConfig}: {guide: Guide;
       const sourceText = await buildIntegrationTypeScript(guide, await response.text(), window.location.href, partnerConfig);
       const url = URL.createObjectURL(new Blob([sourceText], {type: "text/plain;charset=utf-8"}));
       const anchor = document.createElement("a");
-      anchor.href = url; anchor.download = `${guide.id}-integration.${guide.id === "advanced-orders-react" ? "tsx" : "ts"}`;
+      anchor.href = url; anchor.download = `${guide.integration}-integration.${guide.integration === "advanced-orders-react" ? "tsx" : "ts"}`;
       document.body.append(anchor); anchor.click(); anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatus("idle");

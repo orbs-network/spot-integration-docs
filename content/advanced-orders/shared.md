@@ -1,3 +1,21 @@
+---
+navTitle: Overview & Setup
+description: "Start here: product basics, prerequisites, and method selection"
+section: dspot
+group: Advanced Orders
+order: 30
+updated: 2026-12-14
+integration: advanced-orders-shared
+hashAliases:
+  choose-an-integration: integration-options
+  integration-resources: integration-options
+  concepts: how-it-works
+  integration-lifecycle: how-it-works
+  input-tokens: how-it-works
+  fees: fees-and-configuration
+  partner-configuration: fees-and-configuration
+---
+
 # Advanced Orders · Overview & Setup
 
 Preview a schedule using sample values, then choose the SDK or API guide for your application.
