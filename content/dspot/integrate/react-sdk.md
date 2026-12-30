@@ -229,7 +229,7 @@ For a native/wrapped-native pair, the provider derives the 1:1 relationship usin
 | Prop | Contract |
 | --- | --- |
 | `partner` | `"launch"` with a Launch Portal ID, or your older partner ID. Use `"external"` during development. |
-| `platform` | Your Launch Portal ID, with `partner="launch"`. Needs `spot-react` 2.2.22 or newer. |
+| `platform` | Your Launch Portal ID, with `partner="launch"`. Use `spot-react` 2.2.22 or newer. |
 | `orderType` | Required `OrderType`: `TWAP`, `LIMIT`, `STOP_LOSS`, or `TAKE_PROFIT`. |
 | `inputAmountUi` | Required user-facing input decimal string. |
 | `priceProtectionPercent` | Required finite percentage from 0 through 50; `3` means 3% signed oracle protection. |

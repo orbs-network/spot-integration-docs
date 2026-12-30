@@ -40,7 +40,7 @@ Start with Orbs Lambda, which is simpler. Choose Orbs VM when the service has to
 Code and data are public in both, so never store secrets or private data in either.
 
 :::callout{type="warning" title="Talk to Orbs first"}
-Contact the Orbs team before you build on either service, to check that new deployments are being accepted and how they work today. Ask in the [Telegram support group](https://t.me/dTWAPSupportGroup).
+[Contact the Orbs team](/help) before you build on either service, to check that new deployments are being accepted and how they work today.
 :::
 
 ## Next steps

@@ -12,7 +12,7 @@ updated: 2026-12-30
 Orbs Lambda runs short JavaScript functions on the Orbs network. It works like AWS Lambda, but independent validators run your code instead of one company. They watch the triggers you set, and one of them runs the function when a trigger fires.
 
 :::callout{type="warning" title="Talk to Orbs first"}
-The [Orbs Lambda repository](https://github.com/orbs-network/orbs-lambda) last changed in July 2024. Contact the Orbs team in the [Telegram support group](https://t.me/dTWAPSupportGroup) before you build, to check that new functions are being accepted.
+The [Orbs Lambda repository](https://github.com/orbs-network/orbs-lambda) last changed in July 2024. [Contact the Orbs team](/help) before you build, to check that new functions are being accepted.
 :::
 
 ## What you can build

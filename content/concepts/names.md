@@ -58,4 +58,5 @@ The Orbs Launch Portal gives you a separate ID for each product, and calls both 
 - [dSPOT](/dspot): swaps and advanced orders.
 - [dPERPS](/dperps): launch a perps exchange.
 - [Get a partner ID](/partner-id): create your own dSPOT ID.
+- [Contracts and addresses](/contracts): what each contract is called and does.
 :::

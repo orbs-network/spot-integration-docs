@@ -53,4 +53,5 @@ dPERPS has a different model. Its engine runs in a Trusted Execution Environment
 - [How orders protect users](/concepts/how-orders-protect-users): the fields behind the protection.
 - [How dSPOT works](/dspot/how-it-works#what-the-contracts-check): what each contract checks.
 - [Partner config and fees](/dspot/integrate/partner-config): where the protocol addresses come from.
+- [Contracts and addresses](/contracts): check an address before you trust it.
 :::

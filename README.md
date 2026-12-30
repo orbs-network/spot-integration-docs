@@ -105,6 +105,7 @@ The pages in `content/dperps/` follow `orbs-network/perpetual-hub/docs/partner-i
   - Advanced Orders method selection: `/dspot/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
   - `/dspot/swap-aggregator/llms.txt` remains available for the Swap overview page; `/dspot/swap-aggregator/typescript-sdk/llms.txt` is the indexed Swap handoff.
 - Append `.md` to a guide URL to open its raw Markdown source, for example `/dspot/swap-aggregator/typescript-sdk.md`.
+- `/api.md` and the pages under `/api` are the endpoint references for Order Sink and the Perps API. `/contracts.md` lists the contract addresses, checked against the Spot `config.json`. Update `/changelog` and the "Latest" list on the homepage together.
 - `/AGENTS.md` has the rules for agents that use the docs: what to read first, how to handle signing, and what not to state or invent. It is built in `app/AGENTS.md/route.ts`.
 - `/search-index.json` holds the text that search looks through. The browser fetches it when a reader first opens search.
 - `/sitemap.xml` and `/robots.txt` are generated from the content files.

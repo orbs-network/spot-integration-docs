@@ -59,7 +59,7 @@ Not for dSPOT. Start with the shared partner ID `external`, and [get your own](/
 
 ### Does it work with smart contract wallets?
 
-Ask Orbs in the [Telegram support group](https://t.me/dTWAPSupportGroup) first. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
+Ask Orbs in the [Telegram support group](/help) first. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
 
 ## Questions with their own page
 

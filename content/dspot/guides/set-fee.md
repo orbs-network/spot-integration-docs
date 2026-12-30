@@ -98,4 +98,5 @@ If the fee is 0 or the address is missing, the ID is not registered yet, is miss
 :::cards
 - [Partner config and fees](/dspot/integrate/partner-config)
 - [Get a partner ID](/partner-id)
+- [Fees](/concepts/fees): the two fees a trade can carry
 :::

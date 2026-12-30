@@ -27,7 +27,7 @@ Do not pass a Launch Portal ID as the partner. The service does not recognize it
 
 ## Use your Launch Portal ID
 
-The `platform` option needs `spot-ui` 2.2.27 or `spot-react` 2.2.22, or newer.
+Use `spot-ui` 2.2.27 or `spot-react` 2.2.22, or newer. Older versions either have no `platform` option or can't tell you that an ID isn't registered.
 
 ::::tabs
 :::tab{title="TypeScript SDK"}

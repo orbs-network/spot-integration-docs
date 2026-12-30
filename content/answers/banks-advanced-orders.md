@@ -49,7 +49,7 @@ No. Tokens leave the wallet only when a trade fills, and the contracts check tha
 
 ### Does it work with smart contract wallets?
 
-[Ask Orbs](https://t.me/dTWAPSupportGroup) first. Support for contract signatures (ERC-1271) isn't documented.
+[Ask Orbs](/help) first. Support for contract signatures (ERC-1271) isn't documented.
 
 ### Who pays the gas?
 

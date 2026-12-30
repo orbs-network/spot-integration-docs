@@ -88,7 +88,7 @@ Import `createClient` from `@orbs-network/spot-ui`, then call `const client = aw
 The arguments depend on the partner ID you have:
 
 - **No confirmed ID yet:** use `"external"`, as above. It earns no platform fee.
-- **An ID from the Launch Portal:** pass `"launch"` as the partner and your ID as `platform`, for example `createClient("launch", chain.id, { platform: "my-dex" })`. This needs `spot-ui` 2.2.27 or newer.
+- **An ID from the Launch Portal:** pass `"launch"` as the partner and your ID as `platform`, for example `createClient("launch", chain.id, { platform: "my-dex" })`. Use `spot-ui` 2.2.27 or newer.
 - **An older ID agreed directly with Orbs:** pass it as the partner, without a platform.
 
 :::callout{type="warning"}

@@ -103,7 +103,7 @@ Test these in a browser before you use real funds:
 - A changed pair or amount, which should clear the old quote.
 - A missing price or a chain with no configuration, which should keep the button disabled.
 
-Then place and cancel a small order with a funded wallet. If a chain you need has no configuration, contact the [Orbs support group](https://t.me/dTWAPSupportGroup).
+Then place and cancel a small order with a funded wallet. If a chain you need has no configuration, contact [Orbs support](/help).
 
 ## Next steps
 
@@ -111,4 +111,5 @@ Then place and cancel a small order with a funded wallet. If a chain you need ha
 - [Add stop loss and take profit to a wallet](/dspot/guides/sltp-wallet)
 - [Add TWAP or recurring buys](/dspot/guides/twap-recurring)
 - [Set your fee](/dspot/guides/set-fee)
+- [How orders protect users](/concepts/how-orders-protect-users)
 :::

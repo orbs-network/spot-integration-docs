@@ -12,7 +12,7 @@ updated: 2026-12-30
 Orbs VM runs Docker services on the Orbs validators, all the time and in any language. It works like AWS EC2, but independent validators run your service instead of one company. It is more flexible than [Orbs Lambda](/network/lambda), and harder to use.
 
 :::callout{type="warning" title="Talk to Orbs first"}
-You can't deploy a service by yourself: the deployment repository is private. Contact the Orbs team in the [Telegram support group](https://t.me/dTWAPSupportGroup) before you build, to check that new services are being accepted and to agree an ID and a deployment process.
+You can't deploy a service by yourself: the deployment repository is private. [Contact the Orbs team](/help) before you build, to check that new services are being accepted and to agree an ID and a deployment process.
 :::
 
 ## When to use it

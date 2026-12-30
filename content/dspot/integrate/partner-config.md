@@ -59,11 +59,11 @@ Block signing if the service fell back to another partner, if an address is miss
 - **The Launch Portal ID is not registered yet, or is misspelled.** The client initializes without your fee.
 - **An older partner ID is not enabled on the chain.** The service answers with the shared `external` configuration and HTTP 200. Treat `External` in `client.rePermitData.partner`, or in `partner` in the API response, as not enabled.
 
-[Check that your ID is registered](/partner-id#check-that-your-id-is-registered) has the code. The SDKs have no chain list, so the network selector belongs to your app. When a check fails, show the problem and do not switch to another chain or partner. To enable an older partner ID on a new chain, contact [Orbs support](https://t.me/dTWAPSupportGroup).
+[Check that your ID is registered](/partner-id#check-that-your-id-is-registered) has the code. The SDKs have no chain list, so the network selector belongs to your app. When a check fails, show the problem and do not switch to another chain or partner. To enable an older partner ID on a new chain, contact [Orbs support](/help).
 
 ## Fees
 
-Your platform fee is set in the Launch Portal. From `spot-ui` 2.2.27 the client exposes it as `client.platformFeeBps`, next to the protocol rate in `client.protocolFeeBps`. Your app doesn't compute or collect either.
+Your platform fee is set in the Launch Portal. The client exposes it as `client.platformFeeBps`, next to the protocol rate in `client.protocolFeeBps`. Your app doesn't compute or collect either.
 
 ### Advanced order fees
 
