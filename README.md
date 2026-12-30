@@ -6,7 +6,7 @@ Standalone documentation for integrating Orbs products into an existing DEX or s
 
 - **Swap (Orbs Spot)** exchanges tokens on the same chain using a Spot quote and a signed order. Compare its protected minimum output with an existing DEX route, submit the selected order, and track it until filled. See the [Swap product overview](content/dspot/swap-aggregator.md#product-overview).
 - **Advanced Orders (Orbs Spot)** lets users schedule trades over time with TWAP or set price conditions with limit, stop-loss, and take-profit orders. Users submit a signed order, track its fills, and can cancel future execution. See the [Advanced Orders product overview](content/dspot.md#product-overview).
-- **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/dperps/api.md).
+- **Perps (Perpetual Hub)** provides a partner API for server-side account signing, collateral, perpetual orders, account history, and live updates. See the [Perps API integration guide](content/dperps/api.md). The product pages start at [dPERPS](content/dperps.md).
 
 Create a Spot partner ID for Swap and Advanced Orders or a Perps DEX ID for Perpetual Hub in the [Orbs Launch Portal](https://launch.orbs.network/). New Perps integrations use `global` for routing and signing. Existing integrations keep their confirmed routing ID. Send the Perps DEX ID as the referral code when linking the trading wallet.
 
