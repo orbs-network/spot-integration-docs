@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { loadGuides } from '../lib/guides.ts';
 import { resolveHash, resolveMovedHash } from '../lib/headings.ts';
+import { isIntegrationStart } from '../lib/integrations.ts';
 import { MOVED_PAGES } from '../lib/moved-pages.ts';
 import { REFERENCE_EXAMPLES } from '../lib/reference-examples.ts';
 
-// Generated files that pages can link to.
-const FILES = new Set(['/llms.txt', '/llms-full.txt']);
 const guides = loadGuides();
+// Generated files that pages can link to.
+const FILES = new Set(['/llms.txt', '/llms-full.txt', '/AGENTS.md',
+  ...guides.filter(isIntegrationStart).map(guide => `${guide.route}/llms.txt`)]);
 const byRoute = new Map(guides.map(guide => [guide.route, guide]));
 let linkCount = 0;
 
