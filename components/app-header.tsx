@@ -62,7 +62,7 @@ export function AppHeader({ activeGuide, guides, onOpenResult, onQueryChange, pa
             <ThemeToggle className={styles.iconButton} />
           </span>
           <Link className={styles.launch} href={LAUNCH_ROUTE}>Launch perps</Link>
-          <span className={styles.menuOnly}>
+          <span className={styles.menu}>
             <SiteMenu
               activeGuide={activeGuide}
               buttonClassName={styles.iconButton}

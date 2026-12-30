@@ -22,10 +22,8 @@
   --inline-code-background: #222226;
   --code-surface: #18181b;
   --code-toolbar-background: #18181b;
-  --code-tabs-background: #121214;
   --code-border: var(--border);
   --code-border-strong: var(--border-strong);
-  --code-active-text: var(--on-primary);
   --code-line-number: #62626c;
   --syntax-text: hsl(220, 14%, 71%);
   --syntax-comment: hsl(220, 10%, 52%);
@@ -74,10 +72,8 @@
   --inline-code-background: #f1f1f3;
   --code-surface: #f6f6f6;
   --code-toolbar-background: #f6f6f6;
-  --code-tabs-background: #ffffff;
   --code-border: var(--border);
   --code-border-strong: var(--border-strong);
-  --code-active-text: var(--on-primary);
   --code-line-number: #a0a0a8;
   --syntax-text: #3a3740;
   --syntax-comment: #6b6872;
@@ -369,116 +365,25 @@ mark {
   background: var(--code-surface);
 }
 
-.request-response-toolbar {
-  display: flex;
-  min-height: 56px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--code-border);
-  background: var(--code-toolbar-background);
-}
-
-.request-response-toolbar-left,
-.request-response-actions {
+.request-response-files {
   display: flex;
   min-width: 0;
   align-items: center;
-}
-
-.request-response-toolbar-left {
-  gap: 10px;
-}
-
-.request-response-tabs {
-  display: inline-flex;
-  min-width: 0;
-  padding: 3px;
-  border: 1px solid var(--code-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--code-tabs-background);
-}
-
-.request-response-tabs button {
-  display: inline-flex;
-  min-width: 102px;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.request-response-tabs button:hover {
-  color: var(--text);
-}
-
-.request-response-tabs button.active {
-  background: var(--code-active-background, var(--primary));
-  color: var(--code-active-text);
-}
-
-.request-response-tabs button:focus-visible {
-  outline: 2px solid var(--code-active-text);
-  outline-offset: -4px;
+  gap: 8px;
 }
 
 .request-method {
   flex: 0 0 auto;
-  padding: 5px 9px;
-  border: 1px solid var(--primary-border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--product-color) 8%, transparent);
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: var(--primary-soft);
   color: var(--primary);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1;
 }
 
-.request-response-actions {
-  flex: 0 0 auto;
-  gap: 4px;
-}
-
-.request-response-actions button {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 7px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.request-response-actions button:hover {
-  background: var(--panel-raised);
-  color: var(--text);
-}
-
-.request-response-actions button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-.reference-code-viewer:fullscreen,
 .request-response-viewer:fullscreen {
   width: 100vw;
   height: 100dvh;
@@ -533,7 +438,6 @@ mark {
   position: relative;
   flex: 0 0 auto;
   padding: 0 14px;
-  border-right: 1px solid var(--border);
   font-family: var(--font-mono);
 }
 
@@ -554,10 +458,6 @@ mark {
 
 .reference-file-tab.active::after {
   opacity: 1;
-}
-
-.reference-file-tab svg {
-  color: var(--primary);
 }
 
 .reference-code-actions {
@@ -581,7 +481,6 @@ mark {
 
 .reference-file-tab:hover,
 .reference-code-actions button:hover {
-  background: var(--panel-raised);
   color: var(--text);
 }
 
@@ -1402,32 +1301,6 @@ th {
     margin-left: 2px;
   }
 
-  .request-response-toolbar {
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 12px;
-  }
-
-  .request-response-toolbar-left {
-    width: 100%;
-  }
-
-  .request-response-tabs {
-    flex: 1;
-  }
-
-  .request-response-tabs button {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .request-response-actions {
-    width: 100%;
-    justify-content: flex-end;
-    padding-top: 4px;
-    border-top: 1px solid var(--border);
-  }
-
   .reference-file-tab {
     max-width: 150px;
     overflow: hidden;
@@ -1442,10 +1315,6 @@ th {
 
   .reference-code-actions button {
     padding: 0 8px;
-  }
-
-  .reference-fullscreen-label {
-    display: none;
   }
 
   .reference-code-viewer pre,
@@ -1694,7 +1563,6 @@ summary.category-summary:focus-visible {
   --product-color: #2cedfc;
   --product-gradient-end: #3346f2;
   --product-text-light: #007582;
-  --code-active-background: #3346b5;
 }
 
 [data-product="advanced-orders"] {
@@ -1819,13 +1687,8 @@ summary.category-summary:focus-visible {
 }
 
 .code-actions,
-.reference-code-actions,
-.request-response-actions {
+.reference-code-actions {
   flex-wrap: wrap;
-}
-
-.download-example {
-  white-space: nowrap;
 }
 
 /* Field help stays outside the scrolling code panel. */
