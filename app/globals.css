@@ -3269,6 +3269,7 @@ body:has(.docs-search-dialog[open]) { overflow: hidden; }
 .docs-search-dialog .guide-search { width: 100%; }
 .docs-search-dialog .search-results { position: static; width: 100%; margin-top: 12px; box-shadow: none; border: 0; }
 .docs-search-dialog .search-empty { display: block; margin: 16px 0 0; }
+.search-retry { min-height: 40px; margin: 0 14px 14px; padding: 0 14px; border: 1px solid var(--border-strong); color: var(--text); background: transparent; cursor: pointer; }
 @media (max-width: 680px) {
   .app-header-with-search { gap: 8px; }
   .navbar-search-trigger { width: 36px; flex: 0 0 36px; padding: 0; justify-content: center; }

@@ -91,6 +91,7 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
   - Advanced Orders method selection: `/advanced-orders/shared/llms.txt` includes shared product setup and links to the three implementation paths. Follow one path instead of downloading all three.
   - `/swap/shared/llms.txt` remains available for the Swap overview page; `/swap/llms.txt` is the indexed Swap handoff.
 - Append `.md` to a guide URL to open its raw Markdown source, for example `/swap.md`.
+- `/search-index.json` holds the text that search looks through. The browser fetches it when a reader first opens search.
 - `/sitemap.xml` and `/robots.txt` are generated from the content files.
 
 To share partner-specific examples across the guides, append `partner` and

@@ -11,16 +11,11 @@ import {
   ChevronRight,
   ExternalLink,
   Github,
-  Search,
-  X,
 } from "lucide-react";
 import {
-  type FormEvent,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   Suspense,
-  useDeferredValue,
   useEffect,
   useRef,
   useState,
@@ -32,8 +27,10 @@ import { CategoryAccordion } from "@/components/category-accordion";
 import { IntegrationFlow } from "@/components/integration-flow";
 import { MarkdownContent } from "@/components/markdown-content";
 import { PageActions } from "@/components/page-actions";
+import { isModifiedClick } from "@/components/modified-click";
 import { scrollToContent } from "@/components/scroll-to-content";
-import { HighlightedText, SearchHighlightStyle, useSearchHighlight } from "@/components/search-highlight";
+import { SearchHighlightStyle, useSearchHighlight } from "@/components/search-highlight";
+import { SiteSearch } from "@/components/site-search";
 import {
   usePartnerDocumentation,
   type PartnerDocumentationState,
@@ -161,27 +158,6 @@ function getStepIndex(guide: Guide, hash: string): number {
   const requestedId = guide.hashAliases[decodedHash] ?? decodedHash.split("--")[0];
   const index = guide.steps.findIndex((step) => step.id === requestedId);
   return index < 0 ? 0 : index;
-}
-
-function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  );
-}
-
-function getSearchExcerpt(
-  text: string,
-  query: string,
-): string {
-  const matchIndex = text.toLowerCase().indexOf(query);
-  if (matchIndex < 0) return text.slice(0, 120);
-  const start = Math.max(0, matchIndex - 42);
-  const end = Math.min(text.length, matchIndex + query.length + 74);
-  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
 }
 
 function GuideVariant({
@@ -406,7 +382,6 @@ function StepFooter({
 interface DocsShellProps {
   activeGuide: Guide;
   guides: GuideSummary[];
-  searchIndex: GuideSearchEntry[];
 }
 
 const EMPTY_PARTNER_DOCUMENTATION: PartnerDocumentationState = {
@@ -446,7 +421,6 @@ function DocsShellContent({
   activeGuide,
   guides,
   partnerDocumentation,
-  searchIndex,
 }: DocsShellProps & {
   partnerDocumentation: PartnerDocumentationState;
 }) {
@@ -471,41 +445,13 @@ function DocsShellContent({
   const previousStep = activeGuide.steps[activeStepIndex - 1];
   const nextStep = activeGuide.steps[activeStepIndex + 1];
   const contentRef = useRef<HTMLElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchDialogRef = useRef<HTMLDialogElement>(null);
-  const searchTriggerRef = useRef<HTMLButtonElement>(null);
-  const restoringSearchFocus = useRef(false);
-
-  const showSearch = () => {
-    if (restoringSearchFocus.current) return;
-    if (!searchDialogRef.current?.open) searchDialogRef.current?.showModal();
-    searchInputRef.current?.focus();
-  };
-  const closeSearch = () => {
-    restoringSearchFocus.current = true;
-    searchDialogRef.current?.close();
-    searchTriggerRef.current?.focus({ preventScroll: true });
-    queueMicrotask(() => { restoringSearchFocus.current = false; });
-  };
-  const searchResultRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const [search, setSearch] = useState("");
   const [highlightQuery, setHighlightQuery] = useState("");
-  const deferredSearch = useDeferredValue(search.trim().toLowerCase());
-    const introduction = partnerConfig
+  const introduction = partnerConfig
     ? personalizeDocumentationMarkdown(activeGuide.intro, partnerConfig)
     : activeGuide.intro;
   const activeStepContent = partnerConfig
     ? personalizeDocumentationMarkdown(activeStep.content, partnerConfig)
     : activeStep.content;
-  const matchingSearchResults = deferredSearch
-    ? searchIndex
-        .filter((entry) => deferredSearch.split(/\s+/).every(word => entry.searchText.toLowerCase().includes(word)))
-        .sort((a, b) => {
-          const score = (title: string) => deferredSearch.split(/\s+/).filter(word => title.toLowerCase().includes(word)).length;
-          return score(b.title) - score(a.title);
-        })
-    : [];
-  const searchResults = matchingSearchResults.slice(0, 10);
   const resources = activeGuide.integration && RESOURCES[activeGuide.integration];
   const interactiveExampleHref = resources && createInteractiveExampleHref(
     resources.primaryHref,
@@ -520,7 +466,6 @@ function DocsShellContent({
 
   const openStep = (step: GuideStep, query = "", anchor = step.id) => {
     setHighlightQuery(query);
-    setSearch("");
     window.history.pushState(
       null,
       "",
@@ -546,62 +491,18 @@ function DocsShellContent({
     openStep(step);
   };
 
-  const openSearchResult = (result: GuideSearchEntry) => {
-    closeSearch();
-    if (result.route !== activeGuide.route) {
-      setHighlightQuery("");
-      setSearch("");
-      router.push(
-        createPartnerDocumentationHref(
-          result.route,
-          partnerRequest,
-          result.anchor,
-        ),
-      );
+  const openSearchResult = (result: GuideSearchEntry, query: string) => {
+    const step = result.route === activeGuide.route
+      ? activeGuide.steps.find((candidate) => candidate.id === result.stepId)
+      : undefined;
+    if (step) {
+      openStep(step, query, result.anchor);
       return;
     }
 
-    const step = activeGuide.steps.find((candidate) => candidate.id === result.stepId);
-    if (step) openStep(step, deferredSearch, result.anchor);
+    setHighlightQuery("");
+    router.push(createPartnerDocumentationHref(result.route, partnerRequest, result.anchor));
   };
-
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (searchResults[0]) openSearchResult(searchResults[0]);
-  };
-
-  const navigateSearchResults = (
-    event: KeyboardEvent<HTMLAnchorElement>,
-    index: number,
-  ) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeSearch();
-      return;
-    }
-
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    const direction = event.key === "ArrowDown" ? 1 : -1;
-    const nextIndex = (index + direction + searchResults.length) % searchResults.length;
-    searchResultRefs.current[nextIndex]?.focus();
-  };
-
-  useEffect(() => {
-    const focusSearch = (event: globalThis.KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        const searchInput = searchInputRef.current;
-        if (!searchInput) return;
-
-        if (!searchDialogRef.current?.open) searchDialogRef.current?.showModal();
-        searchInput.focus({ preventScroll: true });
-        searchInput.select();
-      }
-    };
-    window.addEventListener("keydown", focusSearch);
-    return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -620,103 +521,16 @@ function DocsShellContent({
   return (
     <>
       <SearchHighlightStyle />
-      <AppHeader partnerRequest={partnerRequest} search={
-        <button className="navbar-search-trigger" type="button" ref={searchTriggerRef}
-          aria-label="Search all docs" aria-haspopup="dialog" onFocus={showSearch} onClick={showSearch}>
-          <Search aria-hidden="true" size={16} />
-          <span>Search all docs…</span><kbd aria-hidden="true">⌘K</kbd>
-        </button>
-      } />
-      <dialog className="docs-search-dialog" ref={searchDialogRef} aria-label="Search all documentation"
-        onCancel={(event) => { event.preventDefault(); closeSearch(); }}
-        onClick={(event) => { if (event.target === event.currentTarget) { const box = event.currentTarget.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeSearch(); } }}>
-        <div className="docs-search-dialog-heading"><strong>Search documentation</strong>
-          <button type="button" aria-label="Close search" onClick={closeSearch}><X aria-hidden="true" size={18} /></button>
-        </div>
-              <form className="guide-search" onSubmit={submitSearch} role="search">
-                <label>
-                  <span className="sr-only">Search all integration documentation</span>
-                  <Search aria-hidden="true" size={16} />
-                  <input
-                    aria-controls="guide-search-results"
-                    autoComplete="off"
-                    name="guide-search"
-                    onChange={(event) => {
-                      setSearch(event.target.value);
-                      setHighlightQuery("");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") {
-                        event.preventDefault();
-                        closeSearch();
-                        return;
-                      }
-                      if (event.key === "ArrowDown" && searchResults.length) {
-                        event.preventDefault();
-                        searchResultRefs.current[0]?.focus();
-                      }
-                    }}
-                    placeholder="Search all docs…"
-                    ref={searchInputRef}
-                    type="search"
-                    value={search}
-                  />
-                  <kbd aria-hidden="true">⌘K</kbd>
-                </label>
-                {deferredSearch ? (
-                  <div className="search-results" id="guide-search-results">
-                    <p aria-live="polite">
-                      {matchingSearchResults.length} {matchingSearchResults.length === 1 ? "section" : "sections"} found across all guides
-                      {matchingSearchResults.length > searchResults.length
-                        ? ` · showing first ${searchResults.length}`
-                        : ""}
-                    </p>
-                    {searchResults.length ? (
-                      <ul>
-                        {searchResults.map((result, resultIndex) => {
-                          return (
-                            <li key={`${result.route}#${result.anchor}`}>
-                              <a
-                                aria-label={`${result.title}, ${result.guideLabel}`}
-                                href={createPartnerDocumentationHref(
-                                  result.route,
-                                  partnerRequest,
-                                  result.anchor,
-                                )}
-                                onClick={(event) => {
-                                  if (isModifiedClick(event)) return;
-                                  event.preventDefault();
-                                  openSearchResult(result);
-                                }}
-                                onKeyDown={(event) => navigateSearchResults(event, resultIndex)}
-                                ref={(element) => {
-                                  searchResultRefs.current[resultIndex] = element;
-                                }}
-                              >
-                                <span>{result.stepIndex + 1}</span>
-                                <span>
-                                  <strong><HighlightedText query={deferredSearch} text={result.title} /></strong>
-                                  <em>{result.guideLabel}</em>
-                                  <small>
-                                    <HighlightedText
-                                      query={deferredSearch}
-                                      text={getSearchExcerpt(result.searchText, deferredSearch)}
-                                    />
-                                  </small>
-                                </span>
-                              </a>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    ) : (
-                      <span className="search-empty">Try a field, endpoint, or lifecycle stage.</span>
-                    )}
-                  </div>
-                ) : null}
-                {!deferredSearch ? <p className="search-empty">Search across Swap, Advanced Orders, and Perps guides, code, and shared references.</p> : null}
-              </form>
-      </dialog>
+      <AppHeader
+        partnerRequest={partnerRequest}
+        search={(
+          <SiteSearch
+            onOpenResult={openSearchResult}
+            onQueryChange={() => setHighlightQuery("")}
+            partnerRequest={partnerRequest}
+          />
+        )}
+      />
       <main className="docs-shell" data-product={activeGuide.product}>
         <div className="docs-page">
           <div className="docs-layout">
