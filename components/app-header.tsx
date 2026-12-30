@@ -1,20 +1,32 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
+import { createPageHref, createPartnerDocumentationHref } from "@/features/partner-documentation/query-state";
 import type { PartnerDocumentationRequest } from "@/features/partner-documentation/partner-documentation";
 import { ExternalLink, Github, Globe, MessageCircle } from "lucide-react";
 
+import styles from "@/components/docs-layout.module.css";
+import { SiteMenu } from "@/components/site-menu";
+import { SiteSearch } from "@/components/site-search";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ORBS_SUPPORT_URL, SITE_REPOSITORY } from "@/lib/site";
+import type { GuideSearchEntry, GuideSummary } from "@/lib/guides";
+import { listSections } from "@/lib/sections";
+import { DEVELOPER_URL, ORBS_SUPPORT_URL, SITE_REPOSITORY, WEBSITE_URL } from "@/lib/site";
 
-export function AppHeader({ search, partnerRequest }: { search?: ReactNode; partnerRequest?: PartnerDocumentationRequest }) {
+interface AppHeaderProps {
+  activeGuide?: GuideSummary;
+  guides: readonly GuideSummary[];
+  onOpenResult?: (result: GuideSearchEntry, query: string) => void;
+  onQueryChange?: () => void;
+  partnerRequest?: PartnerDocumentationRequest;
+}
+
+export function AppHeader({ activeGuide, guides, onOpenResult, onQueryChange, partnerRequest }: AppHeaderProps) {
   const homeHref = createPartnerDocumentationHref("/", partnerRequest);
-  const developerUrl = "https://swap.orbs.network/dev?tab=twap";
+  const sections = listSections(guides);
   return (
-    <header className={`app-header${search ? " app-header-with-search" : ""}`}>
+    <header className="app-header">
       <Link
         aria-label="Orbs documentation home"
         className="app-logo-link"
@@ -29,11 +41,22 @@ export function AppHeader({ search, partnerRequest }: { search?: ReactNode; part
         />
         <span className="app-wordmark">Orbs</span>
       </Link>
-      {search}
+      <nav aria-label="Sections" className={styles.tabs}>
+        {sections.map(({ firstPage, id, title }) => (
+          <Link
+            aria-current={id === activeGuide?.section ? "true" : undefined}
+            href={createPageHref(firstPage, partnerRequest)}
+            key={id}
+          >
+            {title}
+          </Link>
+        ))}
+      </nav>
+      <SiteSearch onOpenResult={onOpenResult} onQueryChange={onQueryChange} partnerRequest={partnerRequest} />
       <div className="app-header-actions">
         <a
           className="playground-link"
-          href={developerUrl}
+          href={DEVELOPER_URL}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open developer link in a new tab"
@@ -54,7 +77,7 @@ export function AppHeader({ search, partnerRequest }: { search?: ReactNode; part
         <a
           aria-label="Open Orbs website in a new tab"
           className="website-nav-link"
-          href="https://www.orbs.com/"
+          href={WEBSITE_URL}
           rel="noopener noreferrer"
           target="_blank"
           title="Orbs website"
@@ -72,6 +95,7 @@ export function AppHeader({ search, partnerRequest }: { search?: ReactNode; part
           <MessageCircle aria-hidden="true" size={18} />
         </a>
         <ThemeToggle />
+        <SiteMenu activeGuide={activeGuide} guides={guides} partnerRequest={partnerRequest} sections={sections} />
       </div>
     </header>
   );

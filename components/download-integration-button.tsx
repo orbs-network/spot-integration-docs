@@ -2,22 +2,28 @@
 
 import { Download } from "lucide-react";
 import { useState } from "react";
-import type { IntegrationGuide } from "@/lib/guides";
+import type { IntegrationGuideSummary } from "@/lib/guides";
 import { INTEGRATIONS } from "@/lib/integrations";
 import type { PartnerDocumentationContext } from "@/features/partner-documentation/partner-documentation";
 
-export function DownloadIntegrationButton({guide, partnerConfig}: {guide: IntegrationGuide; partnerConfig?: PartnerDocumentationContext}) {
+async function fetchMarkdown(path: string): Promise<string> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path} is unavailable`);
+  return response.text();
+}
+
+export function DownloadIntegrationButton({guide, partnerConfig}: {guide: IntegrationGuideSummary; partnerConfig?: PartnerDocumentationContext}) {
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   if (INTEGRATIONS[guide.integration].isOverview || guide.product === "perps") return null;
   const download = async () => {
     setStatus("loading");
     try {
-      const [{buildIntegrationTypeScript}, response] = await Promise.all([
+      const [{buildIntegrationTypeScript}, guideMarkdown, sharedMarkdown] = await Promise.all([
         import("@/lib/integration-download"),
-        fetch(`/${guide.product}/shared.md`),
+        fetchMarkdown(`${guide.route}.md`),
+        fetchMarkdown(`/${guide.product}/shared.md`),
       ]);
-      if (!response.ok) throw new Error("Shared reference unavailable");
-      const sourceText = await buildIntegrationTypeScript(guide, await response.text(), window.location.href, partnerConfig);
+      const sourceText = await buildIntegrationTypeScript(guide, guideMarkdown, sharedMarkdown, window.location.href, partnerConfig);
       const url = URL.createObjectURL(new Blob([sourceText], {type: "text/plain;charset=utf-8"}));
       const anchor = document.createElement("a");
       anchor.href = url; anchor.download = `${guide.integration}-integration.${guide.integration === "advanced-orders-react" ? "tsx" : "ts"}`;

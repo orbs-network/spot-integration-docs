@@ -10,8 +10,9 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
 import { parseContentFile, splitPage } from "../lib/content.ts";
+import { createSlugger, resolveHash, slugify } from "../lib/headings.ts";
 import { getHeadingText, toPlainMarkdown } from "../lib/plain-markdown.ts";
-import { remarkDocsBlocks, remarkHeadingIds, slugify } from "../lib/markdown-plugins.ts";
+import { remarkDocsBlocks, remarkHeadingIds } from "../lib/markdown-plugins.ts";
 import { convertPage } from "./import-gitbook.mjs";
 
 const root = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
@@ -151,13 +152,22 @@ for (const [fields, message] of [
 ]) assert.throws(() => parseContentFile(page(fields)), message);
 assert.throws(() => parseContentFile("# Page"), /must start with frontmatter/);
 
+const pageBody =
+  "Intro\n\n## One & two\n\n```md\n## Not a step\n```\n\n### Detail\n\n## Three\nText\n\n### Detail";
 assert.deepEqual(
-  splitPage("# `SDK` page\n\nIntro\n\n## One & two\n\n```md\n## Not a step\n```\n\n### Detail\n\n## Three\nText\n"),
+  splitPage(`# \`SDK\` page\n\n${pageBody}\n`),
   {
+    body: pageBody,
+    headings: [
+      { depth: 2, id: "one-two", title: "One & two" },
+      { depth: 3, id: "detail", title: "Detail" },
+      { depth: 2, id: "three", title: "Three" },
+      { depth: 3, id: "detail-1", title: "Detail" },
+    ],
     intro: "Intro",
     steps: [
       { content: "```md\n## Not a step\n```\n\n### Detail", id: "one-two", title: "One & two" },
-      { content: "Text", id: "three", title: "Three" },
+      { content: "Text\n\n### Detail", id: "three", title: "Three" },
     ],
     title: "SDK page",
   },
@@ -167,6 +177,28 @@ for (const [markdown, message] of [
   ["# Page\n\n# Other", /single H1/],
   ["# Page\n\n## Empty\n\n## Next\n\nText", /"Empty" has no content/],
 ]) assert.throws(() => splitPage(markdown), message);
+
+// The page and its renderer number repeated headings the same way, and old links still resolve.
+assert.deepEqual(
+  ["Fees", "Fees 1", "Fees", "constructor"].map(createSlugger()),
+  ["fees", "fees-1", "fees-2", "constructor"],
+);
+const { headings } = splitPage(`# Page\n\n${pageBody}`);
+assert.deepEqual(
+  render(pageBody).children.flatMap((node) => node.type === "heading" ? [node.data.hProperties.id] : []),
+  headings.map(({ id }) => id),
+);
+for (const [hash, id] of [
+  ["one-two", "one-two"],
+  ["detail-1", "detail-1"],
+  ["one-two--detail", "detail"],
+  ["three--detail", "detail-1"],
+  ["three--gone", "three"],
+  ["old", "three"],
+  ["old--detail", "detail-1"],
+  ["gone", undefined],
+  ["constructor", undefined],
+]) assert.equal(resolveHash(hash, headings, { old: "three" }), id, hash);
 
 const contentDirectory = path.join(root, "content");
 const files = fs.readdirSync(contentDirectory, { recursive: true })

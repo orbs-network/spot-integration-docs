@@ -4,6 +4,7 @@ import {
   parsePartnerDocumentationQuery,
   type PartnerDocumentationRequest,
 } from "@/features/partner-documentation/partner-documentation";
+import type { ProductId } from "@/lib/integrations";
 
 const PARTNER_QUERY_KEYS = new Set(["chainId", "partner"]);
 
@@ -19,7 +20,7 @@ const serializePartnerDocumentation = createSerializer(
 export function createPartnerDocumentationHref(
   route: string,
   request?: PartnerDocumentationRequest,
-  stepId?: string,
+  anchor?: string,
 ): string {
   const href = request
     ? serializePartnerDocumentation(route, {
@@ -27,7 +28,15 @@ export function createPartnerDocumentationHref(
         partner: request.partner,
       })
     : route;
-  return `${href}${stepId ? `#${stepId}` : ""}`;
+  return `${href}${anchor ? `#${anchor}` : ""}`;
+}
+
+/** Links to a page, keeping the partner where it applies. Perps has its own lanes. */
+export function createPageHref(
+  { product, route }: { product?: ProductId; route: string },
+  request?: PartnerDocumentationRequest,
+): string {
+  return createPartnerDocumentationHref(route, product === "perps" ? undefined : request);
 }
 
 /**

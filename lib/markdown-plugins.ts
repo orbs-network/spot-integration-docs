@@ -3,6 +3,8 @@ import type { ContainerDirective, LeafDirective, TextDirective } from "mdast-uti
 import { toString } from "mdast-util-to-string";
 import { SKIP, visit } from "unist-util-visit";
 
+import { createSlugger } from "./headings.ts";
+
 export const CALLOUT_LABELS = {
   danger: "Danger",
   info: "Note",
@@ -24,13 +26,6 @@ type ElementData = {
   hName?: string;
   hProperties?: Record<string, string | number | undefined>;
 };
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 function setElement(node: Nodes, element: ElementData): void {
   node.data = { ...node.data, ...element } as typeof node.data;
@@ -185,12 +180,12 @@ export function remarkDocsBlocks() {
   };
 }
 
-/** Gives every heading an ID, prefixed when the page is split into sections. */
-export function remarkHeadingIds({ sectionId }: { sectionId?: string } = {}) {
+/** Gives every heading the same ID that `splitPage` lists for it. */
+export function remarkHeadingIds() {
   return (tree: Root): void => {
+    const createId = createSlugger();
     visit(tree, "heading", (node: Heading) => {
-      const slug = slugify(toString(node));
-      setElement(node, { hProperties: { id: sectionId ? `${sectionId}--${slug}` : slug } });
+      setElement(node, { hProperties: { id: createId(toString(node)) } });
     });
   };
 }
