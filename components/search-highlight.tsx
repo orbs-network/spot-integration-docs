@@ -55,6 +55,11 @@ function findMatches(root: HTMLElement, query: string): Range[] {
   return ranges;
 }
 
+function isAtOrAfter(element: Element, heading: Element): boolean {
+  return heading.contains(element)
+    || Boolean(heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
 /**
  * Marks a search query inside rendered content without changing the content
  * itself, so pages can stay static. Browsers without the CSS Custom Highlight
@@ -63,7 +68,7 @@ function findMatches(root: HTMLElement, query: string): Range[] {
 export function useSearchHighlight(
   contentRef: RefObject<HTMLElement | null>,
   query: string,
-  { scroll, scope }: { scroll: boolean; scope: string },
+  { anchor, scope }: { anchor?: string; scope: string },
 ): void {
   useEffect(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -73,10 +78,16 @@ export function useSearchHighlight(
       if (!contentRef.current) return;
       const matches = findMatches(contentRef.current, normalizedQuery);
       if ("highlights" in CSS) CSS.highlights.set(HIGHLIGHT_NAME, new Highlight(...matches));
-      const firstMatch = matches[0]?.startContainer.parentElement;
+      const heading = anchor ? document.getElementById(anchor) : null;
+      const firstMatch = matches
+        .map((match) => match.startContainer.parentElement)
+        .find((element) => !heading || (element && isAtOrAfter(element, heading)));
       if (!firstMatch) return;
-      openContainingTabs(firstMatch);
-      if (!scroll) return;
+      if (heading) {
+        // The page scrolls to the heading itself; only make sure its match is visible.
+        openContainingTabs(firstMatch);
+        return;
+      }
       scrollToContent(firstMatch, {
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
@@ -89,5 +100,5 @@ export function useSearchHighlight(
       window.cancelAnimationFrame(frame);
       if ("highlights" in CSS) CSS.highlights.delete(HIGHLIGHT_NAME);
     };
-  }, [contentRef, query, scope, scroll]);
+  }, [anchor, contentRef, query, scope]);
 }

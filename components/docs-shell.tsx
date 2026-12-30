@@ -620,8 +620,8 @@ function DocsShellContent({
   }, [activeGuide.id, activeStep.id, hash]);
 
   useSearchHighlight(contentRef, highlightQuery, {
+    anchor: hash.includes("--") ? hash : undefined,
     scope: activeStep.id,
-    scroll: !hash.includes("--"),
   });
 
   return (

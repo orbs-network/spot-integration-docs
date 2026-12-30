@@ -1,7 +1,7 @@
 import { CALLOUT_LABELS, isCalloutType } from "./markdown-plugins.ts";
 
 const FENCE_PATTERN = /^\s*(`{3,}|~{3,})(.*)$/;
-const BLOCK_PATTERN = /^\s*:{3,}\s*([a-z]*)\s*(?:\{(.*)\})?\s*$/;
+const BLOCK_PATTERN = /^ {0,3}:{3,}\s*([a-z]*)\s*(?:\{(.*)\})?\s*$/;
 
 function readAttribute(attributes: string | undefined, name: string): string | undefined {
   return attributes?.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];

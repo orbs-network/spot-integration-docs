@@ -81,6 +81,8 @@ assert.equal(
     "```md", ":::callout", "```"].join("\n"),
 );
 
+assert.equal(toPlainMarkdown("Text\n\n    :::callout\n"), "Text\n\n    :::callout\n");
+
 // GitBook pages convert to the same blocks.
 const gitBookPages = new Map([["guides/other.md", "# Other\n\n## Upgrading from 2.1.x"]]);
 assert.equal(
