@@ -62,7 +62,8 @@ Trades can execute at different prices, and an order can end partly filled. Canc
 ## Intervals and limits
 
 - **Interval.** Each trade can happen once, at any time within its interval, so it is a window and not an exact time. In the signed order this is `epoch`, in seconds.
-- **Optional limit.** Without a limit, each trade must stay within the signed slippage of the oracle price at that moment. With one, a trade also needs the minimum output you set, so a schedule may only partly fill before the deadline.
+- **Trade size.** In the signed order, `input.amount` is one trade and `input.maxAmount` is the total. The number of trades is the total divided by one trade, rounded down.
+- **Optional limit.** Without a limit, each trade must stay within the signed slippage of the oracle price at that moment. With one, a trade also needs the minimum output you set, so a schedule may only partly fill before the deadline. A trade whose price is not available in its interval is skipped.
 - **Minimum trade size.** `minTradeSizeUsd` applies to each trade, not to the total. See [Minimum trade size](/dspot#minimum-trade-size).
 
 The SDK order form adds its own limits. They are form rules, not protocol limits:
@@ -73,6 +74,76 @@ The SDK order form adds its own limits. They are form rules, not protocol limits
 | Longest order duration | 60 days |
 | Most trades | Total input value in USD divided by `minTradeSizeUsd` |
 | Shortest duration | Long enough for every scheduled trade: `(trades - 1) × interval` |
+
+Change `tradeInterval` in the preview above to 4 minutes, and `preview.errors.primary` reports the five-minute minimum.
+
+## Code sample
+
+With the React SDK, set `orderType={OrderType.TWAP}` on `AdvancedOrdersProvider`. The form then reads the number of trades from `useTrades()` and the interval from `useFillDelay()`. With the TypeScript SDK, pass both to `calculateOrder()`; this example is a recurring buy, once a day for ten days.
+
+::::tabs
+:::tab{title="React SDK"}
+```tsx title="twap-settings.tsx"
+import { TimeUnit, useFillDelay, useTrades } from "@orbs-network/spot-react";
+
+export function TwapSettings() {
+  const trades = useTrades();
+  const interval = useFillDelay();
+
+  return (
+    <fieldset>
+      <legend>Schedule</legend>
+      <label>
+        Number of trades
+        <input type="number" min={1} max={trades.maxTrades} value={trades.totalTrades}
+          onChange={(event) => trades.onChange(Number(event.target.value))} />
+      </label>
+      <label>
+        Time between trades
+        <input type="number" min={0} value={interval.fillDelay.value ?? ""}
+          onChange={(event) => interval.onInputChange(event.target.value)} />
+      </label>
+      <select aria-label="Unit" value={interval.fillDelay.unit}
+        onChange={(event) => interval.onUnitSelect(Number(event.target.value) as TimeUnit)}>
+        <option value={TimeUnit.Minutes}>Minutes</option>
+        <option value={TimeUnit.Hours}>Hours</option>
+        <option value={TimeUnit.Days}>Days</option>
+      </select>
+    </fieldset>
+  );
+}
+```
+:::
+
+:::tab{title="TypeScript SDK"}
+```ts title="recurring-buy.ts"
+import { calculateOrder, OrderType, TimeUnit } from "@orbs-network/spot-ui";
+
+const form = calculateOrder({
+  orderType: OrderType.TWAP,
+  inputTokenDecimals: inputToken.decimals,
+  outputTokenDecimals: outputToken.decimals,
+  quotedOutputAmountRaw, // for the full input amount
+  inputTokenUsdPrice,
+  outputTokenUsdPrice,
+  minTradeSizeUsd: 10,
+  priceProtectionPercent: 3,
+  inputBalanceRaw,
+  userInput: {
+    inputAmountUi,
+    isMarketOrder: true,
+    tradeCount: 10,
+    tradeInterval: { value: 1, unit: TimeUnit.Days },
+    orderDuration: { value: 10, unit: TimeUnit.Days },
+  },
+});
+
+console.log(form.trades.totalTrades, form.trades.inputAmountPerTrade.ui);
+```
+:::
+::::
+
+The SDK keeps the number of trades the user chose when the amount changes. If it rises above the new `maxTrades`, show the error (`trades.error` in React, `form.errors.trades` in TypeScript) and keep submission disabled. Add the optional limit price with `useLimitPrice()`, or with `isMarketOrder: false` and `limitPriceUi`.
 
 ## Next steps
 
