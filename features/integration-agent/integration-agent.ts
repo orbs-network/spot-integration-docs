@@ -1,4 +1,5 @@
-import type { Guide, GuideId } from "@/lib/guides";
+import type { IntegrationGuide } from "@/lib/guides";
+import type { IntegrationId } from "@/lib/integrations";
 
 interface IntegrationPromptDefinition {
   goal: string;
@@ -8,7 +9,7 @@ interface IntegrationPromptDefinition {
 }
 
 export interface IntegrationAgentPromptParams {
-  guide: Pick<Guide, "id" | "title" | "route">;
+  guide: Pick<IntegrationGuide, "integration" | "route">;
   /** Documentation origin for the active local or public site. */
   siteUrl: string | URL;
   /** Already validated documentation context; protocol addresses stay in config. */
@@ -72,16 +73,16 @@ const PROMPTS = {
     implementation:
       "New integrations use global as the backend partner ID and existing integrations preserve their confirmed routing ID for REST routing, WebSocket subscriptions, and signing on the selected chain. Create a Perps DEX ID at https://launch.orbs.network/ and send it as the normalized referral code. Check registration and the trading wallet’s existing link. For an unlinked wallet, obtain owner consent, wallet-sign LinkReferralCode, and POST the signed code to /api/v1/referrals/link. Preserve existing links and verify matching attribution before opening orders. Implement server-side account signing and sessions, collateral deposit/withdrawal flows, order controls, positions/history, and live updates with reconnect and reconciliation. Preserve exact decimal order prices and sign their 1e18 values; keep quantity, collateral, and legacy price scales distinct. Retain each order's requestId for controlled retry/replay, reconcile unknown outcomes before new intents, and deduplicate WebSocket fillId against REST trade id. Keep account signing secrets on the server. Distinguish order admission, execution, account credit, and wallet payout. Verify the selected chain, contracts, markets, and trading rules from the API. Follow this API guide without adding a Spot SDK or Spot partner configuration.",
   },
-} as const satisfies Record<GuideId, IntegrationPromptDefinition>;
+} as const satisfies Record<IntegrationId, IntegrationPromptDefinition>;
 
 export function getIntegrationAgentReferencePaths(
-  guideId: GuideId,
+  integration: IntegrationId,
   referencesMode: "linked" | "embedded" = "linked",
 ): readonly string[] {
-  if (guideId === "advanced-orders-shared" && referencesMode === "embedded") {
+  if (integration === "advanced-orders-shared" && referencesMode === "embedded") {
     return ["/advanced-orders/shared"];
   }
-  return PROMPTS[guideId].references;
+  return PROMPTS[integration].references;
 }
 
 /** A shareable document URL; only the selected integration context is included. */
@@ -90,7 +91,7 @@ export function buildIntegrationInstructionsUrl({
   siteUrl,
   partnerConfig,
 }: {
-  guide: Pick<Guide, "id" | "route">;
+  guide: Pick<IntegrationGuide, "integration" | "route">;
   siteUrl: string | URL;
   partnerConfig?: IntegrationAgentPromptParams["partnerConfig"];
 }): string {
@@ -98,7 +99,7 @@ export function buildIntegrationInstructionsUrl({
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error("The documentation site must use an HTTP or HTTPS URL");
   }
-  if (guide.id !== "perps-api" && partnerConfig) {
+  if (guide.integration !== "perps-api" && partnerConfig) {
     url.searchParams.set("partner", partnerConfig.requestedPartner ?? partnerConfig.partner);
     if (partnerConfig.chainId !== undefined) {
       url.searchParams.set("chainId", String(partnerConfig.chainId));
@@ -122,13 +123,13 @@ export function buildIntegrationAgentPrompt({
   siteUrl,
   partnerConfig,
 }: IntegrationAgentPromptParams, referencesMode: "linked" | "embedded" = "linked"): string {
-  const definition: IntegrationPromptDefinition = PROMPTS[guide.id];
+  const definition: IntegrationPromptDefinition = PROMPTS[guide.integration];
   const references = referencesMode === "embedded"
-    ? guide.id === "advanced-orders-shared"
+    ? guide.integration === "advanced-orders-shared"
       ? "The shared overview is included below. Read it, then choose exactly one of the scoped handoff links under ‘Choose an integration method’. Fetch only that method's handoff for its complete implementation guide and code examples. Source URLs are citations; do not fetch material already included in this document again."
       : "The complete Markdown references and code examples are included below. Read that material before coding. Source URLs are citations; do not fetch those guides again."
     : `Read this scoped handoff for the implementation guide and complete reference code: ${buildIntegrationInstructionsUrl({ guide, siteUrl, partnerConfig })}`;
-  const context = guide.id === "perps-api"
+  const context = guide.integration === "perps-api"
     ? undefined
     : partnerConfig
       ? `Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner ?? partnerConfig.partner)}${partnerConfig.chainId === undefined ? "" : `, chainId ${partnerConfig.chainId}`}. Use this scope, fetch its trusted protocol configuration, and confirm support; the selection does not prove activation.`
@@ -140,10 +141,10 @@ export function buildIntegrationAgentPrompt({
     sdkInstructions(definition.skill),
     context,
     definition.implementation,
-    guide.id === "swap" || guide.id === "swap-shared"
+    guide.integration === "swap" || guide.integration === "swap-shared"
       ? "After wrapping and approval, refresh a stale quote at the resolved fixed spend. Require fresh review for a lower minimum. Check the exact prepared quote before signing and the signed deadline before posting. Persist the attempt before POST and reconcile its original signature on the captured chain after a timeout or reload. If the app already imports these client APIs from spot-react, keep that package. The swap skill is bundled with its spot-ui dependency, so resolve that dependency's node_modules/@orbs-network/spot-ui/dist/integration-skills/spot-swap-integration/SKILL.md and matching manifest.json.sdkVersion without adding a separate core dependency."
       : undefined,
-    guide.id === "swap" || guide.id === "swap-shared"
+    guide.integration === "swap" || guide.integration === "swap-shared"
       ? "If an existing @orbs-network/liquidity-hub-sdk swap path is present, also read node_modules/@orbs-network/spot-ui/dist/integration-skills/liquidity-hub-to-spot-swap-migration/SKILL.md and verify its manifest.json.sdkVersion against the resolved core package. React hosts use the same core dependency. If that bundle is absent, use https://github.com/orbs-network/spot-ui/tree/master/skills/liquidity-hub-to-spot-swap-migration checked against the installed release. Migrate allowances, signing, submission, and settlement together. Preserve staged wallet actions, resolved DEX slippage, and recovery for pending legacy attempts using their original protocol identity."
       : undefined,
     "Implement the integration, run the relevant local checks and mocked failure/recovery cases, then summarize the changes and any remaining setup. Leave deployment and live signatures, transactions, and trades for me.",

@@ -15,17 +15,17 @@ import {
   REFERENCE_EXAMPLES,
   type ReferenceExample,
 } from "@/lib/reference-examples";
-import type { GuideId } from "@/lib/guides";
+import type { IntegrationId } from "@/lib/integrations";
 import {
   personalizeReferenceExample,
   type PartnerDocumentationContext,
 } from "@/features/partner-documentation/partner-documentation";
 
 function getReferenceExample(
-  guideId: GuideId,
+  integration: IntegrationId,
   stepId: string,
 ): ReferenceExample | undefined {
-  const key = `${guideId}:${stepId}` as keyof typeof REFERENCE_EXAMPLES;
+  const key = `${integration}:${stepId}` as keyof typeof REFERENCE_EXAMPLES;
   const example: ReferenceExample | undefined = REFERENCE_EXAMPLES[key];
   if (!example || example.format !== "request-response") {
     return example;
@@ -38,22 +38,22 @@ function getReferenceExample(
 }
 
 export function InteractiveReference({
-  guideId,
+  integration,
   partnerConfig,
   stepId,
 }: {
-  guideId: GuideId;
+  integration: IntegrationId;
   partnerConfig?: PartnerDocumentationContext;
   stepId: string;
 }) {
-  const referenceKey = `${guideId}:${stepId}`;
-  const example = getReferenceExample(guideId, stepId);
+  const referenceKey = `${integration}:${stepId}`;
+  const example = getReferenceExample(integration, stepId);
   const displayedExample = useMemo(
     () =>
       example && partnerConfig
-        ? personalizeReferenceExample(guideId, example, partnerConfig)
+        ? personalizeReferenceExample(integration, example, partnerConfig)
         : example,
-    [example, guideId, partnerConfig],
+    [example, integration, partnerConfig],
   );
 
   if (!displayedExample) return null;

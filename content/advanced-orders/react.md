@@ -1,3 +1,46 @@
+---
+navTitle: React SDK
+description: "Connect your app to a provider and focused React hooks"
+section: dspot
+group: Advanced Orders
+order: 40
+updated: 2026-12-14
+integration: advanced-orders-react
+hashAliases:
+  quickstart: integration-setup
+  callbacks: show-execution-progress
+  history: order-history-and-cancellation
+  install: integration-setup
+  install-the-react-package: integration-setup
+  install-the-react-packages: integration-setup
+  integration-model: configure-advancedordersprovider
+  lifecycle-and-reset: show-execution-progress
+  order-history: order-history-and-cancellation
+  order-history-details-fills-and-cancellation: order-history-and-cancellation
+  overview: integration-setup
+  prerequisites: integration-setup
+  package-guardrails-and-escape-hatches: order-history-and-cancellation
+  advanced-orders-provider: configure-advancedordersprovider
+  configure-spotprovider: configure-advancedordersprovider
+  connect-spotprovider: configure-advancedordersprovider
+  connect-your-app-data: configure-advancedordersprovider
+  adapt-wallet-interactions: implement-wallet-interactions
+  provider: configure-advancedordersprovider
+  submit: submit-and-track-execution
+  submit-and-show-progress: submit-and-track-execution
+  submit-modal-and-lifecycle: submit-and-track-execution
+  build-the-form-with-usespot: build-with-focused-hooks
+  wallet: implement-wallet-interactions
+  install-the-react-sdk: integration-setup
+  check-provider-inputs: configure-advancedordersprovider
+  add-schedule-and-trigger-controls: build-with-focused-hooks
+  assemble-the-order-form: build-with-focused-hooks
+  build-the-review-screen: submit-and-track-execution
+  handle-completion-and-retry: show-execution-progress
+  show-order-details-and-cancel: order-history-and-cancellation
+  end-to-end-acceptance-run: integration-checklist
+---
+
 # Advanced Orders · React SDK
 
 Add scheduled or price-based trades to an existing **React app**. `@orbs-network/spot-react` supplies state and hooks; you build the controls and connect your wallet and market data. It uses the Orbs Spot protocol.

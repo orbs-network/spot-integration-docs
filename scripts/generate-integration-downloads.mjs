@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { loadGuides } from "../lib/guides.ts";
+import { INTEGRATIONS } from "../lib/integrations.ts";
 import { REFERENCE_EXAMPLES } from "../lib/reference-examples.ts";
 
 // Build-time only: keep the TypeScript compiler out of the browser download.
@@ -11,19 +12,19 @@ function snippets(guide) {
     .map((m, index) => ({ name: m[2] ?? `${step.id}-${index}.ts`, code: m[3] })));
 }
 function filesFor(guide) {
-  if (guide.id === 'advanced-orders-react') return snippets(guide);
-  if (guide.id === 'advanced-orders-sdk') {
+  if (guide.integration === 'advanced-orders-react') return snippets(guide);
+  if (guide.integration === 'advanced-orders-sdk') {
     const blocks = snippets(guide);
     return [{ name: 'advanced-orders-sdk.ts', code: blocks.map(file => file.code).join('\n\n') }];
   }
   const files = guide.steps.flatMap(step => {
-    const example = REFERENCE_EXAMPLES[`${guide.id}:${step.id}`];
+    const example = REFERENCE_EXAMPLES[`${guide.integration}:${step.id}`];
     return (example?.files ?? []).filter(f => ['typescript', 'ts'].includes(f.language) && !f.kind);
   });
   const unique = new Map();
   for (const file of files) {
     if (unique.has(file.name) && unique.get(file.name).code !== file.code) {
-      throw new Error(`Conflicting canonical source: ${guide.id}/${file.name}`);
+      throw new Error(`Conflicting canonical source: ${guide.integration}/${file.name}`);
     }
     unique.set(file.name, file);
   }
@@ -124,8 +125,8 @@ function bundle(files, isReact) {
   return [(isReact ? '"use client";\n' : ''), ...imports, '', ...body].join('\n');
 }
 const output = {};
-for (const guide of loadGuides().filter(g => !g.id.endsWith('-shared') && g.product !== 'perps')) {
-  output[guide.id] = bundle(filesFor(guide), guide.id === 'advanced-orders-react');
+for (const guide of loadGuides().filter(g => g.integration && !INTEGRATIONS[g.integration].isOverview && g.product !== 'perps')) {
+  output[guide.integration] = bundle(filesFor(guide), guide.integration === 'advanced-orders-react');
 }
 const filename = path.join(import.meta.dirname, '../lib/generated-integration-sources.json');
 const serialized = JSON.stringify(output, null, 2) + '\n';

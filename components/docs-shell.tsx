@@ -48,12 +48,13 @@ import {
 } from "@/features/partner-documentation/partner-documentation";
 import type {
   Guide,
-  GuideId,
   GuideSearchEntry,
   GuideStep,
   GuideSummary,
 } from "@/lib/guides";
+import { INTEGRATIONS, type IntegrationId } from "@/lib/integrations";
 import { hasReferenceExample } from "@/lib/reference-keys";
+import { groupPages, SECTIONS } from "@/lib/sections";
 import { SPOT_INTEGRATION_SKILLS } from "@/lib/site";
 
 const InteractiveReference = dynamic(() =>
@@ -72,13 +73,13 @@ const InteractiveReference = dynamic(() =>
 const LOCATION_EVENT = "spot-docs-location-change";
 
 const RESOURCES: Record<
-  GuideId,
+  IntegrationId,
   { primaryHref: string; primaryLabel: string; sourceHref: string }
 > = {
   "perps-api": {
     primaryHref: "/perps/api.md",
     primaryLabel: "Open Markdown Reference",
-    sourceHref: "https://github.com/orbs-network/spot-integration-docs/blob/main/content/perps-api.md",
+    sourceHref: "https://github.com/orbs-network/spot-integration-docs/blob/main/content/perps/api.md",
   },
   "swap-shared": {
     primaryHref: "https://orbs-spot.vercel.app/?devMode=true",
@@ -115,6 +116,10 @@ const RESOURCES: Record<
       "https://github.com/orbs-network/spot-ui/tree/master/packages/spot-react",
   },
 };
+
+function isOverview({ integration }: Pick<Guide, "integration">): boolean {
+  return integration !== undefined && INTEGRATIONS[integration].isOverview;
+}
 
 function createInteractiveExampleHref(
   href: string,
@@ -180,22 +185,22 @@ function getSearchExcerpt(
 }
 
 function GuideVariant({
-  activeGuideId,
+  activeRoute,
   children,
   guide,
   partnerRequest,
 }: {
-  activeGuideId: GuideId;
+  activeRoute: string;
   children: ReactNode;
   guide: GuideSummary;
   partnerRequest?: PartnerDocumentationRequest;
 }) {
-  if (guide.id === activeGuideId) {
+  if (guide.route === activeRoute) {
     return (
       <details className="guide-variant" open>
         <summary aria-current="page" className="variant-link variant-link-active">
           <span aria-hidden="true" className="variant-link-marker" />
-          <span>{guide.variantLabel}</span>
+          <span>{guide.navTitle}</span>
           <ChevronDown aria-hidden="true" className="variant-chevron" size={14} />
         </summary>
         <div className="guide-variant-steps">{children}</div>
@@ -206,14 +211,33 @@ function GuideVariant({
   return (
     <div className="guide-variant">
       <Link
-        className={`variant-link${guide.id.endsWith("-shared") ? " variant-link-reference" : ""}`}
+        className={`variant-link${isOverview(guide) ? " variant-link-reference" : ""}`}
         href={createPartnerDocumentationHref(guide.route, guide.product === "perps" ? undefined : partnerRequest)}
       >
         <span aria-hidden="true" className="variant-link-marker" />
-        <span>{guide.variantLabel}</span>
+        <span>{guide.navTitle}</span>
       </Link>
     </div>
   );
+}
+
+function GroupSkills({ pages }: { pages: readonly GuideSummary[] }) {
+  const product = pages.find((page) => page.product)?.product;
+  if (!product || product === "perps") return null;
+
+  return SPOT_INTEGRATION_SKILLS[product].map((skill) => (
+    <a
+      className="variant-link"
+      href={skill.href}
+      key={skill.href}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <span aria-hidden="true" className="variant-link-marker" />
+      <span>{skill.title}</span>
+      <ExternalLink aria-hidden="true" size={12} />
+    </a>
+  ));
 }
 
 function GuideNavigation({
@@ -227,93 +251,63 @@ function GuideNavigation({
   guides: GuideSummary[];
   partnerRequest?: PartnerDocumentationRequest;
 }) {
-  const products = [
-    {
-      description: "Spot quotes and swap execution",
-      id: "swap" as const,
-      label: "Swap",
-    },
-    {
-      description: "Scheduled and conditional orders",
-      id: "advanced-orders" as const,
-      label: "Advanced Orders",
-    },
-  ];
-
   return (
     <nav aria-label="Integration guides" className="guide-tree">
-      <CategoryAccordion
-        className="guide-category"
-        selected={activeGuide.product !== "perps"}
-        title="Spot"
-      >
-        <div className="guide-category-products">
-          {products.map((product) => {
-            const activeProduct = activeGuide.product === product.id;
-            const variants = guides.filter((guide) => guide.product === product.id);
+      {SECTIONS.map((section) => {
+        const groups = groupPages(guides, section.id);
+        if (!groups.length) return null;
 
-            return (
-              <details
-                aria-label={`${product.label} integration methods`}
-                className={`guide-product${activeProduct ? " guide-product-active" : ""}`}
-                data-product={product.id}
-                key={`${product.id}:${activeGuide.product}`}
-                open={activeProduct}
-              >
-                <summary className="guide-product-toggle">
-                  <span className="guide-product-heading">
-                    <strong>{product.label}</strong>
-                    <span>{product.description}</span>
-                  </span>
-                  <ChevronDown aria-hidden="true" className="guide-product-chevron" size={15} />
-                </summary>
-                <div className="variant-list">
-                  {variants.map((guide) => (
-                    <GuideVariant activeGuideId={activeGuide.id} guide={guide} key={guide.id} partnerRequest={partnerRequest}>
-                      {children}
-                    </GuideVariant>
-                  ))}
-                  {SPOT_INTEGRATION_SKILLS[product.id].map((skill) => (
-                    <a
-                      className="variant-link"
-                      href={skill.href}
-                      key={skill.href}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <span aria-hidden="true" className="variant-link-marker" />
-                      <span>{skill.title}</span>
-                      <ExternalLink aria-hidden="true" size={12} />
-                    </a>
-                  ))}
-                </div>
-              </details>
-            );
-          })}
+        return (
           <CategoryAccordion
-            className="guide-private-orders"
-            defaultOpen={false}
-            headingLevel={3}
-            title="Private and Sealed Orders"
+            className="guide-category"
+            key={section.id}
+            selected={activeGuide.section === section.id}
+            title={section.title}
           >
-            <p className="category-contact-copy">
-              Contact the Orbs team for access and integration guidance for
-              Private and Sealed Orders.
-            </p>
+            <div className="guide-category-products">
+              {groups.map((group) => {
+                const isActive = group.pages.some((page) => page.route === activeGuide.route);
+
+                return (
+                  <details
+                    aria-label={`${group.title} pages`}
+                    className={`guide-product${isActive ? " guide-product-active" : ""}`}
+                    data-product={group.pages[0]?.product}
+                    key={`${group.title}:${isActive}`}
+                    open={isActive}
+                  >
+                    <summary className="guide-product-toggle">
+                      <span className="guide-product-heading"><strong>{group.title}</strong></span>
+                      <ChevronDown aria-hidden="true" className="guide-product-chevron" size={15} />
+                    </summary>
+                    <div className="variant-list">
+                      {group.pages.map((guide) => (
+                        <GuideVariant activeRoute={activeGuide.route} guide={guide} key={guide.route} partnerRequest={partnerRequest}>
+                          {children}
+                        </GuideVariant>
+                      ))}
+                      <GroupSkills pages={group.pages} />
+                    </div>
+                  </details>
+                );
+              })}
+              {section.id === "dspot" ? (
+                <CategoryAccordion
+                  className="guide-private-orders"
+                  defaultOpen={false}
+                  headingLevel={3}
+                  title="Private and Sealed Orders"
+                >
+                  <p className="category-contact-copy">
+                    Contact the Orbs team for access and integration guidance for
+                    Private and Sealed Orders.
+                  </p>
+                </CategoryAccordion>
+              ) : null}
+            </div>
           </CategoryAccordion>
-        </div>
-      </CategoryAccordion>
-      <div data-product="perps">
-        <CategoryAccordion className="guide-category" selected={activeGuide.product === "perps"} title="Perps">
-          <div className="variant-list">
-            {guides.filter((guide) => guide.product === "perps").map((guide) => (
-              <GuideVariant activeGuideId={activeGuide.id} guide={guide} key={guide.id}>
-                {children}
-              </GuideVariant>
-            ))}
-          </div>
-        </CategoryAccordion>
-      </div>
+        );
+      })}
     </nav>
   );
 }
@@ -457,7 +451,7 @@ function DocsShellContent({
   partnerDocumentation: PartnerDocumentationState;
 }) {
   const router = useRouter();
-  const sectionLabel = activeGuide.id.endsWith("-shared") ? "Section" : "Step";
+  const sectionLabel = isOverview(activeGuide) ? "Section" : "Step";
   const hash = useSyncExternalStore(
     subscribeToLocation,
     getHashSnapshot,
@@ -497,10 +491,9 @@ function DocsShellContent({
   const [search, setSearch] = useState("");
   const [highlightQuery, setHighlightQuery] = useState("");
   const deferredSearch = useDeferredValue(search.trim().toLowerCase());
-  const rawIntroduction = `${activeGuide.intro}\n\n${activeGuide.introReference}`.trim();
-  const introduction = partnerConfig
-    ? personalizeDocumentationMarkdown(rawIntroduction, partnerConfig)
-    : rawIntroduction;
+    const introduction = partnerConfig
+    ? personalizeDocumentationMarkdown(activeGuide.intro, partnerConfig)
+    : activeGuide.intro;
   const activeStepContent = partnerConfig
     ? personalizeDocumentationMarkdown(activeStep.content, partnerConfig)
     : activeStep.content;
@@ -513,17 +506,17 @@ function DocsShellContent({
         })
     : [];
   const searchResults = matchingSearchResults.slice(0, 10);
-  const resources = RESOURCES[activeGuide.id];
-  const interactiveExampleHref = createInteractiveExampleHref(
+  const resources = activeGuide.integration && RESOURCES[activeGuide.integration];
+  const interactiveExampleHref = resources && createInteractiveExampleHref(
     resources.primaryHref,
     partnerDocumentation.kind === "ready"
       ? partnerDocumentation.request
       : undefined,
   );
-  const hasInteractiveReference = hasReferenceExample(
-    activeGuide.id,
-    activeStep.id,
-  );
+  const exampleIntegration = activeGuide.integration
+    && hasReferenceExample(activeGuide.integration, activeStep.id)
+    ? activeGuide.integration
+    : undefined;
 
   const openStep = (step: GuideStep, query = "", anchor = step.id) => {
     setHighlightQuery(query);
@@ -555,7 +548,7 @@ function DocsShellContent({
 
   const openSearchResult = (result: GuideSearchEntry) => {
     closeSearch();
-    if (result.guideId !== activeGuide.id) {
+    if (result.route !== activeGuide.route) {
       setHighlightQuery("");
       setSearch("");
       router.push(
@@ -617,7 +610,7 @@ function DocsShellContent({
       window.scrollTo({ behavior: "auto", left: 0, top: 0 });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeGuide.id, activeStep.id, hash]);
+  }, [activeGuide.route, activeStep.id, hash]);
 
   useSearchHighlight(contentRef, highlightQuery, {
     anchor: hash.includes("--") ? hash : undefined,
@@ -682,7 +675,7 @@ function DocsShellContent({
                       <ul>
                         {searchResults.map((result, resultIndex) => {
                           return (
-                            <li key={`${result.guideId}-${result.anchor}`}>
+                            <li key={`${result.route}#${result.anchor}`}>
                               <a
                                 aria-label={`${result.title}, ${result.guideLabel}`}
                                 href={createPartnerDocumentationHref(
@@ -732,9 +725,7 @@ function DocsShellContent({
             <summary>
               <span>
                 <small>
-                  {activeGuide.product === "swap"
-                    ? "Swap"
-                    : activeGuide.product === "perps" ? "Perps" : "Advanced Orders"}
+                  {activeGuide.group}
                 </small>
                 <strong>{activeStepIndex + 1}. {activeStep.title}</strong>
               </span>
@@ -824,7 +815,7 @@ function DocsShellContent({
           {activeStepIndex === 0 && introduction ? (
             <section aria-label={`${activeGuide.label} introduction`} className="guide-introduction">
               <MarkdownContent
-                key={activeGuide.id}
+                key={activeGuide.route}
                 markdown={introduction}
                 partnerRequest={partnerRequest}
               />
@@ -836,18 +827,18 @@ function DocsShellContent({
           </div>
 
           <article className="guide-article" id={activeStep.id}>
-            {(activeGuide.id.endsWith("-shared") && activeStep.id === "product-overview") || (activeGuide.product === "perps" && activeStepIndex === 0) ? (
+            {activeGuide.product && ((isOverview(activeGuide) && activeStep.id === "product-overview") || (activeGuide.product === "perps" && activeStepIndex === 0)) ? (
               <IntegrationFlow product={activeGuide.product} />
             ) : null}
-            {hasInteractiveReference ? (
+            {exampleIntegration ? (
               <InteractiveReference
-                guideId={activeGuide.id}
+                integration={exampleIntegration}
                 partnerConfig={partnerConfig}
                 stepId={activeStep.id}
               />
             ) : null}
             <MarkdownContent
-              key={`${activeGuide.id}/${activeStep.id}`}
+              key={`${activeGuide.route}/${activeStep.id}`}
               markdown={activeStepContent}
               sectionId={activeStep.id}
               partnerRequest={partnerRequest}
@@ -862,28 +853,30 @@ function DocsShellContent({
             previousStep={previousStep}
           />
 
-          <aside className="implementation-callout">
-            <span>
-              <strong>Ready to Implement?</strong>
-              <small>{activeGuide.product === "perps"
-                ? "New integrations use global. Keep existing routing and link the verified Portal DEX ID as the referral code."
-                : "Use your confirmed Spot partner ID, or external while awaiting confirmation."}</small>
-            </span>
-            <span className="resource-links">
-              <a href="https://launch.orbs.network/" rel="noreferrer" target="_blank">
-                {activeGuide.product === "perps" ? "Create a Perps affiliate" : "Create a Spot partner"}
-                <ExternalLink aria-hidden="true" size={15} />
-              </a>
-              <a href={resources.sourceHref} rel="noreferrer" target="_blank">
-                <Github aria-hidden="true" size={15} />
-                View Source
-              </a>
-              <a href={interactiveExampleHref} rel="noreferrer" target="_blank">
-                {resources.primaryLabel}
-                <ArrowRight aria-hidden="true" size={15} />
-              </a>
-            </span>
-          </aside>
+          {resources ? (
+            <aside className="implementation-callout">
+              <span>
+                <strong>Ready to Implement?</strong>
+                <small>{activeGuide.product === "perps"
+                  ? "New integrations use global. Keep existing routing and link the verified Portal DEX ID as the referral code."
+                  : "Use your confirmed Spot partner ID, or external while awaiting confirmation."}</small>
+              </span>
+              <span className="resource-links">
+                <a href="https://launch.orbs.network/" rel="noreferrer" target="_blank">
+                  {activeGuide.product === "perps" ? "Create a Perps affiliate" : "Create a Spot partner"}
+                  <ExternalLink aria-hidden="true" size={15} />
+                </a>
+                <a href={resources.sourceHref} rel="noreferrer" target="_blank">
+                  <Github aria-hidden="true" size={15} />
+                  View Source
+                </a>
+                <a href={interactiveExampleHref} rel="noreferrer" target="_blank">
+                  {resources.primaryLabel}
+                  <ArrowRight aria-hidden="true" size={15} />
+                </a>
+              </span>
+            </aside>
+          ) : null}
         </section>
           </div>
         </div>

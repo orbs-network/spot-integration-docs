@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // Pages rendered on request read the content files too.
+  outputFileTracingIncludes: { "/**": ["./content/**/*.md"] },
+  async rewrites() {
+    return [{ source: "/:path*.md", destination: "/markdown/:path*" }];
+  },
   async redirects() {
     return [
       {

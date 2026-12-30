@@ -1,3 +1,37 @@
+---
+navTitle: TypeScript SDK
+description: "Quotes and swap execution in any JavaScript or TypeScript app"
+section: dspot
+group: Swap
+order: 20
+updated: 2026-12-14
+integration: swap
+hashAliases:
+  quickstart: install-and-initialize
+  endpoint: install-and-initialize
+  api-endpoint: install-and-initialize
+  quote: fetch-quote
+  compare: fetch-quote
+  sign: submit-swap
+  submit: submit-swap
+  status: submit-swap
+  confirmation: submit-swap
+  end-to-end-flow: submit-swap
+  execute-swap: submit-swap
+  execute-and-confirm: submit-swap
+  execute-the-full-flow: submit-swap
+  fallback-and-errors: errors-and-recovery
+  request-quotes: fetch-quote
+  react-wagmi-full-flow: submit-swap
+  overview: install-and-initialize
+  compare-routes: fetch-quote
+  wrap-and-approve: submit-swap
+  refresh-and-sign: submit-swap
+  submit-and-poll: submit-swap
+  confirm-the-receipt: submit-swap
+  end-to-end-acceptance-run: operational-checklist
+---
+
 # Swap · TypeScript SDK
 
 Add token swaps with **Orbs Spot**, using the same SDK as [Advanced Orders](/advanced-orders/shared). Your app supplies its form, wallet, receipt handling, and progress UI; the SDK provides quotes, signing payloads, submission, and status lookups.

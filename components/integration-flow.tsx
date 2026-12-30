@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-import type { GuideProductId } from "@/lib/guides";
+import type { ProductId } from "@/lib/integrations";
 
 interface FlowStep {
   owner: string;
@@ -8,7 +8,7 @@ interface FlowStep {
   detail: string;
 }
 
-const FLOWS: Record<GuideProductId, {
+const FLOWS: Record<ProductId, {
   title: string;
   note: string;
   steps: readonly FlowStep[];
@@ -48,7 +48,7 @@ const FLOWS: Record<GuideProductId, {
   },
 };
 
-export function IntegrationFlow({ product }: { product: GuideProductId }) {
+export function IntegrationFlow({ product }: { product: ProductId }) {
   const flow = FLOWS[product];
 
   return (

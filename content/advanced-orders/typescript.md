@@ -1,3 +1,31 @@
+---
+navTitle: TypeScript SDK
+description: "Calculate and submit orders without React"
+section: dspot
+group: Advanced Orders
+order: 50
+updated: 2026-12-14
+integration: advanced-orders-sdk
+hashAliases:
+  quickstart: integration-setup
+  calculate: calculate-the-order-form
+  cancel: fetch-and-cancel-orders
+  client: integration-setup
+  create: prepare-and-submit-an-order
+  fetch-orders: fetch-and-cancel-orders
+  history: fetch-and-cancel-orders
+  install: integration-setup
+  orders: fetch-and-cancel-orders
+  choose-the-right-integration: integration-setup
+  overview: integration-setup
+  submit: prepare-and-submit-an-order
+  install-the-typescript-sdk: integration-setup
+  initialize-the-client: integration-setup
+  validate-form-inputs: calculate-the-order-form
+  cancel-order: fetch-and-cancel-orders
+  end-to-end-acceptance-run: operational-checklist
+---
+
 # Advanced Orders · TypeScript SDK
 
 Add scheduled or price-based trades using the framework-neutral **Orbs Spot** SDK. Despite its name, `@orbs-network/spot-ui` does not render a UI or require React. Your app supplies the form, wallet, and order history screen.

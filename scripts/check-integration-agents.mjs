@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 
 import * as guideModule from '../lib/guides.ts';
+import * as integrationModule from '../lib/integrations.ts';
 import { REFERENCE_EXAMPLES } from '../lib/reference-examples.ts';
 import * as partnerModule from '../features/partner-documentation/partner-documentation.ts';
 import * as promptModule from '../features/integration-agent/integration-agent.ts';
@@ -17,7 +18,8 @@ import { createIntegrationAgentHref } from '../features/integration-agent/agent-
 
 const { loadGuides, loadGuideMarkdown } = guideModule;
 const { fetchPartnerDocumentationConfig } = partnerModule;
-const guides = loadGuides();
+const pages = loadGuides();
+const guides = pages.filter(integrationModule.hasIntegration);
 const origin = 'https://integration-docs.example';
 const siteUrl = new URL(`${origin}/preview?unrelated=private-value#old-step`);
 const expectedSkillPaths = {
@@ -55,38 +57,38 @@ const prompts = new Map();
 
 for (const guide of guides) {
   const prompt = buildIntegrationAgentPrompt({ guide, siteUrl, partnerConfig });
-  assert(prompt.includes(buildIntegrationInstructionsUrl({ guide, siteUrl, partnerConfig })), `${guide.id}: missing scoped handoff`);
-  assert(!/\/Users\/|\bfile:\/\/|https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])/.test(prompt), `${guide.id}: local source path or origin leaked into prompt`);
-  assert(!prompt.includes('private-value'), `${guide.id}: unrelated query leaked into prompt`);
+  assert(prompt.includes(buildIntegrationInstructionsUrl({ guide, siteUrl, partnerConfig })), `${guide.integration}: missing scoped handoff`);
+  assert(!/\/Users\/|\bfile:\/\/|https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])/.test(prompt), `${guide.integration}: local source path or origin leaked into prompt`);
+  assert(!prompt.includes('private-value'), `${guide.integration}: unrelated query leaked into prompt`);
   if (guide.product === 'perps') {
-    assert(!prompt.includes(partnerConfig.partner), `${guide.id}: Spot partner context leaked into Perps`);
-    assert(!prompt.includes('chainId 56'), `${guide.id}: Spot chain context leaked into Perps`);
+    assert(!prompt.includes(partnerConfig.partner), `${guide.integration}: Spot partner context leaked into Perps`);
+    assert(!prompt.includes('chainId 56'), `${guide.integration}: Spot chain context leaked into Perps`);
   } else {
-    assert(prompt.includes(JSON.stringify(partnerConfig.requestedPartner)), `${guide.id}: selected Spot partner missing`);
-    assert(prompt.includes(`chainId ${partnerConfig.chainId}`), `${guide.id}: selected Spot chain missing`);
+    assert(prompt.includes(JSON.stringify(partnerConfig.requestedPartner)), `${guide.integration}: selected Spot partner missing`);
+    assert(prompt.includes(`chainId ${partnerConfig.chainId}`), `${guide.integration}: selected Spot chain missing`);
     const partnerOnly = buildIntegrationAgentPrompt({ guide, siteUrl, partnerConfig: { partner: 'thena', requestedPartner: 'thena' } });
-    assert(partnerOnly.includes('"thena"'), `${guide.id}: partner-only context missing`);
-    assert(!partnerOnly.includes('chainId undefined'), `${guide.id}: unknown chain must remain unresolved`);
+    assert(partnerOnly.includes('"thena"'), `${guide.integration}: partner-only context missing`);
+    assert(!partnerOnly.includes('chainId undefined'), `${guide.integration}: unknown chain must remain unresolved`);
   }
-  if (guide.id === 'advanced-orders-direct' || guide.product === 'perps') {
-    assert(!prompt.includes('dist/integration-skill'), `${guide.id}: API-only path must not load an SDK skill`);
-    assert(!prompt.includes('node_modules/@orbs-network'), `${guide.id}: API-only path must not require an SDK package`);
+  if (guide.integration === 'advanced-orders-direct' || guide.product === 'perps') {
+    assert(!prompt.includes('dist/integration-skill'), `${guide.integration}: API-only path must not load an SDK skill`);
+    assert(!prompt.includes('node_modules/@orbs-network'), `${guide.integration}: API-only path must not require an SDK package`);
   } else {
-    for (const skillPath of expectedSkillPaths[guide.id]) {
-      assert(prompt.includes(`node_modules/@orbs-network/${skillPath}`), `${guide.id}: missing version-matched skill ${skillPath}`);
+    for (const skillPath of expectedSkillPaths[guide.integration]) {
+      assert(prompt.includes(`node_modules/@orbs-network/${skillPath}`), `${guide.integration}: missing version-matched skill ${skillPath}`);
     }
-    assert(prompt.includes('manifest.json.sdkVersion'), `${guide.id}: missing package-version verification`);
-    assert(!prompt.includes('dist/integration-skill/'), `${guide.id}: obsolete bundled skill path`);
-    assert(!prompt.includes('spot-react/dist/integration-skills/spot-swap-integration'), `${guide.id}: swap skill belongs to the core dependency`);
+    assert(prompt.includes('manifest.json.sdkVersion'), `${guide.integration}: missing package-version verification`);
+    assert(!prompt.includes('dist/integration-skill/'), `${guide.integration}: obsolete bundled skill path`);
+    assert(!prompt.includes('spot-react/dist/integration-skills/spot-swap-integration'), `${guide.integration}: swap skill belongs to the core dependency`);
   }
-  if (guide.id === 'advanced-orders-react') {
+  if (guide.integration === 'advanced-orders-react') {
     assert(prompt.includes('@orbs-network/spot-react'), 'React path must use the React package');
     assert(prompt.includes('AdvancedOrdersProvider'), 'React path must configure its provider');
   }
-  if (guide.id === 'swap' || guide.id === 'swap-shared' || guide.id === 'advanced-orders-sdk') {
-    assert(prompt.includes('@orbs-network/spot-ui'), `${guide.id}: missing core SDK guidance`);
+  if (guide.integration === 'swap' || guide.integration === 'swap-shared' || guide.integration === 'advanced-orders-sdk') {
+    assert(prompt.includes('@orbs-network/spot-ui'), `${guide.integration}: missing core SDK guidance`);
   }
-  prompts.set(guide.id, prompt);
+  prompts.set(guide.integration, prompt);
 }
 assert.equal(new Set(prompts.values()).size, guides.length, 'Every registered integration needs its own task prompt');
 assert.equal(JSON.stringify(partnerConfig), originalContext, 'Prompt generation must preserve validated configuration');
@@ -140,6 +142,7 @@ function loadServerModule(relativePath, dependencies) {
 }
 const dependencies = {
   '@/lib/guides': guideModule,
+  '@/lib/integrations': integrationModule,
   '@/features/integration-agent/integration-agent': promptModule,
   '@/features/partner-documentation/partner-documentation': partnerModule,
   '@/lib/reference-examples': { REFERENCE_EXAMPLES },
@@ -195,12 +198,12 @@ function assertStandaloneMarkdown(markdown, label) {
   assert(!/\]\((?:\/(?!\/)|\.{1,2}\/|#)/.test(withoutFencedCode(markdown)), `${label}: standalone document contains relative prose links`);
 }
 function assertCompleteGuide(document, guide, label) {
-  const canonical = loadGuideMarkdown(guide.id);
-  assert(normalizeGuide(document).includes(normalizeGuide(canonical)), `${label}: truncated or changed canonical guide ${guide.id}`);
+  const canonical = loadGuideMarkdown(guide.route);
+  assert(normalizeGuide(document).includes(normalizeGuide(canonical)), `${label}: truncated or changed canonical guide ${guide.integration}`);
   const title = headings(canonical).find(heading => heading.level === 1)?.title;
-  assert.equal(headings(document).filter(heading => heading.title === title).length, 1, `${label}: guide title must appear once: ${guide.id}`);
+  assert.equal(headings(document).filter(heading => heading.title === title).length, 1, `${label}: guide title must appear once: ${guide.integration}`);
   for (const block of fencedCodeBlocks(canonical)) {
-    assert(document.includes(block), `${label}: canonical fenced code was changed: ${guide.id}`);
+    assert(document.includes(block), `${label}: canonical fenced code was changed: ${guide.integration}`);
   }
 }
 const markdownFixture = [
@@ -240,10 +243,10 @@ globalThis.fetch = async () => { throw new Error('Instruction documents must not
 try {
   for (const guide of guides) {
     const url = new URL(buildIntegrationInstructionsUrl({ guide, siteUrl, partnerConfig }));
-    assert.equal(url.origin, origin, `${guide.id}: instruction link must use the configured public origin`);
+    assert.equal(url.origin, origin, `${guide.integration}: instruction link must use the configured public origin`);
     assert.equal(url.pathname, `${guide.route}/llms.txt`);
-    assert.equal(url.hash, '', `${guide.id}: instruction link must cover the whole integration`);
-    assert(!url.toString().includes('private-value'), `${guide.id}: base URL query leaked into instruction link`);
+    assert.equal(url.hash, '', `${guide.integration}: instruction link must cover the whole integration`);
+    assert(!url.toString().includes('private-value'), `${guide.integration}: base URL query leaked into instruction link`);
     if (guide.product === 'perps') {
       assert.equal(url.search, '', 'Perps instruction links must not include Spot query parameters');
     } else {
@@ -256,32 +259,32 @@ try {
     }
     instructionUrls.add(url.toString());
 
-    assert.deepEqual([...getIntegrationAgentReferencePaths(guide.id)], expectedReferences[guide.id], `${guide.id}: wrong linked integration reference scope`);
-    assert.deepEqual([...getIntegrationAgentReferencePaths(guide.id, 'embedded')], embeddedReferences[guide.id], `${guide.id}: wrong embedded integration reference scope`);
+    assert.deepEqual([...getIntegrationAgentReferencePaths(guide.integration)], expectedReferences[guide.integration], `${guide.integration}: wrong linked integration reference scope`);
+    assert.deepEqual([...getIntegrationAgentReferencePaths(guide.integration, 'embedded')], embeddedReferences[guide.integration], `${guide.integration}: wrong embedded integration reference scope`);
     const document = buildIntegrationInstructions({ guide, siteUrl, partnerConfig });
     instructionDocuments.add(document);
-    assert(document.includes('https://launch.orbs.network/'), `${guide.id}: missing Launch Portal link`);
+    assert(document.includes('https://launch.orbs.network/'), `${guide.integration}: missing Launch Portal link`);
     const embeddedPrompt = buildIntegrationAgentPrompt({ guide, siteUrl, partnerConfig }, 'embedded');
-    assert(document.includes(embeddedPrompt), `${guide.id}: missing implementation task`);
-    assert(/included below/i.test(embeddedPrompt), `${guide.id}: implementation task must identify its included reference material`);
-    assert(!embeddedPrompt.includes('Read the complete Markdown references first:'), `${guide.id}: task must not request a second fetch of included guides`);
-    assert(!document.includes('private-value'), `${guide.id}: unrelated URL query leaked into instructions`);
-    assertStandaloneMarkdown(document, guide.id);
+    assert(document.includes(embeddedPrompt), `${guide.integration}: missing implementation task`);
+    assert(/included below/i.test(embeddedPrompt), `${guide.integration}: implementation task must identify its included reference material`);
+    assert(!embeddedPrompt.includes('Read the complete Markdown references first:'), `${guide.integration}: task must not request a second fetch of included guides`);
+    assert(!document.includes('private-value'), `${guide.integration}: unrelated URL query leaked into instructions`);
+    assertStandaloneMarkdown(document, guide.integration);
     const sources = [...document.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-    assert.deepEqual(sources, embeddedReferences[guide.id].map(route => `${origin}${route}.md`), `${guide.id}: incomplete or unrelated embedded references`);
-    for (const route of embeddedReferences[guide.id]) {
+    assert.deepEqual(sources, embeddedReferences[guide.integration].map(route => `${origin}${route}.md`), `${guide.integration}: incomplete or unrelated embedded references`);
+    for (const route of embeddedReferences[guide.integration]) {
       const reference = guides.find(candidate => candidate.route === route);
-      assertCompleteGuide(document, reference, guide.id);
+      assertCompleteGuide(document, reference, guide.integration);
       for (const [key, example] of Object.entries(REFERENCE_EXAMPLES)) {
-        if (!key.startsWith(`${reference.id}:`)) continue;
+        if (!key.startsWith(`${reference.integration}:`)) continue;
         for (const file of example.files) {
-          assert(document.includes(file.name), `${guide.id}: missing reference filename ${file.name}`);
-          assert(document.includes(file.code), `${guide.id}: missing or changed complete reference file ${file.name}`);
-          if (file.curl) assert(document.includes(file.curl), `${guide.id}: missing reference cURL ${file.name}`);
+          assert(document.includes(file.name), `${guide.integration}: missing reference filename ${file.name}`);
+          assert(document.includes(file.code), `${guide.integration}: missing or changed complete reference file ${file.name}`);
+          if (file.curl) assert(document.includes(file.curl), `${guide.integration}: missing reference cURL ${file.name}`);
         }
       }
     }
-    if (guide.id === 'advanced-orders-shared') {
+    if (guide.integration === 'advanced-orders-shared') {
       assert(Buffer.byteLength(document) < 40_000, 'Advanced Orders selector must not embed all implementation guides');
       const links = [...withoutFencedCode(document).matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)].map(match => new URL(match[1]));
       for (const path of ['/advanced-orders/react', '/advanced-orders/typescript', '/advanced-orders/direct']) {
@@ -302,37 +305,37 @@ try {
     const requestUrl = `https://untrusted-request-origin.example${url.pathname}${url.search}`;
     const response = await canonicalRoute.GET(new Request(requestUrl), { params: Promise.resolve(params) });
     const alias = await aliasRoute.GET(new Request(requestUrl.replace('/llms.txt', '/llm.txt')), { params: Promise.resolve(params) });
-    assert.equal(response.status, 200, `${guide.id}: instruction route failed`);
-    assert.equal(alias.status, 200, `${guide.id}: llm.txt alias failed`);
+    assert.equal(response.status, 200, `${guide.integration}: instruction route failed`);
+    assert.equal(alias.status, 200, `${guide.integration}: llm.txt alias failed`);
     assert.match(response.headers.get('content-type'), /^text\/plain; charset=utf-8$/);
     const text = await response.text();
-    assert.equal(await alias.text(), text, `${guide.id}: route spellings returned different instructions`);
-    assert(text.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.id}: response must use trusted site origin`);
-    assert(!text.includes('untrusted-request-origin.example'), `${guide.id}: request origin leaked into document links`);
+    assert.equal(await alias.text(), text, `${guide.integration}: route spellings returned different instructions`);
+    assert(text.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.integration}: response must use trusted site origin`);
+    assert(!text.includes('untrusted-request-origin.example'), `${guide.integration}: request origin leaked into document links`);
     if (guide.product !== 'perps') {
-      assert(text.includes(`Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner)}, chainId ${partnerConfig.chainId}`), `${guide.id}: shared-link scope was lost by the server route`);
+      assert(text.includes(`Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner)}, chainId ${partnerConfig.chainId}`), `${guide.integration}: shared-link scope was lost by the server route`);
     }
 
     const localOrigin = 'http://localhost:3001';
     const localSiteUrl = siteModule.getDocumentationSiteUrl(`${localOrigin}${guide.route}?unrelated=private-value#old-step`);
     const localUrl = new URL(buildIntegrationInstructionsUrl({ guide, siteUrl: localSiteUrl, partnerConfig }));
-    assert.equal(localUrl.origin, localOrigin, `${guide.id}: local share links must not point to an undeployed public route`);
+    assert.equal(localUrl.origin, localOrigin, `${guide.integration}: local share links must not point to an undeployed public route`);
     assert.equal(localUrl.pathname, `${guide.route}/llms.txt`);
-    assert(!localUrl.toString().includes('private-value'), `${guide.id}: unrelated query leaked into local share link`);
+    assert(!localUrl.toString().includes('private-value'), `${guide.integration}: unrelated query leaked into local share link`);
     const localPrompt = buildIntegrationAgentPrompt({ guide, siteUrl: localSiteUrl, partnerConfig });
     assert(localPrompt.includes(localUrl.toString()), 'Local prompt must link to the scoped reference code');
     const localResponse = await canonicalRoute.GET(new Request(localUrl), { params: Promise.resolve(params) });
-    assert.equal(localResponse.status, 200, `${guide.id}: local instructions failed`);
+    assert.equal(localResponse.status, 200, `${guide.integration}: local instructions failed`);
     const localDocument = await localResponse.text();
     const localSources = [...localDocument.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-    assert.deepEqual(localSources, embeddedReferences[guide.id].map(route => `${localOrigin}${route}.md`), `${guide.id}: local instructions must contain local source links`);
-    assert(localDocument.includes(`Documentation: ${localOrigin}${guide.route}`), `${guide.id}: local document points to the wrong page`);
+    assert.deepEqual(localSources, embeddedReferences[guide.integration].map(route => `${localOrigin}${route}.md`), `${guide.integration}: local instructions must contain local source links`);
+    assert(localDocument.includes(`Documentation: ${localOrigin}${guide.route}`), `${guide.integration}: local document points to the wrong page`);
     if (guide.product === 'perps') {
       assert.equal(localUrl.search, '', 'Local Perps links must omit Spot context');
     } else {
       assert.equal(localUrl.searchParams.get('partner'), partnerConfig.requestedPartner);
       assert.equal(localUrl.searchParams.get('chainId'), String(partnerConfig.chainId));
-      assert(localDocument.includes(`Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner)}, chainId ${partnerConfig.chainId}`), `${guide.id}: local instruction context was lost`);
+      assert(localDocument.includes(`Selected Spot context: partner ${JSON.stringify(partnerConfig.requestedPartner)}, chainId ${partnerConfig.chainId}`), `${guide.integration}: local instruction context was lost`);
     }
   }
   assert.equal(instructionUrls.size, guides.length, 'Each guide needs its own shareable instructions URL');
@@ -384,16 +387,16 @@ try {
   assert(index.includes(new URL('/llms-full.txt', siteModule.getSiteUrl()).toString()), 'Root index must link to full documentation');
   assert(localIndex.includes('http://localhost:3001/llms-full.txt'), 'Local root index must link to local full documentation');
   const fullSources = [...full.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-  assert.deepEqual(fullSources, guides.map(guide => new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), 'Full reference must contain each canonical guide once');
+  assert.deepEqual(fullSources, pages.map(guide => new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), 'Full reference must contain each canonical guide once');
   const localFullSources = [...localFull.matchAll(/^Source: (https?:\/\/\S+)$/gm)].map(match => match[1]);
-  assert.deepEqual(localFullSources, guides.map(guide => `http://localhost:3001${guide.route}.md`), 'Local full reference must preserve local source links');
+  assert.deepEqual(localFullSources, pages.map(guide => `http://localhost:3001${guide.route}.md`), 'Local full reference must preserve local source links');
   for (const guide of guides) {
-    if (guide.id !== 'swap-shared') {
-      assert(index.includes(new URL(`${guide.route}/llms.txt`, siteModule.getSiteUrl()).toString()), `${guide.id}: missing discovery link in root llms.txt`);
-      assert(localIndex.includes(`http://localhost:3001${guide.route}/llms.txt`), `${guide.id}: local root index must link to local instruction documents`);
+    if (guide.integration !== 'swap-shared') {
+      assert(index.includes(new URL(`${guide.route}/llms.txt`, siteModule.getSiteUrl()).toString()), `${guide.integration}: missing discovery link in root llms.txt`);
+      assert(localIndex.includes(`http://localhost:3001${guide.route}/llms.txt`), `${guide.integration}: local root index must link to local instruction documents`);
     }
-    assert(index.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.id}: missing canonical Markdown link`);
-    assert(localIndex.includes(`http://localhost:3001${guide.route}.md`), `${guide.id}: local root index must link to local Markdown guides`);
+    assert(index.includes(new URL(`${guide.route}.md`, siteModule.getSiteUrl()).toString()), `${guide.integration}: missing canonical Markdown link`);
+    assert(localIndex.includes(`http://localhost:3001${guide.route}.md`), `${guide.integration}: local root index must link to local Markdown guides`);
     assertCompleteGuide(full, guide, 'full documentation');
     assertCompleteGuide(localFull, guide, 'local full documentation');
   }

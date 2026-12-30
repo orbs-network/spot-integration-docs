@@ -9,6 +9,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
+import { parseContentFile, splitPage } from "../lib/content.ts";
 import { getHeadingText, toPlainMarkdown } from "../lib/plain-markdown.ts";
 import { remarkDocsBlocks, remarkHeadingIds, slugify } from "../lib/markdown-plugins.ts";
 import { convertPage } from "./import-gitbook.mjs";
@@ -132,13 +133,47 @@ assert.throws(() => convertPage("[gone](gone.md)", "page.md", gitBookPages), /pa
 assert.throws(() => convertPage("[a]: other.md", "page.md", gitBookPages), /cannot convert/);
 assert.throws(() => convertPage("{% embed %}", "page.md", gitBookPages), /unexpected tag/);
 
+// Frontmatter describes the page, and H2s outside code split it into steps.
+const page = (fields = {}, body = "# Page\n\nIntro\n\n## One\n\nText") => `---\n${Object.entries({
+  navTitle: "Page", description: "A page", section: "dspot", group: "Swap", order: 10, updated: "2026-12-14", ...fields,
+}).filter(([, value]) => value !== undefined).map(([key, value]) => `${key}: ${value}`).join("\n")}\n---\n\n${body}`;
+const parsed = parseContentFile(page({ integration: "swap", hashAliases: "{ old: one }" }));
+assert.equal(parsed.markdown, "# Page\n\nIntro\n\n## One\n\nText");
+assert.deepEqual(parsed.frontmatter.hashAliases, { old: "one" });
+assert.deepEqual(parseContentFile(page().replaceAll("\n", "\r\n")), parseContentFile(page()));
+for (const [fields, message] of [
+  [{ section: "spot" }, /"section" must be one of/],
+  [{ order: "first" }, /"order" must be a number/],
+  [{ updated: "2026-02-30" }, /"updated" must be a date/],
+  [{ group: undefined }, /"group" must be text/],
+  [{ integration: "swaps" }, /unknown integration "swaps"/],
+  [{ hashAlias: "{}" }, /unknown frontmatter field "hashAlias"/],
+]) assert.throws(() => parseContentFile(page(fields)), message);
+assert.throws(() => parseContentFile("# Page"), /must start with frontmatter/);
+
+assert.deepEqual(
+  splitPage("# `SDK` page\n\nIntro\n\n## One & two\n\n```md\n## Not a step\n```\n\n### Detail\n\n## Three\nText\n"),
+  {
+    intro: "Intro",
+    steps: [
+      { content: "```md\n## Not a step\n```\n\n### Detail", id: "one-two", title: "One & two" },
+      { content: "Text", id: "three", title: "Three" },
+    ],
+    title: "SDK page",
+  },
+);
+for (const [markdown, message] of [
+  ["Text\n\n# Page", /must start with an H1/],
+  ["# Page\n\n# Other", /single H1/],
+  ["# Page\n\n## Empty\n\n## Next\n\nText", /"Empty" has no content/],
+]) assert.throws(() => splitPage(markdown), message);
+
 const contentDirectory = path.join(root, "content");
 const files = fs.readdirSync(contentDirectory, { recursive: true })
   .filter((file) => file.endsWith(".md"));
 for (const file of files) {
   try {
-    const markdown = fs.readFileSync(path.join(contentDirectory, file), "utf8")
-      .replace(/^---\n[\s\S]*?\n---\n/, "");
+    const { markdown } = parseContentFile(fs.readFileSync(path.join(contentDirectory, file), "utf8"));
     visit(render(markdown), "image", (node) => {
       if (!node.url.startsWith("/")) return;
       assert(fs.existsSync(path.join(root, "public", decodeURIComponent(node.url))), `missing image ${node.url}`);

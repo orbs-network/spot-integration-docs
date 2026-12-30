@@ -1,4 +1,4 @@
-import { GUIDE_SOURCES, loadGuideMarkdown, type GuideId } from "@/lib/guides";
+import { loadGuideMarkdown } from "@/lib/guides";
 
 function absoluteLink(href: string, sourceUrl: URL): string {
   if (/^[a-z][a-z\d+.-]*:/i.test(href)) return href;
@@ -53,13 +53,11 @@ export function formatAgentMarkdown(
 
 /** Include one canonical title, nested beneath the containing document's title. */
 export function renderAgentGuideMarkdown(
-  guideId: GuideId,
+  route: string,
   siteUrl: string | URL,
   headingOffset = 1,
 ): string {
-  const source = GUIDE_SOURCES.find((guide) => guide.id === guideId);
-  if (!source) throw new Error(`Unknown integration guide: ${guideId}`);
-  const sourceUrl = new URL(`${source.route}.md`, siteUrl);
-  const markdown = formatAgentMarkdown(loadGuideMarkdown(guideId), sourceUrl, headingOffset);
+  const sourceUrl = new URL(`${route}.md`, siteUrl);
+  const markdown = formatAgentMarkdown(loadGuideMarkdown(route), sourceUrl, headingOffset);
   return markdown.replace(/^(#{1,6}[^\n]+)\n/, `$1\n\nSource: ${sourceUrl}\n`);
 }

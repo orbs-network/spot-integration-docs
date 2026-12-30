@@ -6,18 +6,19 @@ import {
 } from "@/features/integration-agent/integration-agent";
 import { parsePartnerDocumentationQuery } from "@/features/partner-documentation/partner-documentation";
 import {
-  getGuideIdFromSegments,
-  GUIDE_SOURCES,
+  findGuide,
+  loadGuides,
 } from "@/lib/guides";
+import { hasIntegration, type IntegrationId } from "@/lib/integrations";
 import { formatAgentMarkdown, renderAgentGuideMarkdown } from "@/lib/agent-markdown";
 import { createTextResponse } from "@/lib/markdown-response";
 import { REFERENCE_EXAMPLES, type ReferenceExample } from "@/lib/reference-examples";
 import { getDocumentationSiteUrl } from "@/lib/site";
 
-function referenceExamples(guideId: IntegrationAgentPromptParams["guide"]["id"]): string {
+function referenceExamples(integration: IntegrationId): string {
   const examples: Readonly<Record<string, ReferenceExample>> = REFERENCE_EXAMPLES;
   return Object.entries(examples)
-    .filter(([key]) => key.startsWith(`${guideId}:`))
+    .filter(([key]) => key.startsWith(`${integration}:`))
     .map(([, example]) => [
       `#### ${example.title} — reference files`,
       "",
@@ -40,13 +41,14 @@ function referenceExamples(guideId: IntegrationAgentPromptParams["guide"]["id"])
 
 /** Overview handoffs select a method; specific handoffs include its complete references. */
 export function buildIntegrationInstructions(params: IntegrationAgentPromptParams): string {
-  const source = GUIDE_SOURCES.find((guide) => guide.id === params.guide.id);
-  if (!source) throw new Error("Unknown integration guide");
+  const source = findGuide(params.guide.route);
+  if (!source || !hasIntegration(source)) throw new Error("Unknown integration guide");
 
-  const choosingMethod = source.id === "advanced-orders-shared";
+  const choosingMethod = source.integration === "advanced-orders-shared";
   const methodLinks = choosingMethod
-    ? GUIDE_SOURCES
-      .filter((guide) => guide.product === "advanced-orders" && guide.id !== source.id)
+    ? loadGuides()
+      .filter(hasIntegration)
+      .filter((guide) => guide.product === "advanced-orders" && guide.integration !== source.integration)
       .map((guide) => `- [${guide.label}](${buildIntegrationInstructionsUrl({
         guide,
         siteUrl: params.siteUrl,
@@ -54,13 +56,13 @@ export function buildIntegrationInstructions(params: IntegrationAgentPromptParam
       })}): ${guide.description}`)
       .join("\n")
     : undefined;
-  const documents = getIntegrationAgentReferencePaths(source.id, "embedded").map((route) => {
-    const reference = GUIDE_SOURCES.find((guide) => guide.route === route);
+  const documents = getIntegrationAgentReferencePaths(source.integration, "embedded").map((route) => {
+    const reference = findGuide(route);
     if (!reference) throw new Error(`Unknown integration reference: ${route}`);
     const sourceUrl = new URL(`${route}.md`, params.siteUrl);
-    const examples = referenceExamples(reference.id);
+    const examples = reference.integration && referenceExamples(reference.integration);
     return [
-      renderAgentGuideMarkdown(reference.id, params.siteUrl, 2),
+      renderAgentGuideMarkdown(reference.route, params.siteUrl, 2),
       ...(examples ? ["", formatAgentMarkdown(examples, sourceUrl)] : []),
     ].join("\n");
   });
@@ -105,9 +107,8 @@ export function createIntegrationInstructionsResponse(
   guideSegments: readonly string[],
   request: Request,
 ): Response {
-  const guideId = getGuideIdFromSegments(guideSegments);
-  const source = GUIDE_SOURCES.find((guide) => guide.id === guideId);
-  if (!source) {
+  const source = findGuide(`/${guideSegments.join("/")}`);
+  if (!source || !hasIntegration(source)) {
     return new Response("Integration guide not found.\n", {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -129,7 +130,7 @@ export function createIntegrationInstructionsResponse(
   }
 
   return createTextResponse(buildIntegrationInstructions({
-    guide: { id: source.id, title: source.label, route: source.route },
+    guide: source,
     siteUrl: getDocumentationSiteUrl(request.url),
     partnerConfig: context.kind === "valid" || context.kind === "partner-only"
       ? context.request
