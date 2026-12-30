@@ -2,9 +2,9 @@
 navTitle: TypeScript SDK
 description: "Calculate and submit orders without React"
 section: dspot
-group: Advanced Orders
+group: Integrate orders
 order: 50
-updated: 2026-12-14
+updated: 2026-12-30
 integration: advanced-orders-sdk
 hashAliases:
   quickstart: integration-setup
@@ -26,7 +26,7 @@ hashAliases:
   end-to-end-acceptance-run: operational-checklist
 ---
 
-# Advanced Orders · TypeScript SDK
+# Advanced Orders TypeScript SDK
 
 Add scheduled or price-based trades using the framework-neutral **Orbs Spot** SDK. Despite its name, `@orbs-network/spot-ui` does not render a UI or require React. Your app supplies the form, wallet, and order history screen.
 
@@ -34,15 +34,15 @@ The same SDK also provides [Spot quotes and swaps](/dspot/swap-aggregator/typesc
 
 Follow this guide from setup to create one order, find it in history, track its fills, and cancel an open order. An accepted order may execute later; creation is not fill completion.
 
-## Integration Setup
+## Integration setup
 
-Start with [Preview your first TWAP](/advanced-orders/shared#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
+Start with [Preview your first TWAP](/dspot/twap#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
 
-### TypeScript SDK Example
+### TypeScript SDK example
 
 [Spot App](https://swap.orbs.network/dev?tab=twap) uses the Advanced Orders TypeScript SDK. View the [Spot App source on GitHub](https://github.com/orbs-network/orbs-spot) for an application example.
 
-### Before You Start
+### Before you start
 
 Pass a finite positive `minTradeSizeUsd` to `calculateOrder()` according to the host's minimum-trade policy, for example `10`, `25`, or `50`. This is the minimum amount in USD for each individual trade. For example, `minTradeSizeUsd: 25` means every trade must be worth at least $25. For TWAP orders, each smaller trade must meet this minimum; it is not the total order amount.
 
@@ -51,13 +51,13 @@ Before starting, have these app values ready:
 - A connected wallet account/provider and RPC client on the same chain.
 - Input/output token addresses and decimals, plus the chain’s wrapped-native token.
 - The raw input-token balance, gas balance, a current quote for the full input amount, and token USD prices.
-- The confirmed Spot partner ID string for the selected chain. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. Client initialization must succeed for that partner and chain before submission.
+- Your confirmed Spot partner ID. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. Client initialization must succeed for that partner and chain before submission.
 
 Install the SDK using the commands below and reuse your existing wallet provider or library.
 
 Build one `calculateOrder()` adapter, one guarded confirmation handler, and a history/cancellation view. The SDK prepares and submits protocol data; the host owns application state, current market data, wallet transactions, and polling.
 
-### Implementation Order
+### Implementation order
 
 Install `@orbs-network/spot-ui`, create one client for your existing DEX partner (or `"external"`) and connected chain, derive the form from current DEX inputs, then prepare, sign, and submit one immutable attempt. Use the same partner and chain for history and cancellation.
 
@@ -77,13 +77,23 @@ Inspect the installed version and compatible public API before changing an exist
 
 Read the installed version-matched `node_modules/@orbs-network/spot-ui/dist/integration-skills/spot-advanced-orders-integration/SKILL.md` and the references needed for the requested form, execution, or history surface. Its adjacent `manifest.json.sdkVersion` must match the package. For an older release without a bundle, use the [Advanced Orders TypeScript integration skill](https://github.com/orbs-network/spot-ui/tree/master/skills/spot-advanced-orders-integration) from a matching release or checkout. Reading documentation under `dist` is allowed. Swaps use the separate `spot-swap-integration` skill; React provider/hooks use `spot-advanced-orders-react-integration`.
 
-### Initialize the Client
+### Initialize the client
 
 `createClient(partner, chainId)` validates support, fetches and validates the current RePermit configuration, and returns a new frozen client bound to that exact partner and chain.
 
 Import `createClient` from `@orbs-network/spot-ui`, then call `const client = await createClient("external", chain.id)` inside your async operation. Use the connected wallet's chain and use `"external"` or the partner provided by the Orbs team. The submission, history, and cancellation examples below include this call directly.
 
 `createClient()` returns a new client while sharing validated configuration and in-flight requests through a bounded 60-second cache. Reuse clients or initialization promises in your host data layer by partner and chain; allow failed initialization to be retried.
+
+The arguments depend on the partner ID you have:
+
+- **No confirmed ID yet:** use `"external"`, as above. It earns no platform fee.
+- **An ID from the Launch Portal:** pass `"launch"` as the partner and your ID as `platform`, for example `createClient("launch", chain.id, { platform: "my-dex" })`. This needs `spot-ui` 2.2.27 or newer.
+- **An older ID agreed directly with Orbs:** pass it as the partner, without a platform.
+
+:::callout{type="warning"}
+Do not pass a Launch Portal ID as the partner. `createClient` still succeeds, but on the shared `external` configuration, so your fee is not applied. [Check that your ID is registered](/partner-id#check-that-your-id-is-registered) before you go live.
+:::
 
 **Checkpoint:** `createClient(partner, chainId)` resolves for the selected chain and partner. Surface configuration errors before enabling submission.
 
@@ -102,14 +112,14 @@ The client exposes these read-only configuration values and operations:
 | `client.prepareOrder(params)` | Converts a submittable form snapshot into the exact protocol order, signing request, approval request, and fresh timestamps. It performs no wallet or network operation. |
 | `preparedOrder.signingRequest` | Contains `signerAddress` and `typedData` for the host wallet to sign. The client does not expose a `signOrder()` method. |
 | `client.submitOrder(preparedOrder.order, signature)` | Submits the exact signed protocol `order` and signature once and returns a normalized `Order`. |
-| `client.getOrders({ account, ...options })` | Returns `{ orders, legacyLoaded }` for this client's partner and chain. Omit `account` to include all wallets. Options include `signal`, `getv1orders`, and `legacyOrders`; `page` and `limit` apply only to legacy TWAP history. |
+| `client.getOrders({ account, ...options })` | Returns `{ orders, legacyLoaded }` for this client's partner and chain. Always pass `account`: the service rejects a history request without a wallet. Options include `signal`, `getv1orders`, and `legacyOrders`; `page` and `limit` apply only to legacy TWAP history. |
 | `client.getCancelOrderRequest(order)` | Builds the correct v1 or v2 contract address, ABI, and arguments. The host wallet sends and confirms the transaction. |
 
 Do not fetch or reconstruct RePermit configuration in host code. The client rejects chain mismatches and malformed or zero critical addresses before exposing approval, signing, history, or cancellation values.
 
 USD pricing is independent of the client: import standalone `getTokenUsd({ tokenAddress, chainId, signal })` from the package root. It returns a full-precision decimal string in USD per whole token, uses the default production price service, accepts no `apiUrl`, and makes a fresh request on every call. Use the wrapped address for native prices, keep raw token amounts separate, and apply the host's loading, cancellation, and fallback policy. React wallet types and `WalletInteractionError` belong to `@orbs-network/spot-react`; direct TypeScript integrations handle their own wallet errors.
 
-## Calculate the Order Form
+## Calculate the order form
 
 Use `calculateOrder()` as the calculation entry point; `calculateOrderForm()` remains a compatibility alias. It is synchronous and time-independent, so derive it from the exact primitive form and market inputs in the host's existing computed state or memoization layer. Store only editable inputs; do not copy the calculated result into writable state.
 
@@ -250,11 +260,11 @@ Amount objects contain:
 
 The example lists every `CalculateOrderFormParams` field explicitly. Supply values from the current host form and market data; optional fields may be `undefined` when unavailable or unused by the selected strategy.
 
-### Validate Form Inputs
+### Validate form inputs
 
 Before wiring a wallet action, check the calculation with real token decimals, balance, and a current quote. Show `form.errors.primary` and field errors, and enable confirmation only when `form.canSubmit` is true. `form.isReady` alone is insufficient.
 
-#### Input Values
+#### Input values
 
 | Value | What it represents |
 | --- | --- |
@@ -279,7 +289,7 @@ Track the amount and token pair that produced the DEX quote. As soon as any of t
 
 Advanced orders derive their minimum output from the limit controls. A TWAP duration must cover its scheduled fills; the calculator reports a duration error when it is too short. Surface that error instead of signing a schedule that cannot finish.
 
-#### Returned Values
+#### Returned values
 
 | Value | What it represents |
 | --- | --- |
@@ -301,7 +311,7 @@ Advanced orders derive their minimum output from the limit controls. A TWAP dura
 
 Use `.raw` only for wallet and protocol operations, `.ui` for editable token values, and the DEX's native amount formatter for final display. Use `invertPriceInput()` when the user changes price direction instead of only swapping labels.
 
-## Prepare and Submit an Order
+## Prepare and submit an order
 
 The current [Spot client contract](https://github.com/orbs-network/spot-ui/blob/master/packages/spot-ui/src/lib/client.ts) accepts `client.submitOrder(order, signature, { signal })`: the first argument is a `RePermitOrder`, not the complete `PreparedOrder` wrapper, and the options argument is optional. Sign `preparedOrder.signingRequest` with the host wallet, then submit `preparedOrder.order` with that same signature. Do not reconstruct or mutate the signed order.
 
@@ -432,7 +442,7 @@ To test the EIP-712 payload before signing, paste `preparedOrder.signingRequest.
 
 Return the wallet's original `0x`-prefixed EIP-712 signature. Do not split it into `{ v, r, s }`, alter the recovery byte, or automatically retry an ambiguous submission. Reconcile recent history before preparing another order if the first request may have reached the service.
 
-## Fetch and Cancel Orders
+## Fetch and cancel orders
 
 This step loads order history and cancels a selected order. Use the connected wallet's chain for both operations.
 
@@ -440,9 +450,9 @@ Both examples call the SDK's `createClient()` directly. Use `"external"` or the 
 
 The examples use the active `chain` from your wallet setup. Cancellation also uses the connected `walletClient` and `waitForSuccessfulReceipt`, which must wait for the transaction receipt and reject if the transaction reverted.
 
-### Fetch Orders
+### Fetch orders
 
-Initialize the client with the same partner and chain used for submission. The client queries order-sink v2 and the older order-sink service by default, using its partner ID as `exchange` and its chain. Do not construct history URLs yourself or add a page-fetching loop for the configured v2 lookup. The public `page` and `limit` options apply only to legacy TWAP history. Set `getv1orders: false` to omit the older order-sink service, or `legacyOrders: false` to omit legacy TWAP subgraphs; both default to `true`. `client.getOrders()` returns `{ orders, legacyLoaded }`; `legacyLoaded` is true only when a configured and requested legacy TWAP source succeeded, and false also covers a disabled or unavailable source. Omit `account` to query all wallets for this client's partner and chain.
+Initialize the client with the same partner and chain used for submission. The client queries order-sink v2 and the older order-sink service by default, using its partner ID as `exchange` and its chain. Do not construct history URLs yourself. The public `page` and `limit` options apply only to legacy TWAP history. Set `getv1orders: false` to omit the older order-sink service, or `legacyOrders: false` to omit legacy TWAP subgraphs; both default to `true`. `client.getOrders()` returns `{ orders, legacyLoaded }`; `legacyLoaded` is true only when a configured and requested legacy TWAP source succeeded, and false also covers a disabled or unavailable source. Always pass `account`: the service rejects a history request without a wallet.
 
 ```typescript
 import { createClient } from "@orbs-network/spot-ui";
@@ -457,7 +467,22 @@ export async function fetchOrders(account: Address, signal?: AbortSignal) {
 
 Destructure `const { orders, legacyLoaded } = await fetchOrders(account)` for the list and legacy-source status. Use `historyKey` for UI and cache identity because legacy numeric IDs can repeat across contract deployments. Keep `order.id` for protocol display and cancellation. History values are raw integer strings; format them with the correct token decimals. Helpers such as `getOrderFillDelayMillis`, `getOrderExecutionRate`, `getOrderLimitPriceRate`, and `getTriggerPriceRate` normalize display data.
 
-### Cancel Order
+### Read older orders
+
+The order service returns 50 orders per page, and `client.getOrders()` reads the first page only. For a wallet with more orders, use the standalone `getOrders()` and ask for the next page until one comes back empty:
+
+```typescript title="older-orders.ts"
+import { getOrders } from "@orbs-network/spot-ui";
+
+export function fetchOrdersPage(account: string, chainId: number, page: number) {
+  // Use the same partner as for submission. The first page is 1.
+  return getOrders({ swapper: account, chainId, exchange: "external", page, limit: 50, getv1orders: false });
+}
+```
+
+With a Launch Portal ID, pass `exchange: "launch"` and `platform: "YOUR_ID"`. This call covers current orders only, so keep `client.getOrders()` for the older services.
+
+### Cancel order
 
 Pass the selected order returned by `fetchOrders()` to a client initialized with the same partner and chain.
 
@@ -485,9 +510,25 @@ export async function cancelSelectedOrder(order: Order, account: Address) {
 
 `getCancelOrderRequest()` selects the correct v1 or v2 contract, ABI, and arguments. The host wallet must submit it on `client.chainId`, wait for a successful receipt, prevent duplicate prompts, and refresh normalized history afterward.
 
-## Operational Checklist
+## Upgrading from 2.1.x
 
-- Use the confirmed partner ID string; otherwise use `"external"`.
+Version 2.2.0 renamed several types and methods. Update these names; the steps in this guide stay the same.
+
+| 2.1.x | 2.2.0 and later |
+| --- | --- |
+| `Module` enum and `module` field | `OrderType` enum and `orderType` field |
+| `OrderType` for the detailed mode of an order | `OrderVariant`, in `form.values.orderVariant` |
+| `prepareOrder({ swapperAddress, ... })` | `prepareOrder({ account, ... })` |
+| `getAccountOrders(params)`, which returned `Order[]` | `getOrders(params)`, which returns `{ orders, legacyLoaded }` |
+| `ClientGetAccountOrdersParams` | `ClientGetOrdersParams` |
+| `isNativeAddress(address)` | Not exported. Use your own token list. |
+| `AllowanceRequest` | Exported by `@orbs-network/spot-react` only |
+
+Before 2.2.15, the partner had to be a member of the `Partners` enum. It is now a plain string, and enum members still work.
+
+## Operational checklist
+
+- Pass a confirmed Launch Portal ID as `platform` with the partner `"launch"`; otherwise use `"external"`.
 - Confirm support by initializing `createClient(partner, chainId)` and surface configuration failures.
 - Keep the existing DEX controls, state, current quote, wallet, chain metadata, routing, and translations.
 - Derive one `CalculatedOrderForm` from current inputs; never mirror it into editable state.
@@ -498,7 +539,7 @@ export async function cancelSelectedOrder(order: Order, account: Address) {
 - Prepare immediately before signing and submit the same prepared order with the unchanged signature once.
 - Key history by `order.historyKey`; use history and cancellation methods with the same partner and chain.
 
-### End-to-End Acceptance Run
+### End-to-end acceptance run
 
 1. Call `createClient(partner, chainId)` and verify it initializes for the intended partner and chain. Supply the actual connected chain instead of leaving the example Polygon chain hardcoded in wallet clients.
 2. Keep the form-calculation adapter and `submitAdvancedOrder()` in the same module, or explicitly export/import their shared bindings. Provide real token metadata, current prices/quote, and account state; wait for `form.canSubmit`.

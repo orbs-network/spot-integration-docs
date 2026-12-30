@@ -6,7 +6,7 @@ export function ProductBackground() {
   const pathname = usePathname();
   const product = pathname.startsWith("/dspot/swap-aggregator")
     ? "swap"
-    : pathname.startsWith("/advanced-orders")
+    : pathname.startsWith("/dspot") || pathname === "/concepts/order-lifecycle"
       ? "advanced-orders"
       : pathname.startsWith("/dperps")
         ? "perps"

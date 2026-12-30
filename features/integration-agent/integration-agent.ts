@@ -29,6 +29,16 @@ const SWAP_REFERENCES = [
   "/quickstart/swap",
 ] as const;
 
+/** What every advanced-order method needs besides its own guide. */
+const ORDER_REFERENCES = [
+  "/dspot/how-it-works",
+  "/concepts/order-lifecycle",
+  "/dspot/twap",
+  "/partner-id",
+  "/dspot/integrate/partner-config",
+  "/chains",
+] as const;
+
 const PROMPTS = {
   "swap-shared": {
     goal: "Add Orbs Spot token swaps to my existing application.",
@@ -47,10 +57,11 @@ const PROMPTS = {
   "advanced-orders-shared": {
     goal: "Add Orbs Spot advanced orders to my existing application.",
     references: [
-      "/advanced-orders/shared",
-      "/advanced-orders/react",
-      "/advanced-orders/typescript",
-      "/advanced-orders/direct",
+      "/dspot",
+      "/dspot/integrate/react-sdk",
+      "/dspot/integrate/typescript-sdk",
+      "/dspot/integrate/api",
+      ...ORDER_REFERENCES,
     ],
     skill: "choose",
     implementation:
@@ -58,21 +69,21 @@ const PROMPTS = {
   },
   "advanced-orders-sdk": {
     goal: "Integrate Orbs Spot advanced orders using the framework-neutral TypeScript SDK in my existing application.",
-    references: ["/advanced-orders/shared", "/advanced-orders/typescript"],
+    references: ["/dspot", "/dspot/integrate/typescript-sdk", ...ORDER_REFERENCES],
     skill: "spot-advanced-orders-integration",
     implementation:
       "Use OrderType and calculateOrder with current host amounts, quotes, USD prices, balances, and a positive per-trade minTradeSizeUsd. Gate submission on form.canSubmit. Capture one reviewed attempt; confirm wrapping and sufficient allowance before prepareOrder, sign its exact payload inline, then submitOrder. Add client.getOrders history, fills, and confirmed cancellation via getCancelOrderRequest. Preserve uncertain signed attempts for reconciliation; creation means acceptance, not completed execution.",
   },
   "advanced-orders-react": {
     goal: "Integrate Orbs Spot advanced orders using the React SDK in my existing application.",
-    references: ["/advanced-orders/shared", "/advanced-orders/react"],
+    references: ["/dspot", "/dspot/integrate/react-sdk", ...ORDER_REFERENCES],
     skill: "spot-advanced-orders-react-integration",
     implementation:
       "Use AdvancedOrdersProvider with OrderType and the host's current tokens, market data, balances, USD prices, and positive per-trade minTradeSizeUsd. Implement the six walletInteractions methods with confirmed receipts and live allowance checks. Build the host-native form and review/progress UI with focused hooks; add unified errorFallback, useOrders history/fills, and useCancelOrder. Preserve provider execution across modal closure and expose checkOrderStatus recovery. Acceptance is creation success; later fills belong in history.",
   },
   "advanced-orders-direct": {
     goal: "Integrate Orbs Spot advanced orders through the direct API without an Orbs SDK in my existing application.",
-    references: ["/advanced-orders/shared", "/advanced-orders/direct"],
+    references: ["/dspot", "/dspot/integrate/api", ...ORDER_REFERENCES],
     implementation:
       "Follow only the API Only path; reuse the host's wallet library and do not add an Orbs SDK. Implement validated partner/chain configuration, strategy calculations, raw amount and schedule validation, confirmed wrapping/allowance, exact EIP-712 order construction and signing, and one submission. Use the submission partner ID as exchange for history; add fills and confirmed on-chain cancellation. Retain the signed intent and reconcile uncertain acceptance before any replacement. Build the form, review, and feedback using existing UI patterns.",
   },
@@ -99,7 +110,7 @@ export function getIntegrationAgentReferencePaths(
   referencesMode: "linked" | "embedded" = "linked",
 ): readonly string[] {
   if (integration === "advanced-orders-shared" && referencesMode === "embedded") {
-    return ["/advanced-orders/shared"];
+    return ["/dspot", "/dspot/how-it-works", "/partner-id"];
   }
   return PROMPTS[integration].references;
 }

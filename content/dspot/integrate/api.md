@@ -2,9 +2,9 @@
 navTitle: API Only
 description: "Build, sign, and submit orders without an Orbs SDK"
 section: dspot
-group: Advanced Orders
+group: Integrate orders
 order: 60
-updated: 2026-12-14
+updated: 2026-12-30
 integration: advanced-orders-direct
 hashAliases:
   quickstart: integration-setup
@@ -28,23 +28,23 @@ hashAliases:
   end-to-end-acceptance-run: operational-checklist
 ---
 
-# Advanced Orders · API Only
+# Advanced Orders API only
 
 Integrate **Orbs Spot** without an Orbs SDK. Your app constructs the order, requests a wallet signature, submits it to **Order Sink** (the HTTP service that accepts and tracks orders), and sends on-chain cancellation transactions. The examples use TypeScript and Viem; the HTTP contracts also apply to other stacks.
 
-This guide includes setup, order construction, submission, history, and cancellation in implementation order. If you do not need to implement protocol fields yourself, choose the [TypeScript SDK](/advanced-orders/typescript) or [React SDK](/advanced-orders/react).
+This guide includes setup, order construction, submission, history, and cancellation in implementation order. If you do not need to implement protocol fields yourself, choose the [TypeScript SDK](/dspot/integrate/typescript-sdk) or [React SDK](/dspot/integrate/react-sdk).
 
-## Integration Setup
+## Integration setup
 
-Start with [Preview your first TWAP](/advanced-orders/shared#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
+Start with [Preview your first TWAP](/dspot/twap#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
 
-### Before You Start
+### Before you start
 
 This path requires no Orbs runtime package. Have a connected wallet, RPC reads/writes on the same chain, real token addresses and decimals, an input balance, gas for wallet transactions, and current market data for strategy validation. Use your existing wallet provider or library. The TypeScript examples illustrate wallet and contract operations with Viem; adapt those calls to your wallet setup. Initialize the account, chain, and wallet/RPC clients at the top of the create-order file. Supply the chain-specific wrapped-token address and a validated `OrderInput` from your host form.
 
 Implement in this order: configuration fetch, strategy derivation, the `create-order-flow.ts` and `order-types.ts` files, history, then cancellation. The host owns strategy math, protocol field validation, HTTP requests, and wallet transactions.
 
-Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or reuse your existing confirmed ID. Use `"external"` while an ID is pending. An unknown ID can return fallback configuration but fail the history query. Fetch configuration for the confirmed partner or `"external"` on the connected chain for signing and approval. Orders spend ERC-20 tokens: when native currency is selected, wrap it first and use the chain’s wrapped-native address in the order.
+Create a Spot partner in the [Orbs Launch Portal](https://launch.orbs.network/) or reuse your existing confirmed ID. Use `"external"` while an ID is pending. The table below shows where each kind of ID goes. An unknown ID can return fallback configuration but fail the history query. Fetch configuration for the confirmed partner or `"external"` on the connected chain for signing and approval. Orders spend ERC-20 tokens: when native currency is selected, wrap it first and use the chain’s wrapped-native address in the order.
 
 The API-only integration uses these HTTP and on-chain operations:
 
@@ -52,10 +52,20 @@ The API-only integration uses these HTTP and on-chain operations:
 | --- | --- |
 | Fetch configuration | `GET https://order-sink-v2.orbs.network/config?partner={partner}&chain={chainId}` with `Accept: application/json`. |
 | Create order | `POST https://order-sink-v2.orbs.network/orders/new` with JSON `{ signature, order, status: "pending" }`. `order` must be the exact EIP-712 message that produced `signature`. |
-| Fetch history | `GET https://order-sink-v2.orbs.network/orders?swapper={account}&chainId={chainId}&exchange={partner}`. Returns all matching v2 orders in one request. |
+| Fetch history | `GET https://order-sink-v2.orbs.network/orders?swapper={account}&chainId={chainId}&exchange={partner}`. Returns 50 orders per page; add `page` and `limit` for more. |
 | Cancel | Send the on-chain transaction `cancel([metadata.repermitDigest])` to `domain.verifyingContract`; cancellation is not an Order Sink HTTP request. |
 
-### Function Contracts
+Where your partner ID goes depends on where it came from. The platform is not part of the signed order:
+
+| Your ID | `partner` and `exchange` | `platform` |
+| --- | --- | --- |
+| None yet | `external` | Leave out |
+| From the Launch Portal | `launch` | Your ID, on `POST /orders/new?platform=YOUR_ID` and on `GET /orders` |
+| Older ID agreed directly with Orbs | Your older ID | Leave out |
+
+The code below takes the partner only, so add the `platform` parameter to those two requests yourself. [Get a partner ID](/partner-id#without-an-sdk) shows how to check that your ID is registered.
+
+### Function contracts
 
 The two Create Order files are `create-order-flow.ts` and `order-types.ts`. They provide the following functions; equivalent HTTP and wallet operations can be implemented in another language.
 
@@ -66,18 +76,17 @@ The two Create Order files are `create-order-flow.ts` and `order-types.ts`. They
 | `signOrder({ orderInput, permitData, inputTokenAddress })` | Builds the order, signs its EIP-712 payload, and returns `{ order, signature }`. |
 | `submitOrdersSinkOrder({ orderInput, wTokenAddress })` | Validates configuration and order inputs before preparing funds, calls `signOrder`, and returns the accepted `OrderResponse`. Its internal `submitOrder(order, signature)` helper posts the unchanged signed message to Order Sink. |
 
-Use your DEX partner ID in each `fetchDefaultPermitData` call for creation and cancellation, and always send that same ID as the `exchange` query parameter for history; use `"external"` if you do not have one. The host supplies the active account and chain to each operation.
+Use the same partner in each `fetchDefaultPermitData` call for creation and cancellation, and always send that same partner as the `exchange` query parameter for history; use `"external"` if you do not have an ID. The host supplies the active account and chain to each operation.
 
 The RePermit contract, reactor, executor, exchange adapter, and fee reference addresses come from the fetched partner configuration. Do not hardcode them in the integration.
 
-## Fetch Config
+## Fetch config
 
 Pass the user’s selected chain ID in the `chain` query parameter. `137` (Polygon) is only an example; update it when the selected network changes.
 
 Every create-order attempt begins with `GET https://order-sink-v2.orbs.network/config?partner={partner}&chain={chainId}`. This returns the server-controlled `domain`, `types`, `primaryType`, and base `order` template used by the helpers in `create-order-flow.ts`. Encode the partner as a query value and fetch a fresh template for the active chain when preparing the order.
 
 Compare partner IDs case-insensitively because the service returns display casing such as `External`. Reject a resolved `partner` different from the requested ID before any wallet interaction, even when the chain matches. Preserve the returned domain and types unchanged. The helper rejects missing, malformed, or zero RePermit, spender, reactor, executor, and adapter addresses, a spender that differs from the reactor, or domain/witness chain IDs that differ from the connected chain. It also checks the EIP-712 domain and type-map structure, referral address, exchange share/data, and exclusivity setting. Zero is allowed for the optional referral address. The RePermit contract, reactor, executor, exchange adapter, and fee reference addresses must come from this response rather than local constants.
-
 
 The Request tab shows the endpoint and header; use **Copy as cURL** to run it. The Response tab is an illustrative template with placeholder addresses. Always fetch the current response for your partner and chain.
 
@@ -90,7 +99,7 @@ The Request tab shows the endpoint and header; use **Copy as cURL** to run it. T
 
 Keep the response as `permitData`. The create-order flow fetches it once and reuses it for approval, building, and signing.
 
-## Strategy Recipes
+## Strategy recipes
 
 All amounts below are integer strings in token base units. Start from the trusted `/config` template, preserve its protocol and exchange fields, and fill only the strategy values. For one-fill strategies use `totalTrades = 1`, `witness.epoch = 0`, and `witness.input.amount = witness.input.maxAmount = permitted.amount`.
 
@@ -105,7 +114,7 @@ For TWAP, calculate `srcAmountPerFill = totalInputAmount / totalTrades` with int
 
 Build the order close to signing time. The reference builder generates one nonce from the current Unix time in milliseconds and uses that same value for both `order.nonce` and `order.witness.nonce`. Preserve the complete built order unchanged through signing, submission, storage, and retry.
 
-### Build the Form Input
+### Build the form input
 
 `OrderInput` is the order data your host form calculates before calling `submitOrdersSinkOrder`. Amounts are **integer strings in token base units**, not human-readable decimals or USD values. Source amounts use the input token's decimals; output limits and triggers use the destination token's decimals. For example, 1 USDC with 6 decimals is `"1000000"`.
 
@@ -129,12 +138,11 @@ For a single limit, stop-loss, or take-profit order, use `totalTrades: 1`, `fill
 | `triggerLower` | Stop-loss trigger output amount for one fill, in destination-token base units, not a USD price. Use `"0"` when unused. |
 | `triggerUpper` | Take-profit trigger output amount for one fill, in destination-token base units, not a USD price. Use `"0"` when unused. |
 
-## Create Order
+## Create order
 
 The framework-neutral reference above contains the complete flow. `create-order-flow.ts` exports `submitOrdersSinkOrder()`, prepares funds, and includes the signing, order-building, and permit-data helpers at the bottom; `order-types.ts` defines the shared contracts. Set `account` and `chainId` at the top from the connected wallet, and refresh them when the account or network changes. Initialize `publicClient` and `walletClient` at the top using the connected wallet provider. Pass only `orderInput` and the wrapped-token address to the create flow. No React hooks are required.
 
 Fetch configuration once per create-order attempt. Use that same `permitData` for the approval spender, pass it to `signOrder()`, and forward it to `buildOrderFromDerivedValues()` to construct the signed order.
-
 
 1. Fetch and validate the partner and active-chain permit template. Validate token addresses, positive integer amounts, exact `totalInputAmount = srcAmountPerFill × totalTrades`, schedule, freshness, slippage, and triggers before any wrapping, approval, or signing. The builder rechecks these inputs immediately before signing.
 2. Resolve the ERC-20 input address and read allowance for RePermit before opening a wallet prompt. If the user selected native currency, wrap it and confirm the receipt. Approve RePermit for `order.permitted.amount` when allowance is insufficient, wait for a successful receipt, and reread allowance before signing. This API-only reference uses an exact allowance; use a maximum allowance only as an explicit host security decision. A confirmed hash alone does not establish sufficient allowance.
@@ -148,13 +156,13 @@ Do not recreate the EIP-712 domain, types, protocol contracts, or exchange field
 
 `POST /orders/new` returns a success envelope containing `signedOrder`, or an API error. Preserve the returned order `hash`, service `metadata`, original `order`, `signature`, and timestamp. Transport success alone is insufficient: also require the response body's `success` value before treating creation as complete.
 
-### Check Signing and Submission Results
+### Check signing and submission results
 
 Before calling the wallet signer inside `signOrder()`, test the generated payload in the [EIP-712 Order Preview](https://playground.orbs.network/developers/eip712). Copy `domain`, `types`, `primaryType`, and `message` from `signTypedDataArgs` as JSON, paste it into the tool, and select **Preview order**. Compare the displayed amounts and execution conditions with your inputs before signing. The preview does not sign or submit the order.
 
 Use these tables to inspect the signing request and accepted response produced by `submitOrdersSinkOrder()`. A wallet signature authorizes the order. A successful Order Sink response creates a trackable order; fills and cancellation happen later.
 
-#### `signTypedDataArgs` Fields
+#### `signTypedDataArgs` fields
 
 | Field | Meaning |
 | --- | --- |
@@ -164,7 +172,7 @@ Use these tables to inspect the signing request and accepted response produced b
 | `primaryType` | Root EIP-712 type returned by default permit data. Pass it to the wallet unchanged. |
 | `message` | Fully populated RePermit order. Sign this object and submit the exact same object as `order`. |
 
-#### Created Order Fields
+#### Created order fields
 
 | Field | Meaning |
 | --- | --- |
@@ -175,11 +183,13 @@ Use these tables to inspect the signing request and accepted response produced b
 | `metadata.status` | Current execution state, initially `"pending"`. |
 | `metadata.repermitDigest` | On-chain digest required to cancel the order. Preserve it with the created order. |
 
-## Fetch Order Sink Orders
+## Fetch Order Sink orders
 
-Call `fetchOrders({ account, chainId, exchange: partner })` with the connected wallet context and the same partner ID used for submission. Use your existing DEX partner ID, or `"external"` if you do not have one.
+Call `fetchOrders({ account, chainId, exchange: partner })` with the connected wallet context and the same partner ID used for submission. That is `"launch"` with a Launch Portal ID, or `"external"` if you do not have one.
 
-The v2 history query always includes `swapper`, `chainId`, and `exchange`. `swapper` is the order owner address, matching `order.witness.swapper`. `exchange` is the partner ID, such as `ginco` or `external`, not an adapter address. Do not send `partner`, `page`, or `limit`: v2 returns all matching orders in one request, so no page-fetching loop is needed. Fetching history does not require a configuration request to resolve an adapter.
+The v2 history query always includes `swapper`, `chainId`, and `exchange`. `swapper` is the order owner address, matching `order.witness.swapper`. `exchange` is the partner ID, such as `ginco` or `external`, not an adapter address. Do not send `partner`. A request without `swapper` is rejected with HTTP 403. Fetching history does not require a configuration request to resolve an adapter.
+
+History is paged. The response holds up to 50 orders with `page`, `limit`, `total` and `totalPages`. To read everything, start at `page=1` and continue until `page` equals `totalPages`; `limit` changes the page size.
 
 Use the Request and Response tabs in the `Fetch Order History` reference. The Request tab shows the HTTP method, endpoint, and complete query parameters. The Response tab contains the successful `orders` JSON returned by Order Sink.
 
@@ -202,7 +212,7 @@ Important fields for consumers:
 
 The endpoint returns raw Order Sink objects. If you normalize them in your own service, keep the raw `metadata.repermitDigest`; it is needed to cancel the order.
 
-## Cancel Order Sink Orders
+## Cancel Order Sink orders
 
 Set the connected `account`, selected `chainId`, and Viem clients at the top of `cancel-order.ts`. Refresh that setup when the wallet connection changes. Call `cancelOrdersSinkOrder(order)` with the selected history item.
 
@@ -221,7 +231,7 @@ Cancellation flow:
 
 The transaction sender should be the same address that signed the original order. In the signed order this is `order.witness.swapper`.
 
-## Operational Checklist
+## Operational checklist
 
 | Check | Action | Expected result | If it fails |
 | --- | --- | --- | --- |
@@ -235,7 +245,7 @@ The transaction sender should be the same address that signed the original order
 
 Ready to launch when every row passes on each supported chain.
 
-### End-to-End Acceptance Run
+### End-to-end acceptance run
 
 1. Resolve partner/chain configuration and validate the selected strategy’s amounts, schedule, limits, and triggers. Fill `OrderInput` with real token metadata and validated raw amounts; example addresses and response objects are not executable fixtures.
 2. Include both implementation files: `create-order-flow.ts` and `order-types.ts`. Set the host account and chain ID at the top of the file. Initialize the Viem clients there using the connected wallet provider, and pass the correct wrapped-native address to `submitOrdersSinkOrder`.

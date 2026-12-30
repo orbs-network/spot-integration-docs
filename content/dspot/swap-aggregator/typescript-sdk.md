@@ -34,7 +34,7 @@ hashAliases:
 
 # Swap Aggregator TypeScript SDK
 
-Add token swaps with **Orbs Spot**, using the same SDK as [Advanced Orders](/advanced-orders/shared). Your app supplies its form, wallet, receipt handling, and progress UI; the SDK provides quotes, signing payloads, submission, and status lookups.
+Add token swaps with **Orbs Spot**, using the same SDK as [Advanced Orders](/dspot). Your app supplies its form, wallet, receipt handling, and progress UI; the SDK provides quotes, signing payloads, submission, and status lookups.
 
 To try a read-only request, start with [Get your first quote](/quickstart/swap). For execution, initialize a client, fetch a quote, confirm wrapping and allowance, prepare and sign the order, submit it, then track its fills.
 

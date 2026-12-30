@@ -21,7 +21,7 @@ hashAliases:
 
 # Swap Aggregator
 
-Use **Orbs Spot** to quote and execute token swaps on the same chain. Spot also powers [Advanced Orders](/advanced-orders/shared), so both features share the SDK, partner configuration, token permissions, signing, and order service.
+Use **Orbs Spot** to quote and execute token swaps on the same chain. Spot also powers [Advanced Orders](/dspot), so both features share the SDK, partner configuration, token permissions, signing, and order service.
 
 The Swap Aggregator (formerly Liquidity Hub) is the swap part of Orbs dSPOT. Its quotes come from on-chain and off-chain liquidity providers called solvers. To see one before you connect a wallet, [get your first quote](/quickstart/swap).
 
@@ -29,7 +29,7 @@ The Swap Aggregator (formerly Liquidity Hub) is the swap part of Orbs dSPOT. Its
 
 - **You run a DEX** and want another source of prices without moving liquidity or replacing your router.
 - **You build a wallet or app** and need swaps from a current quote, with your own interface and wallet flow.
-- **The user wants to trade now.** For trades that wait for a price or run over time, use [Advanced Orders](/advanced-orders/shared).
+- **The user wants to trade now.** For trades that wait for a price or run over time, use [Advanced Orders](/dspot).
 
 ## Product overview
 
@@ -49,7 +49,7 @@ A user enters 100 USDC to exchange for WETH. The host requests a Spot quote and 
 
 The host keeps its amount input, token selector, wallet connection, quote cache, route selection, review, and progress UI. Spot provides quotes, signing payloads, submission, and individual status lookups. The host owns wrapping, approval, signing, receipt waiting, and settlement polling. You do not need another form or a React provider to add a router source.
 
-Choose Swap for a trade from a current quote. Choose [Advanced Orders](/advanced-orders/shared) for a schedule or price condition. Both use `@orbs-network/spot-ui`; React applications can use the same public helpers through `@orbs-network/spot-react` and keep swaps in their existing form and wallet flow. Its advanced-order provider is covered separately.
+Choose Swap for a trade from a current quote. Choose [Advanced Orders](/dspot) for a schedule or price condition. Both use `@orbs-network/spot-ui`; React applications can use the same public helpers through `@orbs-network/spot-react` and keep swaps in their existing form and wallet flow. Its advanced-order provider is covered separately.
 
 ## How it works
 
@@ -137,7 +137,7 @@ Use the host's token-aware decimal parser and formatter instead of floating-poin
 | --- | --- |
 | [TypeScript SDK](/dspot/swap-aggregator/typescript-sdk) | Add Spot to an existing quote/router flow or build a framework-neutral swap integration. No provider or calculated form is required. |
 | React application | Import the same public client methods from `@orbs-network/spot-react` and follow the [TypeScript SDK guide](/dspot/swap-aggregator/typescript-sdk). Swaps have no provider. |
-| [Order API reference](/advanced-orders/direct) | Inspect the shared order configuration, signing, submission, lookup, and cancellation contracts. Swap quotes and preparation in this guide use the Spot SDK. |
+| [Order API reference](/dspot/integrate/api) | Inspect the shared order configuration, signing, submission, lookup, and cancellation contracts. Swap quotes and preparation in this guide use the Spot SDK. |
 
 The React package re-exports the core SDK helpers. Router-only React applications can use those helpers without mounting `AdvancedOrdersProvider` or installing a separate core package. That provider supports advanced orders only.
 

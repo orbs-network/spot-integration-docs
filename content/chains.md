@@ -64,3 +64,9 @@ Use the host's chain and token registry for RPC endpoints, explorer links, token
 - **QuickSwap perps:** live on Robinhood Chain, Arbitrum and BNB Chain since 3 November 2026.
 
 New perps integrations route through the partner ID `global` and identify their venue with a [Perps DEX ID](/dperps/api/dex-id). Integrations that already have their own routing ID keep it.
+
+## Advanced Orders chains
+
+Availability is specific to the selected partner and connected chain. Initialize `createClient(partner, chainId)` and require its configuration to resolve before enabling submission. In React, `AdvancedOrdersProvider` performs this initialization and exposes failures through `useClient()` and `errorFallback`. API-only integrations validate the partner-and-chain configuration response described in [Fetch Config](/dspot/integrate/api#fetch-config).
+
+The SDK has no network registry. The host supplies chain labels, RPC endpoints, explorers, token metadata, and the wrapped-native token. Keep the selected chain when configuration is unavailable and show the configuration error; do not substitute a different chain or partner.

@@ -124,9 +124,14 @@ html {
   min-width: 320px;
   overflow-x: clip;
   background: var(--background);
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   text-size-adjust: 100%;
+}
+
+/* Set by the first click. When a page opens at a heading, an animated scroll keeps its
+   first target while the code examples above it load, and stops short. */
+html[data-smooth-scroll] {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -2143,7 +2148,7 @@ tr:last-child td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth-scroll] {
     scroll-behavior: auto;
   }
 

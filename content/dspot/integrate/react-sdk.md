@@ -2,9 +2,9 @@
 navTitle: React SDK
 description: "Connect your app to a provider and focused React hooks"
 section: dspot
-group: Advanced Orders
+group: Integrate orders
 order: 40
-updated: 2026-12-14
+updated: 2026-12-30
 integration: advanced-orders-react
 hashAliases:
   quickstart: integration-setup
@@ -41,7 +41,7 @@ hashAliases:
   end-to-end-acceptance-run: integration-checklist
 ---
 
-# Advanced Orders · React SDK
+# Advanced Orders React SDK
 
 Add scheduled or price-based trades to an existing **React app**. `@orbs-network/spot-react` supplies state and hooks; you build the controls and connect your wallet and market data. It uses the Orbs Spot protocol.
 
@@ -49,20 +49,20 @@ Use `AdvancedOrdersProvider` for TWAP, limit, stop-loss, and take-profit forms. 
 
 Follow this guide in order; setup requirements and implementation details are included as you need them. The goal is to create one order, track its fills in history, and cancel an open order. Order creation does not mean the trade has filled.
 
-## Integration Setup
+## Integration setup
 
-Start with [Preview your first TWAP](/advanced-orders/shared#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
+Start with [Preview your first TWAP](/dspot/twap#preview-your-first-twap). The setup below covers signing, submission, and tracking after that preview.
 
-### Implementation Order
+### Implementation order
 
 Install the packages, implement the provider and wallet adapter, then add the form, review/progress screens, and history. The code is split into named files; later steps supply some of the imports used in earlier ones.
 
-### React SDK Examples
+### React SDK examples
 
 - [React SDK example in spot-ui](https://github.com/orbs-network/spot-ui/tree/master/apps/web/components/spot) — form, order submission, history, and cancellation components.
 - [AdvancedOrdersProvider setup example](https://github.com/orbs-network/spot-ui/blob/master/apps/web/components/spot/spot-form.tsx).
 
-### Before You Start
+### Before you start
 
 Set a finite positive `minTradeSizeUsd` on `AdvancedOrdersProvider` according to the host's minimum-trade policy, for example `10`, `25`, or `50`. This is the minimum amount in USD for each individual trade. For example, `minTradeSizeUsd: 25` means every trade must be worth at least $25. For TWAP orders, each smaller trade must meet this minimum; it is not the total order amount.
 
@@ -71,7 +71,7 @@ Have these app values available before connecting the SDK:
 - A connected wallet account and chain, with RPC reads and wallet transactions on that same chain.
 - Input/output token addresses and decimals, plus the chain’s wrapped-native token.
 - The input-token balance, gas balance, a current quote for the full input amount, and token USD prices.
-- The confirmed Spot partner ID string for the selected chain. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. The provider must initialize successfully for that partner and chain before submission.
+- Your confirmed Spot partner ID. Create a partner in the [Orbs Launch Portal](https://launch.orbs.network/) or use `"external"` while awaiting confirmation. Pass a Launch Portal ID as `platform` with `partner="launch"`; [Get a partner ID](/partner-id) has the details. The provider must initialize successfully for that partner and chain before submission.
 
 The installation commands below list the packages to add. Your existing wallet, token registry, quote, balance, and price sources supply these values.
 
@@ -101,7 +101,7 @@ The host must provide React `^18 || ^19`. Zustand is internal; Viem, Wagmi, and 
 
 Inspect installed exports, React peers, and lockfile versions before adding or changing dependencies. Read `node_modules/@orbs-network/spot-react/dist/integration-skills/spot-advanced-orders-react-integration/SKILL.md` and compare its adjacent `manifest.json.sdkVersion` with the installed package. For an older release without a bundle, use the [Advanced Orders React integration skill](https://github.com/orbs-network/spot-ui/tree/master/skills/spot-advanced-orders-react-integration) from a matching release or checkout. Read only the references needed for the requested form, execution, or history surface. SDK code imports remain public-package-root-only; reading bundled documentation under `dist` is allowed.
 
-Provider-free swaps follow `spot-swap-integration`, bundled in the resolved `@orbs-network/spot-ui` dependency at `dist/integration-skills/spot-swap-integration/SKILL.md`. A separate core install is unnecessary. Framework-neutral advanced forms use `spot-advanced-orders-integration`. If the host lacks trading services, build the missing wallet, verified chain/token registry, balances, quote/price resources, and UI described in [Overview & Setup](/advanced-orders/shared#integration-options), keeping an existing application's stack and the requested scope.
+Provider-free swaps follow `spot-swap-integration`, bundled in the resolved `@orbs-network/spot-ui` dependency at `dist/integration-skills/spot-swap-integration/SKILL.md`. A separate core install is unnecessary. Framework-neutral advanced forms use `spot-advanced-orders-integration`. If the host lacks trading services, build the missing wallet, verified chain/token registry, balances, quote/price resources, and UI described in [Overview & Setup](/dspot#integration-options), keeping an existing application's stack and the requested scope.
 
 ## Configure AdvancedOrdersProvider
 
@@ -216,7 +216,7 @@ export function AdvancedOrderForm({ orderType }: { orderType: OrderType }) {
 }
 ```
 
-### Check Provider Inputs
+### Check provider inputs
 
 **Checkpoint:** once the wallet adapter and form components are in place, render the provider with the connected account, active chain, real tokens, balance, and quote. Loading or missing data must keep submission disabled; a configuration failure must show a retry action.
 
@@ -228,7 +228,8 @@ For a native/wrapped-native pair, the provider derives the 1:1 relationship usin
 
 | Prop | Contract |
 | --- | --- |
-| `partner` | Confirmed Launch Portal ID string for this chain. Use `"external"` during development. |
+| `partner` | `"launch"` with a Launch Portal ID, or your older partner ID. Use `"external"` during development. |
+| `platform` | Your Launch Portal ID, with `partner="launch"`. Needs `spot-react` 2.2.22 or newer. |
 | `orderType` | Required `OrderType`: `TWAP`, `LIMIT`, `STOP_LOSS`, or `TAKE_PROFIT`. |
 | `inputAmountUi` | Required user-facing input decimal string. |
 | `priceProtectionPercent` | Required finite percentage from 0 through 50; `3` means 3% signed oracle protection. |
@@ -252,7 +253,7 @@ Changing order type or token pair reapplies form defaults without rebuilding unr
 
 When native input is selected, the SDK uses the required `wrappedNativeToken`, calls `shouldWrap()` before `wrapNativeToken()` for the complete amount, checks and approves its ERC-20 address, and prepares the signed order with that same address. After each approval receipt it calls `shouldApprove()` again and can request a second approval if needed. Keep RPC allowance reads current; a transaction hash alone does not prove enough allowance was granted.
 
-## Implement Wallet Interactions
+## Implement wallet interactions
 
 Create `use-wallet-interactions.ts`, imported by the provider in the previous step. Implement all six methods: `shouldWrap`, `shouldApprove`, `wrapNativeToken`, `approveToken`, `signOrder`, and `cancelOrder`. Reads and signatures are different from transactions: wrap, approve, and cancel must wait for successful receipts.
 
@@ -394,7 +395,7 @@ Import `WalletInteractions`, `AllowanceRequest`, `GetAllowanceProps`, `WalletInt
 
 To test the EIP-712 payload during integration, copy the `typedData` received by `walletInteractions.signOrder()` before calling `walletClient.signTypedData()`. Paste it as JSON, including `domain`, `types`, `primaryType`, and `message`, into the [EIP-712 Order Preview](https://playground.orbs.network/developers/eip712) and select **Preview order**. Check the displayed amounts and execution conditions before signing. The preview does not sign or submit the order.
 
-## Build with Focused Hooks
+## Build with focused hooks
 
 Let each component call the focused hooks for its controls. These files adapt the reference app's trade, schedule, trigger/limit-price, and feedback panels to the current SDK. `useTranslations()` is the DEX's translation hook; it resolves the SDK's error keys and interpolation arguments using the host's messages.
 
@@ -462,7 +463,7 @@ export function AdvancedOrderSettings() {
 }
 ```
 
-### Add Schedule and Trigger Controls
+### Add schedule and trigger controls
 
 Create `schedule-and-trigger.tsx` for the selected order type. TWAP uses a delay between trades; the other types use an order duration. Stop-loss and take-profit also need a trigger price. Keep these components inside `AdvancedOrdersProvider` so validation and price direction stay consistent.
 
@@ -540,7 +541,7 @@ export function TriggerPriceSettings() {
 }
 ```
 
-### Assemble the Order Form
+### Assemble the order form
 
 Create `spot-form-content.tsx` to compose the controls. Its dialog and history imports are implemented in the following steps; add all referenced files before expecting the full example to compile. Your existing token selectors and amount input remain owned by your app.
 
@@ -612,7 +613,7 @@ Every form amount uses `{ raw, ui, usd }`. Use `.ui` for editable values and con
 
 An explicit TWAP trade count persists after amount changes. If it exceeds the newly calculated maximum, render `useTrades().error` or `useInputErrors()` and keep submission disabled; do not silently clamp it.
 
-## Submit and Track Execution
+## Submit and track execution
 
 Mount `SubmitOrderDialog` inside `AdvancedOrdersProvider`. The review button opens the modal; only its confirm button calls `submitOrder()`. These three files adapt the review, progress, and custom result panels from [the spot-ui submission example](https://github.com/orbs-network/spot-ui/blob/master/apps/web/components/spot/submit-order-dialog.tsx) to the current React SDK.
 
@@ -633,7 +634,6 @@ The public [execution hook](https://github.com/orbs-network/spot-ui/blob/master/
 Pass tokens, account, chain, market data, wallet interactions, and `callbacks` through `AdvancedOrdersProvider`; do not pass them to `execution.submitOrder()`. The click handler below explicitly invokes `execution.submitOrder()` without forwarding the React click event.
 
 Do not await `execution.submitOrder()` to detect completion or attach `.then()` / `.catch()` to it. Read `isExecuting`, `isSuccess`, `isFailed`, `isRejected`, `isUnconfirmed`, and `error` from `useExecution()`. For host side effects, use provider `callbacks.onOrderCreated(order)`, `onOrderFilled(order)`, `onSubmitOrderFailed(error)`, and `onSubmitOrderRejected()`. `onOrderCreated` means service acceptance. Advanced orders report success at acceptance. An unconfirmed attempt retains its captured payload and blocks another submission for that visible attempt. The explicit `startNewOrder()` action detaches it into background recovery and opens an independent form; the original order may still complete.
-
 
 The modal example uses Radix Dialog, as the reference app does. Reuse the DEX’s existing accessible dialog and icons, or install `@radix-ui/react-dialog` and `lucide-react` to use these files directly. The utility classes assume the host’s Tailwind styles and theme tokens. `useDexDerivedData().setInputAmount()` is the existing DEX input setter; every order-specific component and helper is shown below.
 
@@ -718,7 +718,7 @@ export function SubmitOrderDialog() {
 }
 ```
 
-### Build the Review Screen
+### Build the review screen
 
 Create `order-review.tsx`. Show the calculated amounts, schedule, and price conditions before the user confirms. This screen starts the attempt; it must disappear while that attempt is executing.
 
@@ -811,7 +811,7 @@ function formatDuration(milliseconds: number): string {
 }
 ```
 
-## Show Execution Progress
+## Show execution progress
 
 Create `order-flow.tsx`, which the dialog imports. It chooses the review, wallet progress, success, or failure view from `useExecution()`. `OrderReview` comes from the preceding submission section.
 
@@ -1033,7 +1033,7 @@ function TokenLogo({ token }: { token?: Token }) {
 }
 ```
 
-### Handle Completion and Retry
+### Handle completion and retry
 
 **Checkpoint:** after confirming once, the UI follows wallet preparation, signing, and service submission. Show “Order created” after acceptance, then use history for fill progress. On rejection or failure, preserve the useful form state and offer an explicit return to review.
 
@@ -1062,9 +1062,11 @@ Callbacks are observers for notifications, field synchronization, and balance re
 
 `returnToOrderForm()` returns `false` during active or unconfirmed execution; `startNewOrder()` rejects stale callbacks. Success keeps submission disabled with `order-completed` until explicit reset. A failed status lookup or absent history leaves acceptance uncertain even after the signed deadline. Disable recovery actions while `isCheckingOrderStatus` is true and keep the provider mounted so detached callbacks and history updates can complete.
 
-## Order History and Cancellation
+## Order history and cancellation
 
 `useOrders()` enables provider-scoped history fetching while mounted. The list and detail files follow the reference app’s filters, selected-order view, fill list, and cancellation feedback. Keep them under `AdvancedOrdersProvider`, including when the DEX renders them in a modal or portal.
+
+The order service returns 50 orders per page, and `useOrders()` reads the first page only. To show older orders, [read later pages](/dspot/integrate/typescript-sdk#read-older-orders) with `getOrders()`, which this package also exports.
 
 ```tsx title="orders-list.tsx"
 "use client";
@@ -1125,7 +1127,7 @@ export function OrdersList() {
 }
 ```
 
-### Show Order Details and Cancel
+### Show order details and cancel
 
 Create `order-details.tsx`, imported by the history list. Pass the selected history object, not a newly constructed order. Use the order’s token metadata to display fills and let `useCancelOrder()` track the cancellation transaction.
 
@@ -1197,9 +1199,24 @@ export function OrderDetails({ order }: { order: Order }) {
 
 Store `historyKey` as list/selection identity and resolve the current object from `orders.all`; legacy IDs can collide across deployments. `id` remains the protocol display/cancellation value. `useCancelOrder()` handles the wallet request, cancellation state, and cache update; it exposes errors and the confirmed hash without an extra host refetch parameter. `disabled` also checks the connected account, chain, partner, and initialized client against the selected order. Cancellation state is shared by `historyKey`, so repeated clicks cannot create duplicate transactions. Confirmed cancellation updates history immediately; a failed background refresh does not turn it into a failed cancellation. For large histories, reuse the DEX’s existing virtualization library.
 
-## Integration Checklist
+## Upgrading from 2.1.x
 
-- Default to `"external"`; switch to the Portal ID string once confirmed for this chain.
+Version 2.2.0 renamed several props and types. Update these names; the steps in this guide stay the same.
+
+| 2.1.x | 2.2.0 and later |
+| --- | --- |
+| `SpotProvider` | `AdvancedOrdersProvider` |
+| `module` prop with `Module.LIMIT` | `orderType` prop with `OrderType.LIMIT` |
+| `useOrderForm().module` | `useOrderForm().orderType` |
+| `OrderType` for the detailed mode of an order | `OrderVariant` |
+| `clientErrorFallback` and `ClientErrorFallbackProps` | `errorFallback` and `SpotErrorFallbackProps` |
+| `getAllowance` in `walletInteractions` | `shouldApprove`, with `shouldWrap` added next to it |
+
+If you also call the client yourself, see the [TypeScript SDK changes](/dspot/integrate/typescript-sdk#upgrading-from-2-1-x).
+
+## Integration checklist
+
+- Default to `"external"`; once your Portal ID is confirmed, pass it as `platform` with the partner `"launch"`.
 - Pass the host's `wrappedNativeToken`; `spot-react` has no network registry.
 - Pass required `inputBalanceRaw` and `inputTokenUsdPrice`, using `undefined` only while their values are unavailable.
 - Keep current tokens, input, quote freshness, wallet state, controls, navigation, translations, and modal ownership in the DEX.
@@ -1210,7 +1227,7 @@ Store `historyKey` as list/selection identity and resolve the current object fro
 - Keep each attempt immutable, respect `canDismiss`, and reset definitive results after the exit animation. Use explicit `startNewOrder()` to detach an active or unconfirmed attempt, and retain a `checkOrderStatus()` action for background recovery.
 - Use `historyKey` for list identity and keep history/cancellation consumers inside provider scope.
 
-### End-to-End Acceptance Run
+### End-to-end acceptance run
 
 1. Render `AdvancedOrderForm` with an `OrderType` such as `OrderType.TWAP`. Assemble it with `useWalletInteractions`, the form controls, `SubmitOrderDialog`, and `OrdersList` from the files created during this guide. Preserve the relative imports between the displayed files.
 2. Replace host-specific wallet/data imports with your application's sources. Use real active-chain tokens and a current full-amount quote. Confirm connect-wallet, unsupported-network, loading, and validation states are visible before testing submission.

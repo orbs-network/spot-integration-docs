@@ -8,9 +8,12 @@ import type { GuideSummary } from "@/lib/guides";
 import { groupPages, type SectionId } from "@/lib/sections";
 import { SPOT_INTEGRATION_SKILLS } from "@/lib/site";
 
-function getSkills(pages: readonly GuideSummary[]) {
-  const product = pages.find((page) => page.product)?.product;
-  return product && product !== "perps" ? SPOT_INTEGRATION_SKILLS[product] : [];
+/** A product's skill links, shown once: under the last group that has its pages. */
+function getSkills(groups: readonly { pages: readonly GuideSummary[] }[], index: number) {
+  const hasProduct = (pages: readonly GuideSummary[], product: string) => pages.some((page) => page.product === product);
+  const product = groups[index].pages.find((page) => page.product)?.product;
+  if (!product || product === "perps") return [];
+  return groups.slice(index + 1).some(({ pages }) => hasProduct(pages, product)) ? [] : SPOT_INTEGRATION_SKILLS[product];
 }
 
 /** One section's pages, under their group titles. */
@@ -25,9 +28,11 @@ export function SectionNavigation({
   partnerRequest?: PartnerDocumentationRequest;
   section: SectionId;
 }) {
+  const groups = groupPages(guides, section);
+
   return (
     <>
-      {groupPages(guides, section).map((group) => (
+      {groups.map((group, index) => (
         <div className={styles.navigationGroup} key={group.title}>
           <p className={styles.navigationTitle}>{group.title}</p>
           <ul>
@@ -42,7 +47,7 @@ export function SectionNavigation({
                 </Link>
               </li>
             ))}
-            {getSkills(group.pages).map((skill) => (
+            {getSkills(groups, index).map((skill) => (
               <li key={skill.href}>
                 <a className={styles.navigationLink} href={skill.href} rel="noreferrer" target="_blank">
                   {skill.title}

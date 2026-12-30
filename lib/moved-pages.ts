@@ -1,9 +1,13 @@
 /** Old page addresses, each with the page that replaced it. */
 export const MOVED_PAGES: Readonly<Record<string, string>> = {
+  "/advanced-orders/direct": "/dspot/integrate/api",
+  "/advanced-orders/react": "/dspot/integrate/react-sdk",
+  "/advanced-orders/shared": "/dspot",
+  "/advanced-orders/typescript": "/dspot/integrate/typescript-sdk",
   "/developers/liquidity-hub": "/dspot/swap-aggregator/typescript-sdk",
-  "/developers/orders-sink": "/advanced-orders/direct",
-  "/developers/orders-sink/direct": "/advanced-orders/direct",
-  "/developers/orders-sink/react": "/advanced-orders/react",
+  "/developers/orders-sink": "/dspot/integrate/api",
+  "/developers/orders-sink/direct": "/dspot/integrate/api",
+  "/developers/orders-sink/react": "/dspot/integrate/react-sdk",
   "/liquidity-hub": "/dspot/swap-aggregator/typescript-sdk",
   "/liquidity-hub/direct": "/dspot/swap-aggregator/typescript-sdk",
   "/liquidity-hub/shared": "/dspot/swap-aggregator",
