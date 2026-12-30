@@ -1,6 +1,6 @@
-# Orbs Integration Docs
+# Orbs Docs
 
-Standalone documentation for integrating Orbs products into an existing DEX or swap application.
+Developer documentation for launching a perps exchange with Orbs dPERPS, and for adding swaps and advanced orders to an app with Orbs dSPOT.
 
 ## Products
 
@@ -38,7 +38,7 @@ yarn install
 yarn dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001). The root route shows the product and integration-method chooser. Start with Overview & Setup, then follow one SDK or API guide.
+Open [http://localhost:3001](http://localhost:3001). The homepage is `content/index.md`.
 
 ## Production deployment
 
@@ -69,7 +69,7 @@ SPOT_UI_SOURCE=../spot-ui node scripts/check-integration-downloads.mjs
 
 `yarn check:moved` compares the original guides on `main` with the pages that replaced them, sentence by sentence, and checks that every old heading link still opens a heading. Intended differences are listed in `scripts/moved-content/`. It reads Git history, so it needs a full clone, and it fails if someone edits an original guide on `main` after the move.
 
-Guide content lives in `content/`, and each file's path is its address: `content/dspot/swap-aggregator.md` is `/dspot/swap-aggregator`. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
+Guide content lives in `content/`, and each file's path is its address: `content/dspot/swap-aggregator.md` is `/dspot/swap-aggregator`, and `content/index.md` is the homepage. Adding a file adds the page to the sidebar, search, sitemap, `.md` addresses and `llms.txt`. A guide renders as one page, and every heading gets a stable link made from its text. The sidebar shows the sections of the current tab in `lib/sections.ts`.
 
 Every file starts with frontmatter, which `yarn check:markdown` validates:
 
@@ -77,8 +77,16 @@ Every file starts with frontmatter, which `yarn check:markdown` validates:
 - `section`: a section from `lib/sections.ts`. `group`: the sidebar heading inside it.
 - `order`: position in the section, unique within it. Leave gaps so pages can be added between others.
 - `updated`: date of the last content change.
-- `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`. Several pages can share one. The first in order stands for the integration on the homepage and in `llms.txt`, and the agent prompt has to list them all.
+- `integration` (optional): connects the page to its agent prompt, download and examples in `lib/integrations.ts`. Several pages can share one. The first in order stands for the integration in `llms.txt`, and the agent prompt has to list them all.
 - `hashAliases` (optional): old heading IDs and what replaced each one, so existing links keep working. The replacement is a heading ID on the same page, or a page address such as `/chains` or `/dspot/integrate/partner-config#fees` when the section moved.
+
+Besides standard Markdown, pages can use these blocks. A block that is unknown, unclosed or misused fails the build.
+
+- `:::callout{type="info"}`: a note. The type can also be `success`, `warning` or `danger`, and `title` replaces its label.
+- `::::steps` around `:::step`: numbered steps.
+- `::::tabs` around `:::tab{title="npm"}`: alternatives.
+- `:::cards`: a list of links shown as cards. Each item is `[Title](/page)` or `[Title](/page): description`.
+- `:::buttons`: a list of links shown as buttons. The first one is highlighted.
 
 When a page moves, add its old address to `lib/moved-pages.ts`. That redirects the page, its `.md` address and its `llms.txt`.
 

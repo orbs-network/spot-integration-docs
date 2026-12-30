@@ -3,7 +3,7 @@ navTitle: Swap
 description: "Get a quote with one read-only call, then see what a signed swap needs"
 section: get-started
 group: Quickstarts
-order: 10
+order: 12
 updated: 2026-12-30
 ---
 

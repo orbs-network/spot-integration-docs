@@ -1,4 +1,5 @@
 import { loadGuideMarkdown } from "@/lib/guides";
+import { getMarkdownPath } from "@/lib/site";
 
 function absoluteLink(href: string, sourceUrl: URL): string {
   if (/^[a-z][a-z\d+.-]*:/i.test(href)) return href;
@@ -57,7 +58,7 @@ export function renderAgentGuideMarkdown(
   siteUrl: string | URL,
   headingOffset = 1,
 ): string {
-  const sourceUrl = new URL(`${route}.md`, siteUrl);
+  const sourceUrl = new URL(getMarkdownPath(route), siteUrl);
   const markdown = formatAgentMarkdown(loadGuideMarkdown(route), sourceUrl, headingOffset);
   return markdown.replace(/^(#{1,6}[^\n]+)\n/, `$1\n\nSource: ${sourceUrl}\n`);
 }

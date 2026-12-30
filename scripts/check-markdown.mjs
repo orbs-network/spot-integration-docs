@@ -62,6 +62,8 @@ assert.deepEqual(
   [["Swap", "how a swap works"], ["Fees"]],
 );
 
+assert.equal(render(":::buttons\n- [Start](/start)\n:::").children[0].data.hName, "docs-buttons");
+
 // A colon in prose is text, not a directive.
 const prose = "Use partner:chain and a:b[c] as `global:42161`.";
 assert.equal(proseText(render(prose)), "Use partner:chain and a:b[c] as .");
@@ -79,7 +81,8 @@ for (const [markdown, message] of [
   [":::cards\n- text\n:::", /start with a link/],
   [":::cards\n- [A](/a), text\n:::", /followed by ": "/],
   [":::cards\n- [A](/a): see [B](/b)\n:::", /only have one link/],
-  [":::cards\n- [A](/a)\n  - [B](/b)\n:::", /a card is one line/],
+  [":::cards\n- [A](/a)\n  - [B](/b)\n:::", /must be one line/],
+  [":::buttons\n- [A](/a): text\n:::", /cannot have a description/],
   ["::::steps\ntext\n::::", /can only contain "step"/],
   ["- :::callout\n  text\n  :::", /own line/],
   ["> :::callout\n> text\n> :::", /own line/],

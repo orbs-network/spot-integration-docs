@@ -3,7 +3,7 @@ navTitle: Perps order
 description: "Connect a backend to the Perps API and place a first small order"
 section: get-started
 group: Quickstarts
-order: 12
+order: 10
 updated: 2026-12-30
 ---
 

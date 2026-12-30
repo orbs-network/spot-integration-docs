@@ -4,7 +4,7 @@ import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 
 import { CodeBlock } from "@/components/code-viewer";
-import { Callout, Cards, DocsImage, Step, Steps, Tab, Tabs } from "@/components/docs-blocks";
+import { Buttons, Callout, Cards, DocsImage, Step, Steps, Tab, Tabs } from "@/components/docs-blocks";
 import { DocsLink } from "@/components/docs-link";
 import { PartnerText } from "@/components/partner-text";
 import { readImageSize } from "@/lib/image-size";
@@ -53,6 +53,7 @@ const COMPONENTS = {
       {typeof children === "string" ? <PartnerText>{children}</PartnerText> : children}
     </code>
   ),
+  "docs-buttons": Buttons,
   "docs-callout": Callout,
   "docs-cards": Cards,
   "docs-step": Step,

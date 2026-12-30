@@ -35,6 +35,48 @@
   line-height: 1.6;
 }
 
+.buttons.buttons > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.buttons.buttons li {
+  margin: 0;
+  padding: 0;
+}
+
+.buttons.buttons li a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.buttons.buttons li a:hover {
+  border-color: var(--primary);
+}
+
+.buttons.buttons li:first-child a {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.buttons.buttons li:first-child a:hover {
+  filter: brightness(1.08);
+}
+
 .cards.cards > ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));

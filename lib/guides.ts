@@ -5,6 +5,7 @@ import { parseContentFile, splitPage, type PageBody, type PageFrontmatter } from
 import { INTEGRATIONS, type IntegrationId, type ProductId } from "./integrations.ts";
 import { getHeadingText, toPlainMarkdown } from "./plain-markdown.ts";
 import { SECTIONS } from "./sections.ts";
+import { HOME_ROUTE } from "./site.ts";
 
 export interface Guide extends PageFrontmatter, PageBody {
   /** First page of the same integration, which can span several pages. */
@@ -43,13 +44,16 @@ function readGuideFile(fileName: string): GuideFile {
     const { frontmatter, markdown } = parseContentFile(
       fs.readFileSync(path.join(CONTENT_DIRECTORY, fileName), "utf8"),
     );
+    const page = splitPage(markdown);
+    const route = `/${fileName.replace(/\.md$/, "").split(path.sep).join("/")}`;
+    const isHome = route === "/index";
     return {
       guide: {
         ...frontmatter,
-        ...splitPage(markdown),
-        label: `${frontmatter.group} · ${frontmatter.navTitle}`,
+        ...page,
+        label: isHome ? page.title : `${frontmatter.group} · ${frontmatter.navTitle}`,
         product: frontmatter.integration && INTEGRATIONS[frontmatter.integration].product,
-        route: `/${fileName.replace(/\.md$/, "").split(path.sep).join("/")}`,
+        route: isHome ? HOME_ROUTE : route,
       },
       markdown,
     };

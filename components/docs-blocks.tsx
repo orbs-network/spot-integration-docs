@@ -30,6 +30,11 @@ export function Callout({
   );
 }
 
+/** The first button is the main one. */
+export function Buttons({ children }: { children?: ReactNode }) {
+  return <div className={styles.buttons}>{children}</div>;
+}
+
 export function Cards({ children }: { children?: ReactNode }) {
   return <div className={styles.cards}>{children}</div>;
 }

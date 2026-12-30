@@ -44,6 +44,10 @@
   margin: 0 auto;
 }
 
+.home .article {
+  max-width: 804px;
+}
+
 .articleHeader {
   margin-bottom: 28px;
   padding-bottom: 14px;

@@ -14,19 +14,20 @@ import { ReferenceExample } from "@/components/reference-example";
 import { createGuideSummaries, findGuide, loadGuides, type Guide } from "@/lib/guides";
 import { INTEGRATIONS, isIntegrationStart } from "@/lib/integrations";
 import { hasReferenceExample } from "@/lib/reference-keys";
+import { getMarkdownPath, HOME_ROUTE, SITE_NAME } from "@/lib/site";
 
 interface GuidePageProps {
-  params: Promise<{ guide: string[] }>;
+  params: Promise<{ guide?: string[] }>;
 }
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return loadGuides().map(({ route }) => ({ guide: route.slice(1).split("/") }));
+  return loadGuides().map(({ route }) => ({ guide: route.split("/").filter(Boolean) }));
 }
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
-  const { guide: segments } = await params;
+  const { guide: segments = [] } = await params;
   const source = findGuide(`/${segments.join("/")}`);
 
   if (!source) return {};
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
     alternates: {
       canonical: source.route,
       types: {
-        "text/markdown": `${source.route}.md`,
+        "text/markdown": getMarkdownPath(source.route),
       },
     },
     description: source.description,
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       description: source.description,
       images: [
         {
-          alt: "Orbs Integration Guides",
+          alt: SITE_NAME,
           height: 630,
           url: "/opengraph-image",
           width: 1200,
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       type: "article",
       url: source.route,
     },
-    title: source.label,
+    title: source.route === HOME_ROUTE ? { absolute: SITE_NAME } : source.label,
     twitter: {
       card: "summary_large_image",
       description: source.description,
@@ -83,16 +84,17 @@ function SectionExtras({ guide, id }: { guide: Guide; id: string }) {
 }
 
 export default async function GuidePage({ params }: GuidePageProps) {
-  const { guide: segments } = await params;
+  const { guide: segments = [] } = await params;
   const guide = findGuide(`/${segments.join("/")}`);
   if (!guide) notFound();
 
   const sectionPages = createGuideSummaries(loadGuides().filter(({ section }) => section === guide.section));
   const position = sectionPages.findIndex(({ route }) => route === guide.route);
+  const isHome = guide.route === HOME_ROUTE;
   const headings = guide.headings.filter(({ depth }) => depth <= 3);
 
   return (
-    <div className={styles.page}>
+    <div className={isHome ? styles.home : styles.page}>
       <article className={styles.article}>
         <header className={styles.articleHeader}>
           <p className="eyebrow">{guide.group}<PartnerLabel /></p>
@@ -100,14 +102,16 @@ export default async function GuidePage({ params }: GuidePageProps) {
           <p className={styles.description}>{guide.description}</p>
           <PageActions guide={sectionPages[position]} key={guide.route} />
         </header>
-        <details className={styles.contents}>
-          <summary>On this page</summary>
-          <ul>
-            {headings.filter(({ depth }) => depth === 2).map(({ id, title }) => (
-              <li key={id}><a href={`#${id}`}>{title}</a></li>
-            ))}
-          </ul>
-        </details>
+        {isHome ? null : (
+          <details className={styles.contents}>
+            <summary>On this page</summary>
+            <ul>
+              {headings.filter(({ depth }) => depth === 2).map(({ id, title }) => (
+                <li key={id}><a href={`#${id}`}>{title}</a></li>
+              ))}
+            </ul>
+          </details>
+        )}
         <MarkdownContent
           afterSection={(id) => <SectionExtras guide={guide} id={id} />}
           markdown={guide.body}
@@ -119,7 +123,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
           updated={guide.updated}
         />
       </article>
-      <OnThisPage headings={headings} />
+      {isHome ? null : <OnThisPage headings={headings} />}
       <HashNavigation aliases={guide.hashAliases} headings={guide.headings} />
     </div>
   );

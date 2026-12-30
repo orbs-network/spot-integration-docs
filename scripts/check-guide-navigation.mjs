@@ -4,6 +4,8 @@ import { resolveHash, resolveMovedHash } from '../lib/headings.ts';
 import { MOVED_PAGES } from '../lib/moved-pages.ts';
 import { REFERENCE_EXAMPLES } from '../lib/reference-examples.ts';
 
+// Generated files that pages can link to.
+const FILES = new Set(['/llms.txt', '/llms-full.txt']);
 const guides = loadGuides();
 const byRoute = new Map(guides.map(guide => [guide.route, guide]));
 let linkCount = 0;
@@ -28,10 +30,13 @@ for (const guide of guides) {
       `${guide.route}: alias #${alias} is a heading outside #${target}`);
   }
 
-  const markdown = guide.body.replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '');
+  // Images are checked with the Markdown.
+  const markdown = guide.body.replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '');
   for (const match of markdown.matchAll(/\]\((\/[^\s)]+|#[^\s)]+)\)/g)) {
     const url = new URL(match[1], `https://docs.example${guide.route}`);
-    const target = byRoute.get(url.pathname);
+    linkCount++;
+    if (FILES.has(url.pathname)) continue;
+    const target = byRoute.get(url.pathname.replace(/\.md$/, ''));
     assert(target, `${guide.route}: unknown guide link ${match[1]}`);
     if (url.hash) {
       const hash = decodeURIComponent(url.hash.slice(1));
@@ -40,7 +45,6 @@ for (const guide of guides) {
       assert(resolveHash(hash, target.headings, target.hashAliases),
         `${guide.route}: link ${match[1]} does not reach a heading`);
     }
-    linkCount++;
   }
 }
 

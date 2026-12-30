@@ -1,7 +1,7 @@
 import { loadGuides } from "@/lib/guides";
 import { isIntegrationStart } from "@/lib/integrations";
 import { createTextResponse } from "@/lib/markdown-response";
-import { getDocumentationSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { getDocumentationSiteUrl, getMarkdownPath, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export function GET(request?: Request): Response {
   const siteUrl = getDocumentationSiteUrl(request?.url);
@@ -14,7 +14,7 @@ export function GET(request?: Request): Response {
     return `- [${guide.label} — integration instructions](${url}): ${description}`;
   }).join("\n");
   const index = guides.map((guide) => {
-    const url = new URL(`${guide.route}.md`, siteUrl).toString();
+    const url = new URL(getMarkdownPath(guide.route), siteUrl).toString();
     return `- [${guide.label}](${url}): ${guide.description}`;
   }).join("\n");
 
