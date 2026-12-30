@@ -31,6 +31,7 @@ export function GET(request?: Request): Response {
       "## Documentation",
       "",
       index,
+      `- [Agent rules](${new URL("/AGENTS.md", siteUrl)}): What to read first, how to handle signing, and what not to state or invent.`,
       `- [Full documentation](${new URL("/llms-full.txt", siteUrl)}): All canonical guides in one document; load only when the complete corpus is needed.`,
       "",
     ].join("\n"),
