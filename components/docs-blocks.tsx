@@ -130,7 +130,8 @@ export function DocsImage({ alt, height, phone, src, title, width }: {
 
   return (
     <>
-      <span className={`${styles.scroller} scroll-fade`}>
+      {/* A wide image scrolls on phones, so the keyboard has to reach it. */}
+      <span className={`${styles.scroller} scroll-fade`} tabIndex={isWide ? 0 : undefined}>
         <picture>
           {phone ? (
             <source height={phone.height} media="(max-width: 640px)" srcSet={phone.src} width={phone.width} />

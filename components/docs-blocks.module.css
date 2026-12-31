@@ -258,6 +258,11 @@
   overscroll-behavior-x: contain;
 }
 
+.scroller:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
 /* The text in a wide diagram is too small to read at phone width, so it scrolls instead. */
 @media (max-width: 640px) {
   .wide {
