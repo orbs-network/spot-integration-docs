@@ -45,7 +45,7 @@ Yes, at any time while it is open. It is an onchain transaction from the wallet 
 
 ### Do I need to run keepers or bots?
 
-No. Orbs L3 nodes watch and fill the orders. See [Who executes orders](/concepts/who-executes-orders).
+No. Orbs L3 watches and fills the orders. See [Who executes orders](/concepts/who-executes-orders).
 
 ## Integration
 
@@ -59,7 +59,7 @@ Not for dSPOT. Start with the shared partner ID `external`, and [get your own](/
 
 ### Does it work with smart contract wallets?
 
-Ask Orbs in the [Telegram support group](/help) first. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
+The contracts accept their signatures (ERC-1271), but test your wallet type with a small order first. See [Which wallets can sign](/dspot/guides/sltp-wallet#which-wallets-can-sign).
 
 ## Questions with their own page
 

@@ -50,7 +50,7 @@ Not to write code. Someone does have to run the AI coding agent, approve the des
 
 ### Is any branded perps venue live on dPERPS today?
 
-Yes. QuickSwap perps, powered by Orbs L3 technology, are live since 3 Nov 2026 at [qperps.exchange](https://qperps.exchange). Details: [Perps in your DEX](/dperps/perps-in-your-dex#the-live-example-quickswap).
+Yes. QuickSwap perps, powered by Orbs L3 technology, are live at [qperps.exchange](https://qperps.exchange). Details: [Perps in your DEX](/dperps/perps-in-your-dex#the-live-example-quickswap).
 
 ## Related
 

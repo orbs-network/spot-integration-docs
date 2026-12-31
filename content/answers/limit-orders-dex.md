@@ -17,7 +17,7 @@ Use dSPOT limit orders. The user signs the minimum output they accept, and the o
 2. **A review screen.** It shows what the user sells and the least they receive.
 3. **An open orders list.** It shows each order's status, with a cancel button.
 
-You don't build a matching engine, a keeper or a contract. [Orbs L3 nodes](/concepts/who-executes-orders) fill the orders.
+You don't build a matching engine, a keeper or a contract. [Orbs L3](/concepts/who-executes-orders) fills the orders.
 
 ## In React
 

@@ -77,5 +77,5 @@ dPERPS works differently: see [dPERPS security](/dperps/security).
 :::cards
 - [Order lifecycle](/concepts/order-lifecycle): every step, status and error.
 - [Security and audits](/concepts/security): the audits, and checks for your integration.
-- [Who executes orders](/concepts/who-executes-orders): what Orbs L3 nodes do.
+- [Who executes orders](/concepts/who-executes-orders): what Orbs L3 does.
 :::

@@ -9,11 +9,11 @@ updated: 2026-12-30
 
 # How it works
 
-Your app builds the order, the user's wallet signs it once, Orbs L3 nodes fill it when its conditions are met, and the contracts check every fill against what the user signed.
+Your app builds the order, the user's wallet signs it once, Orbs L3 fills it when its conditions are met, and the contracts check every fill against what the user signed.
 
 Every dSPOT order is a signed EIP-712 message. It waits offchain until its schedule or price condition is met, and the funds stay in the wallet until a fill. The React SDK, TypeScript SDK and API share this model. The SDKs do more of the work for you.
 
-![Your app builds an order, the user's wallet signs it once, and it goes over HTTP to Order Sink. It waits there until Orbs L3 nodes see its schedule or price condition met, then they fill it through the RePermit and Reactor contracts, which check every fill against the signed terms.](/assets/diagrams/dspot-order-flow.svg "Sign once, wait offchain, fill onchain only within the signed limits.")
+![Your app builds an order, the user's wallet signs it once, and it goes over HTTP to Order Sink. It waits there until Orbs L3 sees its schedule or price condition met, then fills it through the RePermit and Reactor contracts, which check every fill against the signed terms.](/assets/diagrams/dspot-order-flow.svg "Sign once, wait offchain, fill onchain only within the signed limits.")
 
 ## Who does what
 
@@ -22,7 +22,7 @@ Every dSPOT order is a signed EIP-712 message. It waits offchain until its sched
 | **Your app** | Provides the strategy controls, token and price data, wallet connection, order review, history and cancel screens. |
 | **User's wallet** | Wraps native input and approves RePermit when needed, signs the order, and sends the cancel transaction. Signing costs no gas; the transactions do. |
 | **Order Sink** | Accepts signed orders and serves them through the orders API, with their fills and the data needed to cancel. |
-| **Orbs L3 nodes** | Watch open orders and fill each one when its schedule or price condition is met. |
+| **Orbs L3** | Watches open orders and fills each one when its schedule or price condition is met. |
 | **Contracts** | Check every fill against the signed order and settle it onchain. |
 
 ## Concepts

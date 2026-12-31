@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # Quickstart: your first limit order
 
-Add a limit order tab to an existing React swap form with `@orbs-network/spot-react`. Orbs L3 nodes execute the order, so your app runs no keeper. Placing the order costs no gas; wrapping, approval and cancelling do.
+Add a limit order tab to an existing React swap form with `@orbs-network/spot-react`. Orbs L3 executes the order, so your app runs no keeper. Placing the order costs no gas; wrapping, approval and cancelling do.
 
 [Limit orders](/dspot/limit-orders) explains how the order type works. For an app without React, go to [Without React](#without-react).
 

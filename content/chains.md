@@ -40,7 +40,7 @@ dSPOT orders run on every chain in the Spot configuration. dPERPS runs its defau
 
 The list matches the [Spot configuration](https://github.com/orbs-network/spot/blob/master/config.json) on 30 December 2026. That file is the source of truth; its `"*"` key holds shared defaults and is not a network.
 
-Robinhood Chain is in the configuration, but dSPOT is not yet live in production there.
+dSPOT is live on [Robinhood Chain](/dspot/guides/robinhood-chain), through Kodiak and QuickSwap.
 
 ## Protocol coverage and partner availability
 
@@ -61,7 +61,7 @@ Use the host's chain and token registry for RPC endpoints, explorer links, token
 ## dPERPS chains
 
 - **Default Global lane:** Arbitrum One (chain ID `42161`), partner chain key `global:42161`, settled in real USDC. See [Connection](/dperps/api/connection).
-- **QuickSwap perps:** live on Robinhood Chain, Arbitrum and BNB Chain since 3 November 2026.
+- **QuickSwap perps:** live on Polygon, Base, BNB Chain, Arbitrum and Robinhood Chain.
 
 New perps integrations route through the partner ID `global` and identify their venue with a [Perps DEX ID](/dperps/api/dex-id). Integrations that already have their own routing ID keep it.
 

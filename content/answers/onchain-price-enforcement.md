@@ -26,7 +26,7 @@ At every fill, the contracts check:
 
 ## What happens offchain
 
-Order Sink stores the signed orders, and Orbs L3 nodes decide when to try a fill. They can't change the signed terms. If they don't act, the order expires and the funds stay in the wallet.
+Order Sink stores the signed orders, and Orbs L3 decides when to try a fill. It can't change the signed terms. If it doesn't act, the order expires and the funds stay in the wallet.
 
 ## Questions for any order API
 

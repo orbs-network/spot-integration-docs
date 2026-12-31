@@ -21,9 +21,15 @@ This page lists the changes that can affect an integration. Release dates come f
 
 `@orbs-network/spot` and `@orbs-network/spot-skill` 2.18.0 were published. The Spot configuration gained more liquidity sources across its chains.
 
-## 14 December 2026: Launch Portal IDs
+## 14 December 2026: Launch Portal IDs, and QuickSwap swaps on Robinhood Chain
+
+QuickSwap [added the Swap Aggregator](https://www.orbs.com/quickswap-integrates-the-orbs-swap-aggregator-on-robinhood-chain/) on Robinhood Chain.
 
 The shared partner `launch` was added to the Spot configuration on every chain. It carries every ID from the [Orbs Launch Portal](https://launch.orbs.network/).
+
+## 10 December 2026: Kodiak on Robinhood Chain
+
+Kodiak [launched limit and TWAP orders](https://www.orbs.com/kodiak-brings-limit-and-twap-orders-to-robinhood-chain-powered-by-orbs-dspot/) on Robinhood Chain, built on dSPOT.
 
 ## 19 November 2026: Rootstock removed
 
@@ -33,9 +39,9 @@ Rootstock is no longer in the Spot configuration. See [Supported chains](/chains
 
 `spot-ui` and `spot-react` moved to version 2.2. If you use 2.1, follow the upgrade steps for the [React SDK](/dspot/integrate/react-sdk#upgrading-from-2-1-x) or the [TypeScript SDK](/dspot/integrate/typescript-sdk#upgrading-from-2-1-x).
 
-## 3 November 2026: QuickSwap perps
+## 3 November 2026: QuickSwap perps on Robinhood Chain
 
-QuickSwap perps, built on dPERPS, went live on Robinhood Chain, Arbitrum and BNB Chain. See [Perps in your DEX](/dperps/perps-in-your-dex).
+QuickSwap perps, built on dPERPS, went live on Robinhood Chain. See [Perps in your DEX](/dperps/perps-in-your-dex).
 
 ## 25 October 2026: Perps API guide
 

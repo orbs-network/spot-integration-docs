@@ -1,6 +1,6 @@
 ---
 navTitle: "Stop loss without keepers"
-description: "Orbs L3 nodes watch the price and fill the order, so you don't run a bot or server"
+description: "Orbs L3 watches the price and fills the order, so you don't run a bot or server"
 section: reference
 group: Questions
 order: 43
@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # How do I add stop loss and take profit without running keepers?
 
-Use dSPOT stop loss and take profit orders. A keeper is a bot that watches a price and sends a transaction when it is reached. With dSPOT, Orbs L3 nodes do that job. Your app collects the trigger price, asks for one signature and shows the order's status.
+Use dSPOT stop loss and take profit orders. A keeper is a bot that watches a price and sends a transaction when it is reached. With dSPOT, Orbs L3 does that job. Your app collects the trigger price, asks for one signature and shows the order's status.
 
 ## How it works
 
@@ -75,5 +75,5 @@ Nothing to place the order. Wrapping a native token, approving and cancelling ar
 :::cards
 - [Stop loss and take profit](/dspot/stop-loss-take-profit): triggers, minimum output and code.
 - [Add stop loss and take profit to a wallet](/dspot/guides/sltp-wallet): the full guide.
-- [Who executes orders](/concepts/who-executes-orders): what Orbs L3 nodes do.
+- [Who executes orders](/concepts/who-executes-orders): what Orbs L3 does.
 :::
