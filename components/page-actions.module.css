@@ -52,6 +52,14 @@
   outline-offset: 2px;
 }
 
+@media (pointer: coarse) {
+  .actions :is(a, button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
 /* The main action comes first on phones, at full width. */
 @media (max-width: 640px) {
   .root > div {

@@ -7,7 +7,7 @@ import { CodeBlock } from "@/components/code-viewer";
 import { Buttons, Callout, Cards, DocsImage, Step, Steps, Tab, Tabs } from "@/components/docs-blocks";
 import { DocsLink } from "@/components/docs-link";
 import { PartnerText } from "@/components/partner-text";
-import { readImageSize } from "@/lib/image-size";
+import { findPhoneImage, readImageSize } from "@/lib/image-size";
 import { remarkDocsBlocks, remarkHeadingIds } from "@/lib/markdown-plugins";
 
 type ElementProps<Tag extends keyof React.JSX.IntrinsicElements> =
@@ -40,7 +40,7 @@ function Pre({ node }: ElementProps<"pre">) {
 function Table({ children, node }: ElementProps<"table">) {
   const recovery = node?.properties.dataRecovery === "true";
   return (
-    <div className={recovery ? "table-wrap table-wrap-recovery" : "table-wrap"} tabIndex={0}>
+    <div className={recovery ? "table-wrap table-wrap-recovery" : "table-wrap scroll-fade"} tabIndex={0}>
       <table>{children}</table>
     </div>
   );
@@ -62,7 +62,15 @@ const COMPONENTS = {
   "docs-tabs": Tabs,
   img: ({ alt, src, title }: ElementProps<"img">) => {
     const source = typeof src === "string" ? src : "";
-    return <DocsImage {...readImageSize(source)} alt={alt ?? ""} src={source} title={title} />;
+    return (
+      <DocsImage
+        {...readImageSize(source)}
+        alt={alt ?? ""}
+        phone={findPhoneImage(source)}
+        src={source}
+        title={title}
+      />
+    );
   },
   pre: Pre,
   table: Table,

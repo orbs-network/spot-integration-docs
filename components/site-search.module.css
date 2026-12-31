@@ -13,6 +13,12 @@
   font-size: 14px;
 }
 
+@media (pointer: coarse) {
+  .trigger {
+    height: 44px;
+  }
+}
+
 .trigger:hover {
   border-color: var(--border-strong);
 }

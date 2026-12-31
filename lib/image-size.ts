@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-interface ImageSize {
+export interface ImageSize {
   height: number;
   width: number;
 }
@@ -23,4 +23,12 @@ export function readImageSize(src: string): ImageSize {
   const size = readSize(fs.readFileSync(path.join(process.cwd(), "public", src)));
   if (!size) throw new Error(`Can't read the size of ${src}: use a PNG, or an SVG with a viewBox`);
   return size;
+}
+
+/** The version of an image drawn for phones: `diagram-phone.svg` next to `diagram.svg`. */
+export function findPhoneImage(src: string): (ImageSize & { src: string }) | undefined {
+  const phoneSrc = src.replace(/(\.\w+)$/, "-phone$1");
+  return fs.existsSync(path.join(process.cwd(), "public", phoneSrc))
+    ? { ...readImageSize(phoneSrc), src: phoneSrc }
+    : undefined;
 }

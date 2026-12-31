@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import styles from "@/components/docs-blocks.module.css";
+import type { ImageSize } from "@/lib/image-size";
 import { CALLOUT_LABELS, type CalloutType } from "@/lib/markdown-plugins";
 
 export function Callout({
@@ -115,26 +116,39 @@ export function Tab({ children, index }: { children?: ReactNode; index: number |
   );
 }
 
-export function DocsImage({ alt, height, src, title, width }: {
+const WIDE_IMAGE_WIDTH = 600;
+
+export function DocsImage({ alt, height, phone, src, title, width }: {
   alt: string;
   height: number;
+  phone?: ImageSize & { src: string };
   src: string;
   title?: string;
   width: number;
 }) {
+  const isWide = !phone && width > WIDE_IMAGE_WIDTH;
+
   return (
     <>
-      {/* Mostly SVG diagrams, which next/image does not optimise. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        alt={alt}
-        className={styles.image}
-        decoding="async"
-        height={height}
-        loading="lazy"
-        src={src}
-        width={width}
-      />
+      {/* A wide image scrolls on phones, so the keyboard has to reach it. */}
+      <span className={`${styles.scroller} scroll-fade`} tabIndex={isWide ? 0 : undefined}>
+        <picture>
+          {phone ? (
+            <source height={phone.height} media="(max-width: 640px)" srcSet={phone.src} width={phone.width} />
+          ) : null}
+          {/* Mostly SVG diagrams, which next/image does not optimise. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt={alt}
+            className={isWide ? `${styles.image} ${styles.wide}` : styles.image}
+            decoding="async"
+            height={height}
+            loading="lazy"
+            src={src}
+            width={width}
+          />
+        </picture>
+      </span>
       {title ? <figcaption className={styles.caption}>{title}</figcaption> : null}
     </>
   );
