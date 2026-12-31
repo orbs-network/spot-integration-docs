@@ -4,7 +4,7 @@ description: "Write a JavaScript function that the Orbs validators run on a sche
 section: network
 group: Execution services
 order: 60
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Orbs Lambda
@@ -12,7 +12,7 @@ updated: 2026-12-30
 Orbs Lambda runs short JavaScript functions on the Orbs network. It works like AWS Lambda, but independent validators run your code instead of one company. They watch the triggers you set, and one of them runs the function when a trigger fires.
 
 :::callout{type="warning" title="Talk to Orbs first"}
-The [Orbs Lambda repository](https://github.com/orbs-network/orbs-lambda) last changed in July 2024. [Contact the Orbs team](/help) before you build, to check that new functions are being accepted.
+The main branch of the [Orbs Lambda repository](https://github.com/orbs-network/orbs-lambda) last changed in July 2024. [Contact the Orbs team](/help) before you build, to check that new functions are being accepted.
 :::
 
 ## What you can build
@@ -83,7 +83,7 @@ Register one or more triggers in `register`:
 // every 10 minutes on Ethereum
 engine.onInterval(handler, { interval: "10m", network: "ethereum" });
 
-// every Monday at 00:00 on Polygon
+// every Monday at 00:00 UTC on Polygon
 engine.onCron(handler, { cron: "0 0 * * 1", network: "polygon" });
 
 // on every swap in the Uniswap V2 pair for ORBS and ETH
@@ -96,7 +96,7 @@ engine.onBlocks(handler, { network: "bsc" });
 | Trigger | How it behaves |
 | --- | --- |
 | `onInterval` | Takes a number and `m`, `h` or `d`, such as `"10m"` or `"30d"`. Runs at least once per interval, at no exact time, and rarely more than once. |
-| `onCron` | Takes a standard cron string. `"42 * * * *"` runs every hour at minute 42. |
+| `onCron` | Takes a standard cron string, in UTC. `"42 * * * *"` runs every hour at minute 42. |
 | `onEvent` | Runs once per new event, which is in `args.event`. The optional `filter` works as in the web3 method `getPastEvents`. |
 | `onBlocks` | Runs for new blocks. `args.fromBlock` and `args.toBlock` give a continuous range, so no block is missed. |
 
