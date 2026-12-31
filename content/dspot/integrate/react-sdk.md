@@ -4,7 +4,7 @@ description: "Connect your app to a provider and focused React hooks"
 section: dspot
 group: Integrate orders
 order: 40
-updated: 2026-12-30
+updated: 2026-12-31
 integration: advanced-orders-react
 hashAliases:
   quickstart: integration-setup
@@ -1054,7 +1054,7 @@ function TokenLogo({ token }: { token?: Token }) {
 
 The SDK builds `executionSteps`: wrapping appears only when needed, approval appears only when allowance is insufficient, and signing/submission share the create-order step. Use its zero-based `currentStepIndex` and `totalSteps`. `useOrderForm()` and the tokens/chain from `useExecution()` retain the active attempt’s snapshot while the DEX’s inputs change.
 
-All close paths respect `canDismiss`. After the dialog exits, success calls `startNewOrder()` and clears the host input; failure or rejection calls `returnToOrderForm()` and preserves the editable form. A confirmed wrap remains real; refetch native/wrapped balances before retrying. Form resets clear visible wrap snapshots, and a receipt never establishes the current spendable balance. “Back to review” performs the latter reset while keeping the modal open. If the host uses another dialog, connect the same reset to its exit-complete callback. Use the host’s number formatter and translations for production display.
+All close paths respect `canDismiss`. After the dialog exits, success calls `startNewOrder()` and clears the host input; failure or rejection calls `returnToOrderForm()` and preserves the editable form. A confirmed wrap remains real; refetch native/wrapped balances before retrying. If the wrap was confirmed but the approval or signature failed, switch the selected input to the wrapped token before the user tries again. Form resets clear visible wrap snapshots, and a receipt never establishes the current spendable balance. “Back to review” performs the latter reset while keeping the modal open. If the host uses another dialog, connect the same reset to its exit-complete callback. Use the host’s number formatter and translations for production display.
 
 `canDismiss` also permits closing an unconfirmed result. Keep its provider and attempt mounted, leave the input intact, and expose a way to reopen recovery or history. Closing alone preserves active or unconfirmed state. If the user explicitly chooses to create another order, call `startNewOrder()` and clear the host input only when it returns `true`; captured attempts continue independently. Keep a recovery action visible whenever `hasUnconfirmedExecutions` is true. Provider unmount stops its tasks. A wallet-scope change quietly dismisses obsolete wallet work before submission; submitted or uncertain attempts retain their recovery state. Never automatically retry a timed-out submission or execute a fallback route while acceptance is uncertain.
 

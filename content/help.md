@@ -4,7 +4,7 @@ description: "Where to ask about an Orbs integration, and what to include so it 
 section: reference
 group: Help
 order: 60
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Get help
@@ -17,8 +17,7 @@ For help with an integration, ask in the [Orbs support group on Telegram](https:
 | --- | --- |
 | Help with an integration or an ID | [Telegram support group](https://t.me/dTWAPSupportGroup) |
 | To create an ID or check its status | [Orbs Launch Portal](https://launch.orbs.network/) |
-| To report a bug in the SDKs | [spot-ui issues](https://github.com/orbs-network/spot-ui/issues) |
-| To report a bug in the contracts or the agent skill | [spot issues](https://github.com/orbs-network/spot/issues) |
+| To report a bug in the SDKs, the contracts or the agent skill | [spot-ui issues](https://github.com/orbs-network/spot-ui/issues) |
 | To report a mistake in these docs | [docs issues](https://github.com/orbs-network/spot-integration-docs/issues) |
 | To discuss terms or a partnership | [Contact Orbs](https://www.orbs.com/contact/) |
 

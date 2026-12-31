@@ -4,7 +4,7 @@ description: "The base URLs, IDs, signing and error formats of the dSPOT and dPE
 section: reference
 group: API reference
 order: 30
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # API reference
@@ -19,7 +19,7 @@ You can use dSPOT orders and dPERPS over plain HTTP, without an Orbs SDK. These 
 
 For swaps, use the [Swap Aggregator TypeScript SDK](/dspot/swap-aggregator/typescript-sdk). It has no separate HTTP guide.
 
-These are production services. Orders placed through them are real and spend real tokens.
+These are production services. There is no public test environment, so orders are real and spend real tokens. Test with the smallest amount you can.
 
 ## Chain and environment
 
@@ -46,7 +46,7 @@ You can check a dSPOT order in the [EIP-712 Order Preview](https://playground.or
 
 ## Errors and limits
 
-- **Order Sink:** a failed order returns `success: false`, with an optional `message` and `code`. Require both an HTTP success status and `success: true`.
+- **Order Sink:** a failed order returns `success: false`, with an optional `message` and `code`. Require both an HTTP success status and `success: true`. The `GET` requests return `{ "error": "..." }` with HTTP 400, 403 or 404.
 - **Perps:** errors are JSON with `error` and `code`. After a `429`, wait for the time in `Retry-After`.
 - **Lost response:** a request that timed out may still have been accepted. Check for it before you send another. [Errors and troubleshooting](/errors) has the steps.
 

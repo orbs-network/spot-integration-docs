@@ -4,7 +4,7 @@ description: "An AI agent prepares the order, the user's wallet signs it, and th
 section: dspot
 group: How-to guides
 order: 77
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Let an AI agent place orders
@@ -34,7 +34,7 @@ Show the user the tokens, amounts, recipient and deadline before the wallet open
 Choose one:
 
 - **MCP server:** add `https://agents-sink.orbs.network/mcp`. It has four tools: `describe`, `prepare`, `submit` and `query`.
-- **Agent skill:** point the agent at the [skill](https://orbs-network.github.io/spot/), which is also on [GitHub](https://github.com/orbs-network/spot/tree/master/skill) and [ClawHub](https://clawhub.ai/eranp-orbs/spot-advanced-swap-orders). It contains instructions and templates only, and runs no code. To install it from npm:
+- **Agent skill:** point the agent at the [skill](https://orbs-network.github.io/spot/), which is also on [GitHub](https://github.com/orbs-network/spot/tree/master/skill). It contains instructions and templates only, and runs no code. To install it from npm:
 
 ```bash
 npm install @orbs-network/spot-skill

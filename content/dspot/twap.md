@@ -4,7 +4,7 @@ description: "Split one trade into smaller trades over time, or repeat a fixed b
 section: dspot
 group: Order types
 order: 6
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # TWAP and DCA
@@ -72,8 +72,8 @@ The SDK order form adds its own limits. They are form rules, not protocol limits
 | --- | --- |
 | Shortest interval between trades | 5 minutes |
 | Longest order duration | 60 days. If you set none, the SDK allows about twice the time the schedule needs, so [set it yourself](/dspot/guides/twap-recurring#set-the-duration-for-a-recurring-buy) for a schedule longer than about 30 days |
-| Most trades | Total input value in USD divided by `minTradeSizeUsd` |
-| Shortest duration | Long enough for every scheduled trade: `(trades - 1) × interval` |
+| Most trades | Total input value in USD divided by `minTradeSizeUsd`, rounded down |
+| Shortest duration | 5 minutes, or long enough for every scheduled trade if that is longer: `(trades - 1) × interval` |
 
 Change `tradeInterval` in the preview above to 4 minutes, and `preview.errors.primary` reports the five-minute minimum.
 
@@ -142,6 +142,8 @@ console.log(form.trades.totalTrades, form.trades.inputAmountPerTrade.ui);
 ```
 :::
 ::::
+
+**The React form starts with a limit.** The limit is the current market price, so trades are skipped while the price is worse. For a TWAP at the market price, pass `overrides={{ state: { isMarketOrder: true } }}` to the provider.
 
 The SDK keeps the number of trades the user chose when the amount changes. If it rises above the new `maxTrades`, show the error (`trades.error` in React, `form.errors.trades` in TypeScript) and keep submission disabled. Add the optional limit price with `useLimitPrice()`, or with `isMarketOrder: false` and `limitPriceUi`.
 

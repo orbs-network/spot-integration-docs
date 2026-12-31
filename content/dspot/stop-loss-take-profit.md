@@ -4,7 +4,7 @@ description: "Sell when the price falls to a floor or rises to a target, without
 section: dspot
 group: Order types
 order: 7
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Stop loss and take profit
@@ -44,6 +44,15 @@ After the trigger, there are two ways to execute:
 | In a fast drop | More likely to fill, but possibly well below the trigger | Never fills below the minimum, but may not fill at all |
 
 For example, take a stop loss with a trigger 5% below the market price and a limit 8% below it. The order can execute from the trigger down, and it fills only while the price is at or above the limit.
+
+The limit has to be below the trigger, for a take profit too. The closer it is to the trigger, the more likely the price is to move past it before a fill.
+
+If the user sets nothing, the SDK form starts with a limit price and these values:
+
+| | Trigger | Limit | Open for |
+| --- | --- | --- | --- |
+| Stop loss | 5% below market | 10% below market | 1 day |
+| Take profit | 10% above market | 5% above market | 1 day |
 
 :::callout{type="info"}
 A trigger allows an order to execute. It does not guarantee a fill at the trigger price. Liquidity, the order's limits and its deadline still apply, so an order can stay unfilled.

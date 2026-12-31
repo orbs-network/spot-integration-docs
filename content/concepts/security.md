@@ -4,7 +4,7 @@ description: "The dSPOT audits, what users trust Orbs for, and the checks to kee
 section: dspot
 group: Concepts
 order: 85
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Security and audits
@@ -41,7 +41,7 @@ Signing typed data that you didn't build can authorize spending. Check the domai
 
 ## Report a vulnerability
 
-Email [hello@orbs.com](mailto:hello@orbs.com), and don't post details in public. For ordinary bugs, open an issue in the [Spot repository](https://github.com/orbs-network/spot/issues).
+Email [hello@orbs.com](mailto:hello@orbs.com), and don't post details in public. For ordinary bugs, open an issue in the [spot-ui repository](https://github.com/orbs-network/spot-ui/issues).
 
 ## dPERPS
 

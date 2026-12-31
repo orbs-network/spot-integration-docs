@@ -4,7 +4,7 @@ description: "Add a limit order tab to a React app: the user signs a minimum onc
 section: get-started
 group: Quickstarts
 order: 11
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Quickstart: your first limit order
@@ -122,6 +122,8 @@ import { AdvancedOrdersProvider, OrderType } from "@orbs-network/spot-react";
 ### Add the price and the submit button
 
 `useLimitPrice()` drives the price input, `useSubmitButton()` says whether the order can be placed, and `useExecution()` runs it: `submitOrder()` wraps, approves, signs and submits. After an order is accepted, the button stays disabled until your app calls `startNewOrder()`.
+
+**After a failed attempt with a native coin:** if the wrap was confirmed but the approval or signature failed, switch the selected input to the wrapped token before the user tries again. Otherwise the retry wraps the coin a second time.
 
 ```tsx title="limit-panel.tsx"
 import { useExecution, useLimitPrice, useOrderForm, useSubmitButton } from "@orbs-network/spot-react";
