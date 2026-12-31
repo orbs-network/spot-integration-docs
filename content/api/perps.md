@@ -754,7 +754,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/request/partne
 }
 ```
 
-`latestEvent`: `ORDER_PLACED`, `TRADE_FILLED`, `ORDER_CANCELLED`, `ORDER_REPLACED`. For a withdrawal, the record can include the same `withdrawal` object as in transactions. A missing record returns JSON `404` `{"error":"request not found","requestId":"YOUR_REQUEST_ID"}`.
+`latestEvent`: `ORDER_PLACED`, `TRADE_FILLED`, `ORDER_CANCELLED`, `ORDER_REPLACED`. A missing record returns JSON `404` `{"error":"request not found","requestId":"YOUR_REQUEST_ID"}`.
 
 ## Withdrawals
 
