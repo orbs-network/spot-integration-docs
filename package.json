@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit",
     "generate:integrations": "node --no-warnings --experimental-strip-types scripts/generate-integration-downloads.mjs",
     "check:integrations": "node --no-warnings --experimental-strip-types scripts/generate-integration-downloads.mjs --check && node scripts/check-integration-downloads.mjs && node --no-warnings --experimental-strip-types scripts/check-integration-behavior.mjs",
-    "check:agents": "node --no-warnings --experimental-strip-types scripts/check-integration-agents.mjs"
+    "check:agents": "NODE_ENV=production node --no-warnings --experimental-strip-types scripts/check-integration-agents.mjs"
   },
   "dependencies": {
     "@radix-ui/react-tooltip": "^1.2.16",
