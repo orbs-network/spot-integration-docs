@@ -4,7 +4,7 @@ description: "Launch a perps exchange under your own brand, with no code or thro
 section: dperps
 group: dPERPS
 order: 1
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # dPERPS
@@ -24,12 +24,12 @@ dPERPS (formerly Perpetual Hub and Perpetual Hub Ultra) puts what a perpetual fu
 
 Every component runs in house on Orbs L3, including matching, position management and settlement; deposits and withdrawals happen on the underlying chain.
 
-- **Pricing**: a signed mark price feed drives risk calculations, funding rates and liquidation decisions.
-- **Execution**: market and limit orders, stop loss, take profit and brackets.
-- **Position management**: positions, leverage, margin and exposure per account.
-- **Hedging**: whitelisted hedgers hedge across multiple deep liquidity venues.
-- **Liquidation**: real time solvency checks close positions that breach maintenance margin.
-- **Settlement**: state lives in one Merkle tree, and state roots are committed onchain through a rollup contract.
+- **Pricing:** a signed mark price feed drives risk calculations, funding rates and liquidation decisions.
+- **Execution:** market and limit orders, stop loss, take profit and brackets.
+- **Position management:** positions, leverage, margin and exposure per account.
+- **Hedging:** whitelisted hedgers hedge across multiple deep liquidity venues.
+- **Liquidation:** real time solvency checks close positions that breach maintenance margin.
+- **Settlement:** state lives in one Merkle tree, and state roots are committed onchain through a rollup contract.
 
 ## Two ways in
 

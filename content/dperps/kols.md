@@ -4,7 +4,7 @@ description: "Launch a branded perps exchange for a trading community and earn a
 section: dperps
 group: dPERPS
 order: 4
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Can a KOL or trading group launch its own perps exchange?
@@ -25,10 +25,10 @@ Full sequence: [Launch a perps exchange](/dperps/launch).
 ## What the community gets
 
 - **A venue that carries the group's name.**
-- **Familiar order types**: market and limit orders, stop loss, take profit and brackets, with TradingView charts.
-- **Markets**: crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
+- **Familiar order types:** market and limit orders, stop loss, take profit and brackets, with TradingView charts.
+- **Markets:** crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
 - **Liquidity:** Orbs hedges across multiple deep liquidity venues, so you don't have to bring your own.
-- **Funds stay under each trader's wallet**: session keys can trade but cannot withdraw, and every withdrawal needs the trader's wallet signature.
+- **Funds stay under each trader's wallet:** session keys can trade but cannot withdraw, and every withdrawal needs the trader's wallet signature.
 
 :::callout{type="info"}
 dPERPS is beta software. Show your community the [Risk notice](/dperps/risk) before they trade with leverage.

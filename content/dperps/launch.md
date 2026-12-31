@@ -4,7 +4,7 @@ description: "What you need, what a venue gets and how to launch, with no code o
 section: dperps
 group: dPERPS
 order: 2
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Launch a perps exchange
@@ -15,8 +15,8 @@ A dPERPS venue is a perps exchange that carries your name and runs on the Orbs s
 
 ## Two ways to launch
 
-- **No code**: you write no code, but you do publish a website. The [Orbs Launch Portal](https://launch.orbs.network/) gives you a prompt for an AI coding agent such as Codex, Cursor or Claude Code. The agent adds your branding to the ready-made interface and publishes it on your own hosting account.
-- **Code**: you build perps into your own app or backend with the [Perps API](/dperps/api).
+- **No code:** you write no code, but you do publish a website. The [Orbs Launch Portal](https://launch.orbs.network/) gives you a prompt for an AI coding agent such as Codex, Cursor or Claude Code. The agent adds your branding to the ready-made interface and publishes it on your own hosting account.
+- **Code:** you build perps into your own app or backend with the [Perps API](/dperps/api).
 
 ## Before you start
 
@@ -33,16 +33,16 @@ You can change the DEX name, the contact and the website address later in the po
 
 - **An EVM wallet** that has no Perps DEX and no referral code yet, holding USDC for the deposit and the network's native token for gas.
 - **The operator's name**, a person or a registered business, and an email or Telegram contact.
-- **For the ready-made interface**: an AI coding agent and a hosting account. The site needs an HTTPS address before trading can be activated.
-- **For the API route**: a backend signing service, and a funding wallet that holds the collateral token and native gas on your network.
+- **For the ready-made interface:** an AI coding agent and a hosting account. The site needs an HTTPS address before trading can be activated.
+- **For the API route:** a backend signing service, and a funding wallet that holds the collateral token and native gas on your network.
 
 ## What a venue gets
 
 - **A branded trading interface** with TradingView charts, market and limit orders, stop loss, take profit and brackets.
 - **The full engine** on Orbs L3, run by Orbs. See [What is in the stack](/dperps#what-is-in-the-stack).
 - **Liquidity:** Orbs hedges across multiple deep liquidity venues, so you don't have to bring your own.
-- **Markets**: crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
-- **Wallet controlled funds**: traders deposit onchain and only their own wallet signature can withdraw. See [Security model](/dperps/security).
+- **Markets:** crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
+- **Wallet controlled funds:** traders deposit onchain and only their own wallet signature can withdraw. See [Security model](/dperps/security).
 
 ## What the venue decides
 
