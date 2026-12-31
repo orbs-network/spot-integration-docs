@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # Gas
 
-A user places a dSPOT order by signing a message, so placing it costs no gas. Orbs L3 nodes send the fills. A few steps before and after the order are still transactions from the user's wallet.
+A user places a dSPOT order by signing a message, so placing it costs no gas. Orbs L3 sends the fills. A few steps before and after the order are still transactions from the user's wallet.
 
 ![Fetching the configuration, signing, submitting, filling and reading history cost the user no gas. Wrapping native input, approving the spender and cancelling onchain are wallet transactions that need gas.](/assets/diagrams/gas-who-pays.svg "Placing and filling an order needs no transaction from the user's wallet.")
 
@@ -18,12 +18,16 @@ A user places a dSPOT order by signing a message, so placing it costs no gas. Or
 | Get the configuration, a quote or history | Your app | No |
 | Sign the order | User's wallet | No |
 | Submit the order | Your app | No |
-| Fill the order | Orbs L3 nodes | No |
+| Fill the order | Orbs L3 | No |
 | Wrap a native token, such as ETH to WETH | User's wallet | Yes |
 | Approve the token | User's wallet | Yes |
 | Cancel the order | User's wallet | Yes |
 
 Swaps follow the same rules. A TWAP with ten trades still needs only one signature.
+
+## Who pays for a fill
+
+The executor pays the network fee for each fill and takes it back from the output token. The user's wallet sends nothing, but receives slightly less. The signed terms still hold: the contract checks what the user receives after this deduction.
 
 ## Approve the exact amount or more
 
@@ -39,6 +43,7 @@ Skip the approval when the current allowance already covers `amount`.
 - Write "No gas to place this order", not "Free".
 - Before the user starts, check that they have enough for wrapping and approving, and for cancelling later.
 - Show gas separately from [fees](/concepts/fees).
+- After a fill, show the output from order history.
 - If the user rejects the signature after wrapping or approving, tell them that those transactions already happened.
 
 ## Next steps

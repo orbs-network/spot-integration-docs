@@ -18,7 +18,7 @@ The price is enforced, but a fill is not promised. If the market never reaches t
 - **Your users want to buy a dip or sell into strength** without watching the chart.
 - **You want a limit tab next to your swap box** that reuses your token list, quotes and wallet flow.
 - **You need the price enforced onchain**, not held by a server that could fill at a worse one.
-- **You do not want to run a keeper.** Orbs L3 nodes watch open orders and fill them.
+- **You do not want to run a keeper.** Orbs L3 watches open orders and fills them.
 
 An example: "Exchange 1 WETH only if I can receive at least 3,000 USDC."
 
@@ -26,7 +26,7 @@ An example: "Exchange 1 WETH only if I can receive at least 3,000 USDC."
 
 1. **Set the price.** Your app supplies the current market quote for the full input. The user enters a limit price, or a percentage from market, and how long the order stays open. The SDK turns this into the minimum output.
 2. **Sign.** The user approves the input token if needed, then signs the order. The approval is a normal transaction; signing and placing the order cost no gas.
-3. **Fill.** Orbs L3 nodes fill the order when the input can buy at least the minimum output. The contracts refuse any fill below it. Until then the user can cancel with an onchain transaction.
+3. **Fill.** Orbs L3 fills the order when the input can buy at least the minimum output. The contracts refuse any fill below it. Until then the user can cancel with an onchain transaction.
 
 In the signed order, a limit order is a single trade with `output.limit` above zero: the minimum output, in the output token's smallest unit. [How it works](/dspot/how-it-works#what-the-contracts-check) lists what the contracts check on every fill.
 

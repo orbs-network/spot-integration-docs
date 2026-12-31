@@ -1,6 +1,6 @@
 ---
 navTitle: "Who executes orders"
-description: "Orbs L3 nodes watch signed orders and fill them, so you run no keepers, bots or price watchers"
+description: "Orbs L3 watches signed orders and fills them, so you run no keepers, bots or price watchers"
 section: dspot
 group: Concepts
 order: 82
@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # Who executes orders
 
-A smart contract can't wake up when a price is reached or an interval passes. For dSPOT orders, Orbs L3 nodes do that job. Your app collects and submits a signed order, and the fill happens later without anything running on your side.
+A smart contract can't wake up when a price is reached or an interval passes. For dSPOT orders, Orbs L3 does that job: it provides the execution infrastructure behind dSPOT. Your app collects and submits a signed order, and the fill happens later without anything running on your side.
 
 ## What you don't have to run
 
@@ -22,11 +22,11 @@ Your app provides the order form, token and price data, the wallet connection, t
 ## How a fill happens
 
 1. **Submit.** Your app sends the signed order to Order Sink, the offchain service that stores orders.
-2. **Watch.** Orbs L3 nodes check the order against its start time, interval, triggers and price. Order Sink reports this in `metadata.lastPriceCheck` and `metadata.nextEligibleTime`.
-3. **Fill.** When the conditions are met, the nodes send the fill onchain. The contracts [check it against the signed order](/dspot/how-it-works#what-the-contracts-check).
+2. **Watch.** Orbs L3 checks the order against its start time, interval, triggers and price. Order Sink reports this in `metadata.lastPriceCheck` and `metadata.nextEligibleTime`.
+3. **Fill.** When the conditions are met, Orbs L3 sends the fill onchain. The contracts [check it against the signed order](/dspot/how-it-works#what-the-contracts-check).
 4. **Report.** Each fill appears in `metadata.chunks`, and the order's status in `metadata.status`.
 
-The nodes choose when to fill within the signed terms. They can't change the amounts, price terms, recipient or deadline.
+Orbs L3 chooses when to fill within the signed terms. It can't change the amounts, price terms, recipient or deadline.
 
 ## Swaps and perps
 

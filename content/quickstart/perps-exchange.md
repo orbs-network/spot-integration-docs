@@ -241,7 +241,7 @@ Before real users, also test cancel, attached take profit and stop loss, replace
 
 ## Launch without code
 
-To launch a branded perps exchange without writing code, choose **Use a ready-made UI** in the [Orbs Launch Portal](https://launch.orbs.network/). An AI coding agent brands the interface from the portal's prompt, and you publish it on your own hosting. QuickSwap perps run on the same stack on Robinhood Chain, Arbitrum and BNB Chain since 3 Nov 2026. See [Launch a perps exchange](/dperps/launch).
+To launch a branded perps exchange without writing code, choose **Use a ready-made UI** in the [Orbs Launch Portal](https://launch.orbs.network/). An AI coding agent brands the interface from the portal's prompt, and you publish it on your own hosting. QuickSwap perps run on the same stack on Polygon, Base, BNB Chain, Arbitrum and Robinhood Chain. See [Launch a perps exchange](/dperps/launch).
 
 ## Next
 

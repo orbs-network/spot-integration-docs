@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # Add stop loss and take profit to a wallet
 
-A wallet already has the user's key, balances and token list. To offer stop loss and take profit it needs an order form, a signing step and a list of open orders. Orbs L3 nodes watch the price and execute the order, so you run no keeper or bot.
+A wallet already has the user's key, balances and token list. To offer stop loss and take profit it needs an order form, a signing step and a list of open orders. Orbs L3 watches the price and executes the order, so you run no keeper or bot.
 
 This guide uses the [TypeScript SDK](/dspot/integrate/typescript-sdk), which works in any framework. A React wallet can follow the same steps with the [React SDK](/dspot/integrate/react-sdk), using `OrderType.STOP_LOSS` and `useTriggerPrice()`.
 
@@ -106,7 +106,10 @@ Sign exactly what `prepareOrder()` returns, and submit the wallet's original `0x
 
 Any wallet that signs EIP-712 typed data with the account's own key (an EOA) can place orders, and signing costs no gas. The signer must be the account that owns the order, and only that account can cancel it.
 
-If your users have smart contract wallets, [ask Orbs](/help) before you offer orders to them. The order service documents a standard 65-byte signature, and doesn't document support for contract signatures (ERC-1271).
+An account with contract code works differently. The RePermit contract asks that account to validate the signature through ERC-1271 (`isValidSignature`), so its signature can be longer than 65 bytes.
+
+- **Wallets upgraded with EIP-7702** can place orders if the contract they delegate to supports ERC-1271.
+- **Other smart contract wallets**, such as a Safe, go through the same check. Test each wallet type with a small order before you offer orders to its users.
 
 ## Check that it works
 

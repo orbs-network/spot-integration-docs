@@ -11,7 +11,7 @@ updated: 2026-12-30
 
 Stop loss and take profit orders let a user protect a position or lock in a gain without watching the market. A stop loss sells when the price falls to a floor, and a take profit sells when it rises to a target.
 
-The user signs once. Orbs L3 nodes execute the order when its trigger is reached, so nobody runs a keeper, bot or server.
+The user signs once. Orbs L3 executes the order when its trigger is reached, so nobody runs a keeper, bot or server.
 
 ## When to use it
 
@@ -26,7 +26,7 @@ Two examples: "Trigger a sale of my WETH if its price falls to my lower threshol
 
 1. **Set the trigger.** Your app supplies the current market quote. The user sets a trigger price, or a percentage from market, an optional limit price and how long the order stays open.
 2. **Sign.** The user approves the input token if needed, then signs one order without paying gas.
-3. **Fill.** Once the trigger is reached, Orbs L3 nodes execute the order and the contracts check it against the signed terms. Until then the user can cancel onchain.
+3. **Fill.** Once the trigger is reached, Orbs L3 executes the order and the contracts check it against the signed terms. Until then the user can cancel onchain.
 
 ## Triggers and minimum output
 

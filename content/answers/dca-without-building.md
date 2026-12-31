@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 # How do I add DCA to my DEX without building it?
 
-Use a dSPOT TWAP order. DCA (dollar cost averaging) buys a fixed amount at a regular interval, and a TWAP with a longer interval does exactly that. The user signs once for the whole plan, and Orbs L3 nodes make each trade.
+Use a dSPOT TWAP order. DCA (dollar cost averaging) buys a fixed amount at a regular interval, and a TWAP with a longer interval does exactly that. The user signs once for the whole plan, and Orbs L3 makes each trade.
 
 ## What the user chooses
 

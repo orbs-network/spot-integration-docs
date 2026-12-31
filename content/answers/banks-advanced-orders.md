@@ -49,11 +49,11 @@ No. Tokens leave the wallet only when a trade fills, and the contracts check tha
 
 ### Does it work with smart contract wallets?
 
-[Ask Orbs](/help) first. Support for contract signatures (ERC-1271) isn't documented.
+The contracts accept their signatures (ERC-1271), but test your wallet type with a small order first. See [Which wallets can sign](/dspot/guides/sltp-wallet#which-wallets-can-sign).
 
 ### Who pays the gas?
 
-Placing and filling an order costs the client no gas. The approval, wrapping a native token and cancelling are transactions from the client's wallet.
+Placing an order costs no gas. The executor pays for each fill and [takes the cost from the output](/concepts/gas#who-pays-for-a-fill). The approval, wrapping a native token and cancelling are transactions from the client's wallet.
 
 ## Next steps
 

@@ -11,15 +11,13 @@ updated: 2026-12-30
 
 Robinhood Chain (chain ID `4663`) is in the dSPOT configuration, so you can build limit, TWAP, stop loss and take profit orders for it with the same SDKs and API as any other chain.
 
-:::callout{type="info"}
-dSPOT is not yet live in production on Robinhood Chain. Build and test now, and [ask Orbs](/help) about timing before you offer orders to users. Orbs perps are already live there: see [dPERPS](/dperps).
-:::
+dSPOT is live there. Kodiak uses it for [limit and TWAP orders](https://www.orbs.com/kodiak-brings-limit-and-twap-orders-to-robinhood-chain-powered-by-orbs-dspot/), and QuickSwap uses it for [swaps](https://www.orbs.com/quickswap-integrates-the-orbs-swap-aggregator-on-robinhood-chain/).
 
 ## What is available
 
 | Product | On Robinhood Chain |
 | --- | --- |
-| dSPOT: limit, TWAP, stop loss, take profit | In the configuration, not yet live in production |
+| dSPOT: swaps, limit, TWAP, stop loss, take profit | Live, on the same contracts as every other chain |
 | dPERPS: perpetual futures | Live through QuickSwap perps at [qperps.exchange](https://www.qperps.exchange/) |
 
 ## Build for chain 4663
@@ -68,7 +66,7 @@ The rest is the same as on any chain: approve, sign, submit, then track and canc
 
 ### Do I need to integrate through QuickSwap?
 
-No. QuickSwap uses Orbs for perps on Robinhood Chain. dSPOT orders are separate, and any app can build them with its own partner ID.
+No. QuickSwap and Kodiak are separate integrations. Any app can build dSPOT orders with its own partner ID.
 
 ### Can I offer perps on Robinhood Chain?
 

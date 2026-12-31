@@ -39,7 +39,7 @@ For a native app or another framework, the [TypeScript SDK](/dspot/integrate/typ
 
 ### Do users need a smart contract wallet?
 
-No. They sign with a regular account. If your users have smart contract wallets, [ask Orbs](/help) before you offer orders to them.
+No. They sign with a regular account. The contracts also accept smart contract wallets, but [test each type with a small order](/dspot/guides/sltp-wallet#which-wallets-can-sign) first.
 
 ### Where do users see their orders?
 
@@ -47,7 +47,7 @@ In order history. `useOrders()` in React and `client.getOrders({ account })` in 
 
 ### What does the user pay in gas?
 
-Nothing to place an order. Wrapping a native token, approving and cancelling are normal transactions.
+Nothing to place an order. The cost of each fill [comes out of the output](/concepts/gas#who-pays-for-a-fill). Wrapping a native token, approving and cancelling are normal transactions.
 
 ## Next steps
 

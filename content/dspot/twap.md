@@ -55,7 +55,7 @@ Expect four trades of 25 input tokens each. Use the [React SDK](/dspot/integrate
 
 1. **Set the schedule.** The user chooses the total amount, the number of trades and the interval. Your app supplies the current market quote, and the SDK works out the size of each trade.
 2. **Sign once.** The user approves the input token if needed and signs one order for the whole schedule.
-3. **Fill over time.** Orbs L3 nodes make one trade per interval, and the contracts check each one against the signed limits.
+3. **Fill over time.** Orbs L3 makes one trade per interval, and the contracts check each one against the signed limits.
 
 Trades can execute at different prices, and an order can end partly filled. Cancelling stops the remaining trades and does not undo earlier ones. See [Order lifecycle](/concepts/order-lifecycle).
 

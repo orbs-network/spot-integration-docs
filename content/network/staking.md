@@ -11,7 +11,7 @@ updated: 2026-12-30
 
 Orbs is secured by Proof of Stake. Guardians run the validator nodes, delegators stake ORBS with a Guardian, and both earn rewards. The staking contracts run on Ethereum and Polygon.
 
-This page is about securing the network. dSPOT orders are filled by Orbs L3 nodes, and you don't need to stake ORBS to use dSPOT or dPERPS.
+This page is about securing the network. It isn't about [who executes dSPOT orders](/concepts/who-executes-orders). You don't need to stake ORBS to use dSPOT or dPERPS.
 
 ## Guardians
 

@@ -34,7 +34,7 @@ This page covers the orders that wait for a time or a price, called Advanced Ord
 - **You run a DEX** and want limit, TWAP, stop loss and take profit orders next to your swap box.
 - **You run a wallet or app** and want orders that users sign with the wallet they already have, with no smart contract wallet.
 - **You build a backend or an agent** that turns a trading intent into an order for the user to sign.
-- **You do not want to run keepers or bots.** Orbs L3 nodes watch open orders and fill them when their conditions are met.
+- **You do not want to run keepers or bots.** Orbs L3 watches open orders and fills them when their conditions are met.
 
 ## Product overview
 

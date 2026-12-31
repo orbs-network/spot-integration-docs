@@ -24,7 +24,7 @@ Each report states what it covers. The [source code](https://github.com/orbs-net
 
 **Not for the terms.** The amounts, price protection, deadline and recipient are in the signed order, and a change to any of them breaks the signature. See [How orders protect users](/concepts/how-orders-protect-users).
 
-**For the service.** Order Sink has to accept the order, and Orbs L3 nodes have to fill it. If they don't, the order expires and the funds stay in the wallet. The user can cancel onchain without Orbs.
+**For the service.** Order Sink has to accept the order, and Orbs L3 has to fill it. If they don't, the order expires and the funds stay in the wallet. The user can cancel onchain without Orbs. The Reactor contract also has an emergency pause that stops new fills, and cancelling still works while it is on.
 
 ## Checklist for your integration
 

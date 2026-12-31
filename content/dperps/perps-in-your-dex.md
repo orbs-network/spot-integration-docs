@@ -24,7 +24,7 @@ Details: [Launch a perps exchange](/dperps/launch).
 
 ## The live example: QuickSwap
 
-QuickSwap, a long standing Orbs integration partner, adopted Orbs as its perps provider after a governance vote (81.8% approval). QuickSwap perps, powered by Orbs L3 technology, are live on Robinhood Chain, Arbitrum and BNB Chain since 3 Nov 2026, with up to 150x leverage (QuickSwap's own figure). Traders use it at [qperps.exchange](https://qperps.exchange).
+QuickSwap, a long standing Orbs integration partner, adopted Orbs as its perps provider after a governance vote (81.8% approval). QuickSwap perps, powered by Orbs L3 technology, are live on Polygon, Base, BNB Chain, Arbitrum and Robinhood Chain, with up to 150x leverage (QuickSwap's own figure). Traders use it at [qperps.exchange](https://qperps.exchange).
 
 ## What your traders get
 
@@ -36,7 +36,7 @@ QuickSwap, a long standing Orbs integration partner, adopted Orbs as its perps p
 
 ## Supported chains
 
-New venues set up in the Launch Portal run on Arbitrum One, with USDC as collateral. QuickSwap runs on Robinhood Chain, Arbitrum and BNB Chain. [Ask the Orbs team](https://www.orbs.com/contact/) about other chains.
+New venues set up in the Launch Portal run on Arbitrum One, with USDC as collateral. QuickSwap runs on Polygon, Base, BNB Chain, Arbitrum and Robinhood Chain. [Ask the Orbs team](https://www.orbs.com/contact/) about other chains.
 
 ## FAQ
 

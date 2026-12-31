@@ -45,7 +45,7 @@ For the chains where dSPOT and dPERPS run, see [Supported chains](/chains).
 
 ## What runs on it
 
-- **dSPOT:** Orbs L3 nodes watch signed orders and fill them when their conditions are met.
+- **dSPOT:** Orbs L3 watches signed orders and fills them when their conditions are met.
 - **dPERPS:** matching, position management and settlement run on Orbs L3.
 - **Execution services:** Orbs Lambda and Orbs VM run other projects' backend code on the validators.
 

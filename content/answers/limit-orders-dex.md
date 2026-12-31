@@ -17,7 +17,7 @@ Use dSPOT limit orders. The user signs the minimum output they accept, and the o
 2. **A review screen.** It shows what the user sells and the least they receive.
 3. **An open orders list.** It shows each order's status, with a cancel button.
 
-You don't build a matching engine, a keeper or a contract. [Orbs L3 nodes](/concepts/who-executes-orders) fill the orders.
+You don't build a matching engine, a keeper or a contract. [Orbs L3](/concepts/who-executes-orders) fills the orders.
 
 ## In React
 
@@ -40,7 +40,7 @@ The [limit order quickstart](/quickstart/limit-order) has the complete code. For
 
 ### Does the user pay gas?
 
-Not to place the order. Wrapping a native token, approving and cancelling are normal transactions.
+Not to place the order. Wrapping a native token, approving and cancelling are normal transactions, and the cost of each fill [comes out of the output](/concepts/gas#who-pays-for-a-fill).
 
 ### Does a limit order always fill?
 

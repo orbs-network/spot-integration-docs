@@ -38,7 +38,7 @@ If Orbs gave you an ID directly, the terms you agreed for that ID apply. To disc
 
 ## Gas and dPERPS
 
-Network gas is separate from both fees: see [Gas](/concepts/gas). dPERPS has its own fees and builder share: see [dPERPS fees](/dperps/fees).
+Network gas is separate from both fees, and the cost of each fill comes out of the output: see [Gas](/concepts/gas#who-pays-for-a-fill). dPERPS has its own fees and builder share: see [dPERPS fees](/dperps/fees).
 
 ## Next steps
 
