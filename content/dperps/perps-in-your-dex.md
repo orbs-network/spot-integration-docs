@@ -36,7 +36,7 @@ QuickSwap, a long standing Orbs integration partner, adopted Orbs as its perps p
 
 ## Supported chains
 
-New venues set up in the Launch Portal run on Arbitrum One, with USDC as collateral. QuickSwap runs on Robinhood Chain, Arbitrum and BNB Chain. [Ask the Orbs team](https://www.orbs.com/contact/) about other chains.
+New venues set up in the Launch Portal run on Arbitrum One, with USDC as collateral. QuickSwap runs on Polygon, Base, BNB Chain, Arbitrum and Robinhood Chain. [Ask the Orbs team](https://www.orbs.com/contact/) about other chains.
 
 ## FAQ
 

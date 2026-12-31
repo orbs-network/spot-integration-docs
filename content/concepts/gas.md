@@ -18,7 +18,7 @@ A user places a dSPOT order by signing a message, so placing it costs no gas. Or
 | Get the configuration, a quote or history | Your app | No |
 | Sign the order | User's wallet | No |
 | Submit the order | Your app | No |
-| Fill the order | Orbs L3 | No, but its cost comes out of the output |
+| Fill the order | Orbs L3 | No |
 | Wrap a native token, such as ETH to WETH | User's wallet | Yes |
 | Approve the token | User's wallet | Yes |
 | Cancel the order | User's wallet | Yes |

@@ -68,7 +68,7 @@ The SDKs treat them as two order types, so build them as separate orders. See [S
 
 ### What does the user pay in gas?
 
-Nothing to place the order. Wrapping a native token, approving and cancelling are normal transactions.
+Nothing to place the order. Wrapping a native token, approving and cancelling are normal transactions, and the cost of each fill [comes out of the output](/concepts/gas#who-pays-for-a-fill).
 
 ## Next steps
 

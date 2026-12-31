@@ -40,7 +40,7 @@ The [limit order quickstart](/quickstart/limit-order) has the complete code. For
 
 ### Does the user pay gas?
 
-Not to place the order. Wrapping a native token, approving and cancelling are normal transactions.
+Not to place the order. Wrapping a native token, approving and cancelling are normal transactions, and the cost of each fill [comes out of the output](/concepts/gas#who-pays-for-a-fill).
 
 ### Does a limit order always fill?
 
