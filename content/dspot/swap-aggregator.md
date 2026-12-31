@@ -4,7 +4,7 @@ description: "Swaps from a current quote, next to the DEX route you already have
 section: dspot
 group: Swap Aggregator
 order: 10
-updated: 2026-12-30
+updated: 2026-12-31
 integration: swap-shared
 hashAliases:
   get-your-first-quote: /quickstart/swap#get-your-first-quote
@@ -74,7 +74,7 @@ Choose Swap for a trade from a current quote. Choose [Advanced Orders](/dspot) f
 5. Pass the accepted quote to `client.prepareSwap({ quote, account, signal })`. Check the exact prepared quote, signed spend, and minimum before opening the wallet. Sign its unmodified typed data with `signerAddress`.
 6. Persist the signed attempt. Check its signed deadline, submit once and retain the accepted order. Poll its ID through settlement.
 
-![Your app requests a quote, compares it with its own route, wraps and approves if needed, prepares the swap, has the wallet sign the typed data, submits the signed order, and polls the order until it is completed.](/assets/diagrams/swap-flow.svg "Swap flow with the @orbs-network/spot-ui TypeScript SDK.")
+![Four steps. 1: your app asks the Swap Aggregator for a price. 2: your app checks it against your own route, and uses your own route if that is better. 3: the user signs once, with no gas for the swap. Wrapping or approving a token first, if needed, costs gas. 4: the swap settles and the user's wallet gets at least the signed minimum.](/assets/diagrams/swap-flow.svg "A swap from quote to settlement.")
 
 ### Wallet actions and completion
 

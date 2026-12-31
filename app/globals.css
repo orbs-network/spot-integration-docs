@@ -9,11 +9,11 @@
   --text: #f6f6f6;
   --muted: #9a9aa2;
   --muted-strong: #cfcfd4;
-  --primary: #95a1ed;
+  --primary: #8e9bff;
   --primary-hover: #cad0f6;
   --on-primary: #121214;
-  --primary-soft: rgba(149, 161, 237, 0.1);
-  --primary-border: rgba(149, 161, 237, 0.4);
+  --primary-soft: rgba(142, 155, 255, 0.1);
+  --primary-border: rgba(142, 155, 255, 0.4);
   --danger: #ff777a;
   --callout-success: #5fd4c4;
   --callout-warning: #ff9e7a;
@@ -189,13 +189,32 @@ a[href] {
   transform: translateY(0);
 }
 
+/* The label format of the Orbs website: [ LABEL ]. */
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 14px;
   color: var(--primary);
   font-family: var(--font-heading);
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 500;
-  line-height: 1.4;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* Screen readers skip the brackets where the browser supports alternative text. */
+.eyebrow::before {
+  content: "[ ";
+  content: "[ " / "";
+}
+
+.eyebrow::after {
+  content: " ]";
+  content: " ]" / "";
+}
+
+/* dSPOT and dPERPS keep their casing. */
+.eyebrow-product {
+  text-transform: none;
 }
 
 mark {
@@ -882,13 +901,43 @@ mark {
   overscroll-behavior-x: contain;
 }
 
+/* Fades the right edge while there is more to scroll to. Without overflow the timeline
+   is inactive, so nothing fades. */
+@property --scroll-fade {
+  inherits: false;
+  initial-value: 0px;
+  syntax: "<length>";
+}
+
+@keyframes scroll-fade {
+  0%,
+  90% {
+    --scroll-fade: 48px;
+  }
+
+  100% {
+    --scroll-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-fade:not(:focus-visible) {
+    animation: scroll-fade auto linear both;
+    animation-timeline: scroll(self inline);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+  }
+}
+
 table {
   width: 100%;
-  min-width: 600px;
   border-collapse: collapse;
   font-size: 14px;
   line-height: 1.55;
   text-align: left;
+}
+
+table:where(:has(th:nth-child(3))) {
+  min-width: 600px;
 }
 
 th,
@@ -908,6 +957,7 @@ th {
   border-bottom-color: var(--border-strong);
   color: var(--text);
   font-weight: 600;
+  overflow-wrap: normal;
 }
 
 .implementation-callout {
@@ -1044,10 +1094,6 @@ th {
     padding-right: 12px;
   }
 
-  table {
-    min-width: 560px;
-  }
-
   .table-wrap-recovery {
     overflow: visible;
     border: 0;
@@ -1132,6 +1178,13 @@ th {
   .skip-link,
   .code-action {
     transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .code-action {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

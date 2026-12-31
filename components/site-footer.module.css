@@ -30,6 +30,15 @@
   outline-offset: 2px;
 }
 
+@media (pointer: coarse) {
+  .inner a {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
 @media (max-width: 899px) {
   .inner {
     padding: 16px 20px;

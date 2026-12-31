@@ -14,11 +14,14 @@ import { ReferenceExample } from "@/components/reference-example";
 import { createGuideSummaries, findGuide, loadGuides, type Guide } from "@/lib/guides";
 import { INTEGRATIONS, isIntegrationStart } from "@/lib/integrations";
 import { hasReferenceExample } from "@/lib/reference-keys";
+import { SECTIONS } from "@/lib/sections";
 import { getMarkdownPath, HOME_ROUTE, SITE_NAME } from "@/lib/site";
 
 interface GuidePageProps {
   params: Promise<{ guide?: string[] }>;
 }
+
+const PRODUCT_NAME = /^d[A-Z]+$/;
 
 export const dynamicParams = false;
 
@@ -64,6 +67,13 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   };
 }
 
+/** The label above the title: the menu group, or the section when the group would repeat the title. */
+function getPageLabel({ group, section, title }: Guide, isFirst: boolean): string {
+  if (isFirst) return "Overview";
+  if (group.toLowerCase() !== title.toLowerCase()) return group;
+  return SECTIONS.find(({ id }) => id === section)?.title ?? group;
+}
+
 /** The diagram and example that belong to a section of an integration's page. */
 function SectionExtras({ guide, id }: { guide: Guide; id: string }) {
   const { integration, steps } = guide;
@@ -91,13 +101,14 @@ export default async function GuidePage({ params }: GuidePageProps) {
   const sectionPages = createGuideSummaries(loadGuides().filter(({ section }) => section === guide.section));
   const position = sectionPages.findIndex(({ route }) => route === guide.route);
   const isHome = guide.route === HOME_ROUTE;
+  const label = getPageLabel(guide, position === 0);
   const headings = guide.headings.filter(({ depth }) => depth <= 3);
 
   return (
     <div className={isHome ? styles.home : styles.page}>
       <article className={styles.article}>
         <header className={styles.articleHeader}>
-          <p className="eyebrow">{guide.group}<PartnerLabel /></p>
+          <p className={PRODUCT_NAME.test(label) ? "eyebrow eyebrow-product" : "eyebrow"}>{label}<PartnerLabel /></p>
           <h1>{guide.title}</h1>
           <p className={styles.description}>{guide.description}</p>
           <PageActions guide={sectionPages[position]} key={guide.route} />

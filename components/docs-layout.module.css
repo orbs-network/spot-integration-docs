@@ -20,7 +20,7 @@
 
 .main {
   min-width: 0;
-  padding: 48px 24px 64px 48px;
+  padding: 48px 24px 64px 64px;
 }
 
 .main:only-child {
@@ -37,11 +37,11 @@
   gap: 48px;
 }
 
+/* Every page starts at the same left edge, whatever its width. */
 .article {
   width: 100%;
   min-width: 0;
   max-width: 704px;
-  margin: 0 auto;
 }
 
 .home .article {
@@ -55,7 +55,7 @@
 }
 
 .articleHeader h1 {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 34px;
   font-weight: 500;
   letter-spacing: -0.02em;

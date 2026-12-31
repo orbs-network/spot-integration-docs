@@ -77,6 +77,18 @@
   filter: brightness(1.08);
 }
 
+@media (max-width: 640px) {
+  .buttons.buttons li,
+  .buttons.buttons li a {
+    width: 100%;
+  }
+
+  .buttons.buttons li a {
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
 .cards.cards > ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
@@ -149,56 +161,34 @@
 }
 
 .step.step {
-  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 18px;
   margin: 0;
-  padding: 0 0 32px 42px;
+  padding: 18px 0 32px;
+  border-top: 1px solid var(--border-strong);
   counter-increment: step;
 }
 
 .step::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  width: 26px;
-  height: 26px;
-  place-items: center;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--text);
-  content: counter(step);
-  font-family: var(--font-heading);
-  font-size: 13px;
+  margin-bottom: -10px;
+  color: var(--primary);
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
 }
 
-.step::after {
-  position: absolute;
-  top: 34px;
-  bottom: 8px;
-  left: 13px;
-  width: 1px;
-  background: var(--border);
-  content: "";
-}
-
-/* A step's title lines up with its number. */
+/* A step's title sits right under its number. */
 .step > :is(h2, h3, h4):first-child {
   margin-top: 0;
 }
 
 .step:last-child {
   padding-bottom: 0;
-}
-
-.step:last-child::after {
-  display: none;
 }
 
 .tabs {
@@ -243,6 +233,12 @@
   outline-offset: -2px;
 }
 
+@media (pointer: coarse) {
+  .tabList button {
+    min-height: 44px;
+  }
+}
+
 .tabPanel:not([hidden]) {
   display: flex;
   min-width: 0;
@@ -254,6 +250,20 @@
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+.scroller {
+  display: block;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* The text in a wide diagram is too small to read at phone width, so it scrolls instead. */
+@media (max-width: 640px) {
+  .wide {
+    width: 600px;
+    max-width: none;
+  }
 }
 
 .caption {

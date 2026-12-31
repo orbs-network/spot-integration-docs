@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import styles from "@/components/docs-layout.module.css";
@@ -23,10 +23,22 @@ const NO_SEARCH = { anchor: "", query: "", route: "" };
 function ShellFrame({ activeGuide, children, guides }: ShellFrameProps) {
   const { request } = usePartner();
   const contentRef = useRef<HTMLElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
   const [openedSearch, setOpenedSearch] = useState(NO_SEARCH);
 
   // The result's page may still be loading, so its text can only be marked once it shows.
   useSearchHighlight(contentRef, openedSearch.route === activeGuide?.route ? openedSearch : NO_SEARCH);
+
+  // Brings the current page into view when the sidebar is longer than the window.
+  useEffect(() => {
+    const sidebar = sidebarRef.current;
+    const link = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!sidebar || !link) return;
+    const top = link.offsetTop - sidebar.scrollTop;
+    if (top < 0 || top + link.offsetHeight > sidebar.clientHeight) {
+      sidebar.scrollTop = link.offsetTop - sidebar.clientHeight / 2;
+    }
+  }, [activeGuide?.route]);
 
   return (
     <>
@@ -44,6 +56,7 @@ function ShellFrame({ activeGuide, children, guides }: ShellFrameProps) {
             aria-label={`${SECTIONS.find(({ id }) => id === activeGuide.section)?.title} pages`}
             className={styles.sidebar}
             key={activeGuide.section}
+            ref={sidebarRef}
           >
             <SectionNavigation
               activeRoute={activeGuide.route}
