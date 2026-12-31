@@ -14,7 +14,7 @@ A Perps DEX ID is the code that identifies your venue on Orbs dPERPS. Each tradi
 
 New Perps API integrations all route through the same partner ID, `global`, so routing alone doesn't tell Orbs which venue a trader came from. The DEX ID link does. Link the wallet after you verify the lane configuration and before you register a session or open an order, because only trades made after the link count toward your DEX ID.
 
-**Using Orbs' ready-made frontend?** Set your DEX ID as `VITE_DEX_ID` when you build it and stop here: the frontend checks the code and asks each trader for the link signature. The rest of this page is for integrations that call the API themselves.
+**Using Orbs' ready-made frontend?** Set your DEX ID as `VITE_DEX_ID` when you build it (`VITE_PERPS_DEX_ID` in the combined [Spot and Perps template](https://github.com/orbs-network/whitelabel-frontend)) and stop here: the frontend checks the code and asks each trader for the link signature. The rest of this page is for integrations that call the API themselves.
 
 :::callout{type="warning"}
 A link is permanent. Check the code and the wallet before you ask for a signature, and link a wallet only with its owner's explicit consent.
@@ -210,7 +210,7 @@ The API accepts a link signature for five minutes. If the wallet is still unlink
 
 ## What works without a link
 
-Orbs' own perps frontend won't enable trading or open an order until it has verified the wallet's link. That check runs in the client, so an integration with its own interface or backend has to make the same check itself. Existing sessions can still cancel orders and submit reduce only exits, which lets a trader without a link get out of a position.
+The API accepts orders from a wallet that has no link, and those trades aren't credited to you. Orbs' own perps frontend won't enable trading or open an order until it has verified the wallet's link. That check runs in the client, so an integration with its own interface or backend has to make the same check itself. Existing sessions can still cancel orders and submit reduce only exits, which lets a trader without a link get out of a position.
 
 ```javascript title="dex-id.js (before signing an order)"
 async function assertOrderAllowed(order, code) {
@@ -223,7 +223,7 @@ async function assertOrderAllowed(order, code) {
 
 ## Endpoints
 
-All three calls take the usual [routing headers](/dperps/api/connection#route-every-request-explicitly).
+All four calls take the usual [routing headers](/dperps/api/connection#route-every-request-explicitly).
 
 ### Check a code
 
@@ -272,6 +272,44 @@ An unlinked wallet with no code of its own returns `{"referredUsers":[]}`. Leavi
 ```
 
 `referrerAddress` is the wallet that owns the code.
+
+### Read credited trades and fees
+
+`GET /api/v1/referrals/fees/{code}?partnerId=global&fromMs={start}&toMs={end}`
+
+The window runs from `fromMs` up to, but not including, `toMs`, both in Unix milliseconds. Only trades made after a wallet was linked count.
+
+```json title="Response"
+{
+  "valid": true,
+  "partnerId": "global",
+  "chainId": "42161",
+  "code": "EXAMPLE_DEX1",
+  "creatorAddress": "0x2222222222222222222222222222222222222222",
+  "fromMs": 1799913600000,
+  "toMs": 1800000000000,
+  "totals": {
+    "linkedUsers": 1,
+    "tradingUsers": 1,
+    "tradeCount": 2,
+    "fees": "1000000",
+    "volume": "1000000000"
+  },
+  "users": [
+    {
+      "userAddress": "0x1111111111111111111111111111111111111111",
+      "linkedAt": 1799900000000,
+      "tradeCount": 2,
+      "fees": "1000000",
+      "volume": "1000000000"
+    }
+  ]
+}
+```
+
+`fees` and `volume` are `1e6` integer strings. IDs created in the Launch Portal also return `subpartnerFee`, your accrued share of those fees. It isn't proof of a payout. An unregistered code returns `valid: false` with zero totals.
+
+`partnerId` must match the lane in your routing headers. Any other value returns `400 REFERRAL_FEES_LANE_MISMATCH`.
 
 ## Next
 

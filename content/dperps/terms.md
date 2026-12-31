@@ -1,6 +1,6 @@
 ---
 navTitle: Builder terms
-description: "What a venue on dPERPS must keep in place, and the terms still to be published"
+description: "What a venue on dPERPS must keep in place, and the terms to agree with Orbs"
 section: dperps
 group: How it works
 order: 9
@@ -9,9 +9,9 @@ updated: 2026-12-30
 
 # Builder terms and guidelines
 
-What a builder on Orbs dPERPS must keep in place today (partner binding, key handling, beta and risk disclosure, neutral wording) and which terms the Orbs team will publish.
+What a builder on Orbs dPERPS must keep in place (partner binding, key handling, beta and risk disclosure, neutral wording) and which terms to agree with the Orbs team before launch.
 
-These guidelines apply to anyone who runs a venue or backend on Orbs dPERPS, collected from the Perps API and the dPERPS product page. Commercial terms still to be published are listed at the end.
+These guidelines apply to anyone who runs a venue or backend on Orbs dPERPS, collected from the Perps API and the dPERPS product page. The commercial terms that Orbs agrees with each venue are listed at the end.
 
 ## Product status
 
@@ -19,7 +19,7 @@ dPERPS is beta software under active development: it may contain bugs, have down
 
 ## Stay on your lane
 
-- **Keep the lane together.** Partner ID, chain ID, partner chain key, verifying contract and deposit contract go together. Signatures, deposits and state are scoped to that lane; never mix them with another partner or a staging deployment.
+- **Keep the lane together.** Partner ID, chain ID, partner chain key, verifying contract and deposit contract go together. Signatures, deposits and state are scoped to that lane; never mix them with those of another partner or chain.
 - **Send the routing headers on every REST request**: `X-Partner-ID`, `X-Chain-ID` and `X-Partner-Chain-Key`.
 - **Stop on config errors.** Resolve configuration endpoint errors; never substitute a different lane.
 - **Link wallets only with consent.** A [DEX ID link](/dperps/api/dex-id) is permanent. Tell the wallet owner so before asking for the signature, and leave an existing link to another code in place.
@@ -42,13 +42,14 @@ The venue carries your brand. When you credit Orbs, say it is powered by Orbs L3
 
 The Perps API lists these to confirm with Orbs before going live: execution rules per symbol and fees, withdrawal terms and cooldown, request rate (traffic) budget, support contact, funding instructions before the first deposit, and the integration acceptance plan. See [Reliability](/dperps/api/reliability).
 
-## Terms the team will publish
+## Terms to agree with Orbs
 
-Until published, these are agreed at [orbs.com/contact](https://www.orbs.com/contact/):
+These terms aren't published. Agree them with Orbs before launch, at [orbs.com/contact](https://www.orbs.com/contact/):
 
 - Payout schedule for the additional trading fee
 - Who may launch a venue, and any eligibility or region limits
 - Market listing rules for venues
 - Venue control over leverage
 - Service levels, support hours and incident contact
-- Legal terms of use for venues and their traders
+
+The operator accepts the legal terms in the [Orbs Launch Portal](https://launch.orbs.network/) before submitting the platform.

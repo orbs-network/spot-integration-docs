@@ -222,6 +222,8 @@ Typical successful response is HTTP `201`, with:
 
 `PENDING` means the request was accepted; it is not a completed transfer.
 
+`409 LIQUIDATION_PENDING` means a liquidation on the account is still being resolved. Refresh the account before you try again.
+
 ### Maximum withdrawals and small balances
 
 `isMax=true` is not an instruction to calculate an unspecified amount. Compute the explicit payout from the latest available balance, sign it and send it:

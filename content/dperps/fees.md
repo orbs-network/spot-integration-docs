@@ -19,7 +19,7 @@ A venue (a DEX, app, KOL or trading group) sets an additional trading fee in the
 
 ## Trading fees
 
-Trading fees follow fee tiers, and each tier's rate is the total a trader pays. Rates are integer basis points (`Bps`): `5` means 0.05%, and 10,000 means 100%. Read the rate for an account from the API rather than hardcoding it.
+Trading fees follow fee tiers, and each tier's rate is the total a trader pays. Rates are integer basis points (`Bps`): `10` means 0.10%, and 10,000 means 100%. Read the rate for an account from the API rather than hardcoding it.
 
 | Where | Fields |
 |---|---|
@@ -40,7 +40,7 @@ The fee is never sent with an order; it can appear on the order response and eac
       "side": "BUY",
       "quantity": "1000000",
       "price": "50000000000000000000000",
-      "fee": "250000",
+      "fee": "500000",
       "realizedPnl": "0",
       "isClose": false,
       "timestamp": 1790000000000
@@ -52,7 +52,7 @@ The fee is never sent with an order; it can appear on the order response and eac
 }
 ```
 
-Here `fee` `"250000"` is 0.25 collateral units.
+Here `fee` `"500000"` is 0.5 collateral units.
 
 ## Funding
 

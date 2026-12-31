@@ -62,13 +62,15 @@ Orders that break the filters are rejected with HTTP 400 `INVALID_REQUEST`, for 
 
 `GET /api/v1/risk-config` returns `symbols`, keyed by symbol, and optional `feeTiers`:
 
-```json title="GET /api/v1/risk-config"
+```json title="GET /api/v1/risk-config (abbreviated)"
 {
   "symbols": {
     "XRPUSDT": {
-      "defaultLeverage": 5,
-      "maxLeverage": 20,
-      "mmBrackets": []
+      "defaultLeverage": 20,
+      "maxLeverage": 100,
+      "mmBrackets": [
+        { "maxNotional": "40000000000", "mmrBps": 50, "cum": "0", "maxLeverage": 100 }
+      ]
     }
   },
   "feeTiers": [
@@ -77,7 +79,11 @@ Orders that break the filters are rejected with HTTP 400 `INVALID_REQUEST`, for 
 }
 ```
 
-The example omits bracket entries. Each maintenance bracket in `mmBrackets` can include `maxNotional`, `mmrBps`, `cum` and `maxLeverage`. Use the returned values, never the example numbers. The leverage an account can use right now comes from `GET /api/v1/leverage/allowed?symbol=SYMBOL`, which returns `symbol`, `allowedLeverage`, `symbolMaxLeverage`, `tierMaxLeverage`, `aggregateNotional`, `tierIndex` and `tierMaxNotional`.
+The example shows one symbol, its first maintenance bracket and the first fee tier. `maxNotional` and `cum` are `1e6` integer strings. Use the returned values, never the example numbers.
+
+The leverage allowed right now can be lower than `maxLeverage`, because it depends on every account's open positions in that symbol on your lane. It comes from `GET /api/v1/leverage/allowed?symbol=SYMBOL`, which returns `symbol`, `allowedLeverage`, `symbolMaxLeverage`, `tierMaxLeverage`, `aggregateNotional`, `tierIndex` and `tierMaxNotional`.
+
+A lane can also cap open interest and order size. Where it does, `risk-config` includes `riskCaps`, and [`GET /api/v1/risk-caps/usage`](/api/perps#get-api-v1-risk-caps-usage) shows how much room is left.
 
 ## Prices and funding per market
 

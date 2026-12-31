@@ -14,7 +14,7 @@ Every endpoint of the Perps API v1, with its parameters and an example. Start wi
 ## Requests
 
 - **Base URL (Global):** `https://perps-api.orbs.network`.
-- **Routing headers on every request:** `X-Partner-ID: global`, `X-Chain-ID: 42161` and `X-Partner-Chain-Key: global:42161`. New integrations use `global`. Existing ones send their confirmed routing ID. Headers that disagree return `400 INVALID_PARTNER_CHAIN_KEY`.
+- **Routing headers on every request:** `X-Partner-ID: global`, `X-Chain-ID: 42161` and `X-Partner-Chain-Key: global:42161`. New integrations use `global`. Existing ones send their confirmed routing ID. Headers that disagree return `400 INVALID_PARTNER_CHAIN_KEY`. Without them a request can succeed on another lane, so always send all three.
 - **JSON bodies:** add `Content-Type: application/json`, and stay within 64 KiB.
 - **Authorization:** there is no API key or bearer token. Writes carry a `signature` over the matching EIP-712 type, from the account wallet or its registered session key. See [Signing and session keys](/dperps/api/signing).
 - **Units:** quantities use `1e8`, money `1e6`, and signed and response prices `1e18`. Request prices are exact `priceDecimal` strings, or legacy `1e6` integers. Timestamps are Unix milliseconds. See [Numerical encoding](/dperps/api/connection#numerical-encoding).
@@ -91,18 +91,54 @@ curl --fail-with-body "$API_BASE_URL/api/v1/risk-config" \
 {
   "symbols": {
     "XRPUSDT": {
-      "defaultLeverage": 5,
-      "maxLeverage": 20,
-      "mmBrackets": []
+      "defaultLeverage": 20,
+      "maxLeverage": 100,
+      "mmBrackets": [
+        { "maxNotional": "40000000000", "mmrBps": 50, "cum": "0", "maxLeverage": 100 }
+      ]
     }
   },
   "feeTiers": [
-    { "tierLevel": 0, "totalFeeRateBps": 5 }
+    { "tierLevel": 0, "totalFeeRateBps": 10 }
   ]
 }
 ```
 
-Each `mmBrackets` entry can include `maxNotional`, `mmrBps`, `cum` and `maxLeverage`.
+Each `mmBrackets` entry can include `maxNotional`, `mmrBps`, `cum` and `maxLeverage`. `maxNotional` and `cum` are `1e6` integer strings. A tier's `totalFeeRateBps` is the total rate a trader pays. Use the returned values, not the example ones.
+
+A lane with risk caps also returns `riskCaps`: `maxTotalOpenNotional` for the whole lane, `defaultSymbolCaps`, and exceptions per symbol in `symbols`. An exception replaces the whole default entry.
+
+### GET /api/v1/risk-caps/usage
+
+How much of the lane's risk caps is in use. It takes no parameters: any query parameter returns `400 INVALID_REQUEST`.
+
+```bash title="Request"
+curl --fail-with-body "$API_BASE_URL/api/v1/risk-caps/usage" \
+  -H "X-Partner-ID: $PARTNER_ID" \
+  -H "X-Chain-ID: $CHAIN_ID" \
+  -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
+```
+
+```json title="Response (abbreviated)"
+{
+  "totalOpenNotional": "2200000000",
+  "maxTotalOpenNotional": "200000000000",
+  "totalRemaining": "197800000000",
+  "symbols": {
+    "BTCUSDT": {
+      "positionNotional": "2200000000",
+      "pendingOpenNotional": "0",
+      "openNotional": "2200000000",
+      "maxOpenNotional": "250000000000",
+      "maxOrderNotional": "100000000000",
+      "openRemaining": "247800000000"
+    }
+  },
+  "timestamp": 1800000000000
+}
+```
+
+Amounts are `1e6` integer strings. `openNotional` is open positions plus pending orders that add exposure. The remaining values are left out where no cap is set. The snapshot is about a second old and doesn't reserve capacity. `503 PRICE_UNAVAILABLE` means the service is waiting for fresh prices.
 
 ## Session key
 
@@ -239,6 +275,53 @@ curl --fail-with-body -X POST "$API_BASE_URL/api/v1/referrals/link" \
 
 `409 REFERRAL_LINK_EXISTS` means the wallet already has a link. After a 409 or a timeout, read the wallet's link again and compare the stored code before doing anything else. A code owner cannot link their own wallet to that code.
 
+### GET /api/v1/referrals/fees/{code}
+
+Trades, volume and fees credited to a DEX ID in a time window. Only trades made after a wallet was linked count.
+
+| Parameter | In | Description |
+|---|---|---|
+| `code` | path | DEX ID, trimmed and uppercase |
+| `partnerId` | query | Required. Must match the lane in the routing headers, or the call returns `400 REFERRAL_FEES_LANE_MISMATCH` |
+| `fromMs`, `toMs` | query | Required, Unix ms. The window includes `fromMs` and excludes `toMs` |
+
+```bash title="Request"
+curl --fail-with-body "$API_BASE_URL/api/v1/referrals/fees/EXAMPLE_DEX1?partnerId=$PARTNER_ID&fromMs=1799913600000&toMs=1800000000000" \
+  -H "X-Partner-ID: $PARTNER_ID" \
+  -H "X-Chain-ID: $CHAIN_ID" \
+  -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
+```
+
+```json title="Response"
+{
+  "valid": true,
+  "partnerId": "global",
+  "chainId": "42161",
+  "code": "EXAMPLE_DEX1",
+  "creatorAddress": "0x2222222222222222222222222222222222222222",
+  "fromMs": 1799913600000,
+  "toMs": 1800000000000,
+  "totals": {
+    "linkedUsers": 1,
+    "tradingUsers": 1,
+    "tradeCount": 2,
+    "fees": "1000000",
+    "volume": "1000000000"
+  },
+  "users": [
+    {
+      "userAddress": "0x1111111111111111111111111111111111111111",
+      "linkedAt": 1799900000000,
+      "tradeCount": 2,
+      "fees": "1000000",
+      "volume": "1000000000"
+    }
+  ]
+}
+```
+
+`fees` and `volume` are `1e6` integer strings. An unregistered code also returns HTTP 200, with `valid: false` and zero totals. IDs created in the Launch Portal also return `subpartnerFee`, your accrued share of those fees. It isn't proof of a payout.
+
 ## Market data
 
 ### GET /api/v1/prices
@@ -292,7 +375,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/market-data" \
 
 ### GET /api/v1/market-data/klines
 
-Optional candle data, if your deployment supports it. Symbols: alphanumeric ending in `USDT`; can return `503`.
+Optional candle data, if your deployment supports it. Symbols: A to Z and 0 to 9, ending in `USDT`. A few listed markets have other characters in their name and return `400 INVALID_SYMBOL` here. An unknown symbol returns `502`, and the endpoint can return `503`.
 
 | Parameter | In | Description |
 |---|---|---|
@@ -308,11 +391,11 @@ curl --fail-with-body "$API_BASE_URL/api/v1/market-data/klines?symbol=XRPUSDT&in
   -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
 ```
 
-Response: `symbol`, `interval`, `klines`; each candle has `openTime`, `open`, `high`, `low`, `close`, `volume`, `closeTime` (decimal strings).
+Response: `symbol`, `interval`, `klines`; each candle has `open`, `high`, `low`, `close` and `volume` as decimal strings, and `openTime` and `closeTime` as Unix ms numbers.
 
 ### GET /api/v1/market-data/depth
 
-Optional order book depth snapshot, if your deployment supports it. Symbol rule and `503` as for klines.
+Optional order book depth snapshot, if your deployment supports it. The symbol rule and errors are the same as for klines.
 
 | Parameter | In | Description |
 |---|---|---|
@@ -332,7 +415,7 @@ Response: `lastUpdateId`, optional millisecond fields `E` and `T`, and `bids` an
 
 ### GET /api/v1/leverage/allowed
 
-Currently allowed leverage for the account and symbol: a cap, not reserved capacity.
+The highest leverage the lane allows for a symbol right now. It depends on every account's open positions in that symbol on the lane, so it can change without any action from you. It is a cap, not reserved capacity.
 
 | Parameter | In | Description |
 |---|---|---|
@@ -345,7 +428,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/leverage/allowed?symbol=XRPUSDT" \
   -H "X-Partner-Chain-Key: $PARTNER_CHAIN_KEY"
 ```
 
-Response fields: `symbol`, `allowedLeverage`, `symbolMaxLeverage`, `tierMaxLeverage` (integers), `aggregateNotional`, `tierMaxNotional` (`1e6` integer strings), `tierIndex`.
+Response fields: `symbol`, `allowedLeverage`, `symbolMaxLeverage`, `tierMaxLeverage` (integers), `aggregateNotional`, `tierMaxNotional` (`1e6` integer strings), `tierIndex`. A symbol that isn't on your lane returns `400 UNSUPPORTED_SYMBOL`.
 
 ### POST /api/v1/leverage
 
@@ -500,7 +583,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS" \
 }
 ```
 
-Field meanings are on the [Account and history](/dperps/api/account#current-account) page.
+Field meanings are on the [Account and history](/dperps/api/account#current-account) page. If a mark price it needs is missing, the read still returns HTTP 200 and adds `priceUnavailable`: see [Missing prices](/dperps/api/account#missing-prices).
 
 ### GET /api/v1/user/{address}/portfolio
 
@@ -539,7 +622,7 @@ Executed fills, newest first.
 | Parameter | In | Description |
 |---|---|---|
 | `limit` | query | 1 to 100, default 20 (invalid values fall back to 20) |
-| `offset` | query | Default 0, maximum 10,000 |
+| `offset` | query | Default 0, maximum 10,000. Anything else returns `400 INVALID_PAGINATION` |
 
 ```bash title="Request"
 curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/trades?limit=20&offset=0" \
@@ -557,7 +640,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/trades?limit=2
       "side": "BUY",
       "quantity": "1000000",
       "price": "50000000000000000000000",
-      "fee": "250000",
+      "fee": "500000",
       "realizedPnl": "0",
       "isClose": false,
       "timestamp": 1790000000000
@@ -568,6 +651,8 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/trades?limit=2
   "offset": 0
 }
 ```
+
+`fee` and `realizedPnl` are left out when they weren't recorded. A missing value is unknown, not zero.
 
 ### GET /api/v1/user/{address}/funding
 
@@ -635,7 +720,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/transactions?l
 }
 ```
 
-`withdrawal.status`: `REQUEST_REJECTED`, `REQUEST_ACCEPTED`, `RELEASE_FAILED`, `RELEASE_ACCEPTED`, `ROLLUP_CONFIRMED`, `FEE_ONLY`, `LINK_UNAVAILABLE`.
+`withdrawal.status`: `REQUEST_REJECTED`, `REQUEST_ACCEPTED`, `RELEASE_FAILED`, `RELEASE_ACCEPTED`, `ROLLUP_CONFIRMED`, `FEE_ONLY`, `LINK_UNAVAILABLE`. The object can also include [`payout`](/dperps/api/account#payout-on-the-deposit-contract), the state of the payment on the deposit contract.
 
 ### GET /api/v1/user/{address}/request/{requestId}
 
@@ -669,7 +754,7 @@ curl --fail-with-body "$API_BASE_URL/api/v1/user/$ACCOUNT_ADDRESS/request/partne
 }
 ```
 
-`latestEvent`: `ORDER_PLACED`, `TRADE_FILLED`, `ORDER_CANCELLED`, `ORDER_REPLACED`. A missing record returns JSON `404` `{"error":"request not found","requestId":"YOUR_REQUEST_ID"}`.
+`latestEvent`: `ORDER_PLACED`, `TRADE_FILLED`, `ORDER_CANCELLED`, `ORDER_REPLACED`. For a withdrawal, the record can include the same `withdrawal` object as in transactions. A missing record returns JSON `404` `{"error":"request not found","requestId":"YOUR_REQUEST_ID"}`.
 
 ## Withdrawals
 

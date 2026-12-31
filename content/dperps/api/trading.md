@@ -277,6 +277,8 @@ Field meanings:
 
 `GET /api/v1/leverage/allowed?symbol=<SYMBOL>` returns `symbol`, `allowedLeverage`, `symbolMaxLeverage`, `tierMaxLeverage`, `aggregateNotional`, `tierIndex`, and `tierMaxNotional`. Leverage values are integers; notional fields are integer strings in collateral units with scale `1e6`. The allowed value is a current cap, not reserved capacity.
 
+`aggregateNotional` covers every account's open positions in that symbol on your lane, so the cap can change without any action from you. A lane can also cap open interest and order size: [`/api/v1/risk-caps/usage`](/api/perps#get-api-v1-risk-caps-usage) shows how much room is left.
+
 A symbol that is not configured on your partner lane gets `400 UNSUPPORTED_SYMBOL`. That answer does not change on retry: ask only for symbols listed by `GET /api/v1/markets`, and do not retry it.
 
 `POST /api/v1/leverage` changes the account's preference for one symbol:

@@ -24,15 +24,15 @@ Know these four things before you connect a wallet:
 
 - **The wallet you connect owns the exchange.** It holds the [DEX ID](/dperps/api/dex-id), the code that credits traders to you, and receives the earnings. It can launch only one Perps DEX, so a second exchange needs a second wallet.
 - **Your additional trading fee is fixed** for that wallet after activation, and the portal doesn't support temporary discounts.
-- **The operator's name and contact are public.** Anyone who has your wallet address can see them, and Orbs keeps past contact details after you update them. Use a public email or Telegram username.
+- **The operator's name is public.** The portal calls it the builder name, and the ready-made interface shows it in the site footer. The contact is for the Orbs team only. Orbs keeps past contact details after you update them.
 - **The operator is responsible for the exchange.** The terms you accept in the portal make the named operator liable for running it, for its users and for legal compliance.
 
-You can change the DEX name, the operator's name, the contact and the website address later in the portal. The DEX ID stays the same when the name changes.
+You can change the DEX name, the contact and the website address later in the portal. The DEX ID stays the same when the name changes.
 
 ## What you need
 
 - **An EVM wallet** that has no Perps DEX and no referral code yet, holding USDC for the deposit and the network's native token for gas.
-- **The operator's name and a public contact.**
+- **The operator's name**, a person or a registered business, and an email or Telegram contact.
 - **For the ready-made interface**: an AI coding agent and a hosting account. The site needs an HTTPS address before trading can be activated.
 - **For the API route**: a backend signing service, and a funding wallet that holds the collateral token and native gas on your network.
 
@@ -53,7 +53,7 @@ You can change the DEX name, the operator's name, the contact and the website ad
 | Network | One per venue. New venues run on Arbitrum One; the portal lists other networks but doesn't accept them yet. |
 | Earnings | An additional trading fee on top of the platform's base fee. It is paid to the wallet you set the platform up with. |
 | Markets | New venues share one market list. A symbol is tradable only when it has execution filters. See [Markets](/dperps/markets). |
-| Leverage | Each symbol has a `maxLeverage` in `/api/v1/risk-config`. Venue limits are agreed with the Orbs team. |
+| Leverage | Set per symbol for the whole lane, as `maxLeverage` in `/api/v1/risk-config`. |
 
 ## Launch with no code
 
@@ -67,7 +67,7 @@ In the [Orbs Launch Portal](https://launch.orbs.network/), choose **Launch Perps
 :::step
 ### Name your DEX
 
-Enter the DEX name, the name of whoever operates it, and a public contact.
+Enter the DEX name, the name of whoever operates it, and a contact for the Orbs team.
 :::
 
 :::step
