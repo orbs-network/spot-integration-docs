@@ -21,6 +21,9 @@ import type { ReferenceFile } from "@/lib/reference-examples";
 
 type CodeViewerFile = Omit<ReferenceFile, "language"> & { language: string };
 
+/** Shown above code without a title, where the language name says little. */
+const LANGUAGE_TITLES: Readonly<Record<string, string>> = { bash: "Terminal", sh: "Terminal" };
+
 const LANGUAGE_ALIASES: Readonly<Record<string, Language>> = {
   js: "javascript",
   sh: "bash",
@@ -251,7 +254,7 @@ export function CodeBlock({
   return (
     <div className="code-block" ref={containerRef}>
       <div className="code-toolbar">
-        <span className="code-language code-title" title={name}>{name ?? language}</span>
+        <span className="code-language code-title" title={name}>{name ?? LANGUAGE_TITLES[language] ?? language}</span>
         <span className="code-actions">
           <DownloadExampleButton files={[{ name: name ?? "example", code, language }]} />
           {fullscreenStatus === "failed" ? (

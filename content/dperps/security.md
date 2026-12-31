@@ -4,7 +4,7 @@ description: "Who can trade, who can withdraw, and what the trading engine check
 section: dperps
 group: How it works
 order: 7
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Security model
@@ -17,9 +17,9 @@ dPERPS separates what can trade from what can move money. Trading runs in a TEE 
 
 The dPERPS engine runs inside a Trusted Execution Environment (TEE), the authority for all state transitions. Every trade, position update and liquidation runs there, and remote attestation shows the logic is untampered.
 
-- **Prices**: a signed mark price feed inside the TEE drives risk, funding and liquidation. Prices are signed with EIP-712 and verified on every operation.
-- **State**: positions, balances, pending orders and configuration live in one Merkle tree. State roots are committed onchain through a rollup contract.
-- **Checks twice**: the backend checks market filters, and the TEE enforces them independently, so a request that skips the backend is still rejected.
+- **Prices:** a signed mark price feed inside the TEE drives risk, funding and liquidation. Prices are signed with EIP-712 and verified on every operation.
+- **State:** positions, balances, pending orders and configuration live in one Merkle tree. State roots are committed onchain through a rollup contract.
+- **Checks twice:** the backend checks market filters, and the TEE enforces them independently, so a request that skips the backend is still rejected.
 
 ## Who signs what
 
@@ -59,9 +59,9 @@ The hash is SHA-256 of the UTF-8 string, not keccak256, so a signature for one l
 
 A withdrawal is a REST request signed by the account wallet over the `Withdrawal` type, with `recipient` equal to the account. There is no arbitrary recipient field and no separate partner release call.
 
-- **Cooldown**: each pending withdrawal has an `availableAt` (Unix ms) when it becomes eligible for release, not a promised payout time.
-- **Lifecycle**: `withdrawal.status` moves through `REQUEST_ACCEPTED`, `RELEASE_ACCEPTED` and `ROLLUP_CONFIRMED`; `RELEASE_FAILED` marks a failed release attempt.
-- **Proof of payout**: leaving `pendingWithdrawals` alone does not prove receipt. Check the release confirmation and the token transfer to the wallet.
+- **Cooldown:** each pending withdrawal has an `availableAt` (Unix ms) when it becomes eligible for release, not a promised payout time.
+- **Lifecycle:** `withdrawal.status` moves through `REQUEST_ACCEPTED`, `RELEASE_ACCEPTED` and `ROLLUP_CONFIRMED`; `RELEASE_FAILED` marks a failed release attempt.
+- **Proof of payout:** leaving `pendingWithdrawals` alone does not prove receipt. Check the release confirmation and the token transfer to the wallet.
 
 Steps and fields: [Deposits and withdrawals](/dperps/api/deposits-withdrawals).
 

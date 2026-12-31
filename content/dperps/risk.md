@@ -4,7 +4,7 @@ description: "The beta notice for dPERPS, and the main ways a trader can lose mo
 section: dperps
 group: How it works
 order: 8
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Risk notice
@@ -41,9 +41,9 @@ Each position has a maintenance margin requirement. A breach triggers automatic 
 
 ## Funding, orders and withdrawals
 
-- **Funding**: open positions pay or receive funding on a schedule. It can be a cost even when price does not move.
-- **Stop loss is not a guaranteed price**: a triggered limit exit can remain unfilled, and prices can move between placing an order and its execution.
-- **Withdrawals take time**: each withdrawal has a cooldown before it becomes eligible for release, and there is no fixed completion time guarantee.
+- **Funding:** open positions pay or receive funding on a schedule. It can be a cost even when price does not move.
+- **Stop loss is not a guaranteed price:** a triggered limit exit can remain unfilled, and prices can move between placing an order and its execution.
+- **Withdrawals take time:** each withdrawal has a cooldown before it becomes eligible for release, and there is no fixed completion time guarantee.
 
 :::callout{type="info"}
 Venues should make this notice easy for traders to find. See [Builder terms](/dperps/terms).

@@ -4,7 +4,7 @@ description: "What a venue on dPERPS must keep in place, and the terms to agree 
 section: dperps
 group: How it works
 order: 9
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Builder terms and guidelines
@@ -20,7 +20,7 @@ dPERPS is beta software under active development: it may contain bugs, have down
 ## Stay on your lane
 
 - **Keep the lane together.** Partner ID, chain ID, partner chain key, verifying contract and deposit contract go together. Signatures, deposits and state are scoped to that lane; never mix them with those of another partner or chain.
-- **Send the routing headers on every REST request**: `X-Partner-ID`, `X-Chain-ID` and `X-Partner-Chain-Key`.
+- **Send the routing headers on every REST request:** `X-Partner-ID`, `X-Chain-ID` and `X-Partner-Chain-Key`.
 - **Stop on config errors.** Resolve configuration endpoint errors; never substitute a different lane.
 - **Link wallets only with consent.** A [DEX ID link](/dperps/api/dex-id) is permanent. Tell the wallet owner so before asking for the signature, and leave an existing link to another code in place.
 - **Use only documented fields.** Do not add undocumented request fields; tolerate extra response fields.

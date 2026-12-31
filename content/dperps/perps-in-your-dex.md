@@ -4,7 +4,7 @@ description: "Add perps next to spot, as a separate branded site or inside your 
 section: dperps
 group: dPERPS
 order: 3
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # How do I add perps to an existing DEX?
@@ -29,10 +29,10 @@ QuickSwap, a long standing Orbs integration partner, adopted Orbs as its perps p
 ## What your traders get
 
 - **Perps under your DEX's brand**, with TradingView charts.
-- **Order types**: market and limit orders, stop loss, take profit and brackets.
-- **Markets**: crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
-- **Wallet controlled withdrawals**: session keys can trade but cannot withdraw; each withdrawal needs the trader's wallet signature.
-- **Execution in a TEE**: every trade, position update and liquidation runs in a Trusted Execution Environment. See [Security](/dperps/security).
+- **Order types:** market and limit orders, stop loss, take profit and brackets.
+- **Markets:** crypto perpetuals and tokenized equity markets. See [Markets](/dperps/markets).
+- **Wallet controlled withdrawals:** session keys can trade but cannot withdraw; each withdrawal needs the trader's wallet signature.
+- **Execution in a TEE:** every trade, position update and liquidation runs in a Trusted Execution Environment. See [Security](/dperps/security).
 
 ## Supported chains
 
