@@ -4,7 +4,7 @@ description: "Package a service as a Docker image that the Orbs validators keep 
 section: network
 group: Execution services
 order: 70
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Orbs VM
@@ -39,7 +39,7 @@ The image needs:
 This example builds a Node.js service:
 
 ```docker title="Dockerfile"
-FROM node:16-alpine
+FROM node:24-alpine
 
 # standard working directory
 WORKDIR /opt/orbs
@@ -64,7 +64,7 @@ COPY --chmod=755 ./entrypoint.sh /opt/orbs/service
 npm start
 ```
 
-Node.js 16 no longer gets security updates, so use a current version for a new service.
+Give each image a full version tag, such as `v1.0.0`, so that you can tell which version a validator runs.
 
 ## Add a health check
 

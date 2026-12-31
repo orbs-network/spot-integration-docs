@@ -4,7 +4,7 @@ description: "A decentralized network of validators that adds execution on top o
 section: network
 group: Orbs network
 order: 10
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # How Orbs L3 works
@@ -16,7 +16,7 @@ Apps keep their liquidity and contracts where they are. Orbs adds execution on t
 ## A decentralized network
 
 - **Independent validators.** Dozens of independent validators have run Orbs mainnet since early 2019. Anyone can register as one. Elected validators are called Guardians.
-- **Proof of Stake in EVM contracts.** Validators stake ORBS in smart contracts on Ethereum and Polygon, and holders can delegate their stake to them. The contracts elect a committee from that stake. Over 1 billion ORBS is staked across both chains.
+- **Proof of Stake in EVM contracts.** Validators stake ORBS in smart contracts on Ethereum and Polygon, and holders can delegate their stake to them. The contracts elect a committee from that stake. Over 1.1 billion ORBS is staked across both chains.
 - **Elections anyone can check.** The election runs in smart contracts on Ethereum, not inside Orbs itself, so it relies on Ethereum's security and can be [audited from outside](https://www.orbs.com/pos-external-oversight/).
 
 The [network status page](https://status.orbs.network) shows the current Guardians, stake and node health. See [Staking and Guardians](/network/staking) for how staking works.

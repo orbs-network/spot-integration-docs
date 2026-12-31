@@ -4,12 +4,12 @@ description: "How staked ORBS holders vote, what the DAO controls and how to che
 section: network
 group: Orbs network
 order: 40
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Orbs DAO
 
-The Orbs DAO is made up of everyone who stakes ORBS. It votes on Snapshot, and one onchain multisig wallet carries out the decisions. It was set up by proposal [OIP-9](https://github.com/orbs-network/OIPs/issues/10).
+The Orbs DAO is made up of everyone who stakes ORBS. It votes on Snapshot, and one onchain multisig wallet carries out the decisions. It was set up by proposal [OIP-9](https://github.com/orbs-network/OIPs/issues/10), which passed on 6 August 2026.
 
 ## How governance works
 
@@ -19,7 +19,7 @@ The Orbs DAO is made up of everyone who stakes ORBS. It votes on Snapshot, and o
 
 **Voting power** is the ORBS you have staked at the proposal's snapshot block. Later changes to your stake don't count for that vote. Guardians vote with all their delegated stake by default, and any delegator can vote for themselves instead. Votes are signed messages, so they cost no gas.
 
-**Proposals** start in the community channels and become a draft Orbs Improvement Proposal (OIP) on GitHub. Once a draft is marked Final, it goes to a vote. By default a vote runs for 7 days and needs 100 million staked ORBS to take part. Abstentions count towards that quorum, and you can change your vote until it closes. A proposal can set its own timing and quorum.
+**Proposals** start in the community channels and become a draft Orbs Improvement Proposal (OIP) on GitHub. Once a draft is marked Final, it goes to a vote. By default a vote runs for 7 days and needs 100 million staked ORBS to take part. Abstentions count towards that quorum, and you can change your vote until it closes. A proposal can set its own timing and quorum: OIP-11 ran for 4 days with no quorum.
 
 ## What the DAO controls
 
@@ -29,6 +29,15 @@ The Orbs DAO is made up of everyone who stakes ORBS. It votes on Snapshot, and o
 4. **New protocols** and product modules that use the Orbs network.
 
 The contracts enforce the first two. The last two rest on a commitment that no such change happens without an approved vote, and the aim is to enforce them onchain over time. Adding another area also needs a vote.
+
+## What the DAO has decided
+
+| Proposal | Decision | Result |
+| --- | --- | --- |
+| [OIP-10](https://github.com/orbs-network/OIPs/issues/11) | Burn 507,540,603 ORBS from the Long-Term Reserves Pool, in weekly batches | Passed on 18 November 2026. The [burn tracker](https://www.orbs.com/oip10-burn/) lists each burn. |
+| [OIP-11](https://github.com/orbs-network/OIPs/issues/12) | Certify LFG Orbs as a Guardian | Passed on 4 December 2026 and [carried out onchain](https://etherscan.io/tx/0xe1013bbc4b4f8151720b20809afaa975bd61c9eb77fc86c01ce2da22a7819855) on 7 December |
+
+Earlier votes are in the [Snapshot space](https://snapshot.box/#/s:orbs-network.eth).
 
 ## The DAO multisig
 

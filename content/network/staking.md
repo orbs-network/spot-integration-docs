@@ -4,7 +4,7 @@ description: "Who runs the network, how to stake ORBS, how rewards are split and
 section: network
 group: Orbs network
 order: 30
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Staking and Guardians
@@ -17,7 +17,7 @@ This page is about securing the network. It isn't about [who executes dSPOT orde
 
 Guardians are the validators. They run the Orbs nodes and represent the community.
 
-- **Run a node.** Keep it online, monitor it, check its services daily, and keep between 0.5 and 1 ETH in the node's signing address.
+- **Run a node.** Keep it online, monitor it, check its services daily, and keep between 0.5 and 1 ETH in the node's signing address in normal operation.
 - **Serve delegators.** Accept delegated stake, set the delegators' share of rewards and keep them informed.
 - **Stake their own ORBS.** A Guardian's own stake must be at least 3% of its total delegated stake. Below that, only part of the delegated stake counts, up to about 33 times the Guardian's own stake.
 - **Get certified (optional).** Certified Guardians on the committee receive a yearly bootstrap payment of 3,000 DAI. The [Orbs DAO](/network/dao) manages certification.
@@ -64,7 +64,7 @@ The DAO can change the reward rate, and each Guardian sets its own split. Check 
 ## Become a Guardian
 
 1. **Set up a node** on your own hardware or on AWS, following the [Orbs PoS guide](https://orbs-doc.gitbook.io/pos/orbs-pos-universe/becoming-the-guardian).
-2. **Fund the node address** with 0.1 ETH on Ethereum, and 1 POL on Polygon if you also register there.
+2. **Fund the node address** with at least 0.1 ETH on Ethereum to start, and 1 POL on Polygon if you also register there.
 3. **Register** in the [Guardians Portal](https://guardians.orbs.network/) with your Guardian wallet, node address, public IP address and website. Certification requires registering on Ethereum.
 4. **Stake** ORBS from the Guardian wallet in Tetra, and set the delegators' share.
 5. **Check** that your Guardian is listed and green on the [network status page](https://status.orbs.network/). Syncing can take several hours.

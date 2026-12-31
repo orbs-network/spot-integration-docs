@@ -4,7 +4,7 @@ description: "Orbs papers, the protocol specification, and the token and staking
 section: network
 group: Orbs network
 order: 50
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # White papers
@@ -15,7 +15,8 @@ The main Orbs papers and the public repositories behind the network.
 
 - **[Orbs Position Paper](https://www.orbs.com/white-papers/orbs-position-paper)** (April 2018): the original white paper, with the long-term vision and core architecture.
 - **[Orbs Technology Overview](https://www.orbs.com/white-papers/orbs-technology-overview-2)** (May 2019): the main parts of the Orbs platform.
-- **[Helix Consensus Paper](https://www.orbs.com/white-papers/helix-consensus-whitepaper)**: a consensus algorithm by the Orbs team and academics from the Technion, Israel Institute of Technology.
+- **[Helix Consensus Paper](https://www.orbs.com/white-papers/helix-consensus-whitepaper)** (April 2018): a consensus algorithm by the Orbs team and academics from the Technion, Israel Institute of Technology.
+- **[Orbs PoS V3: Multi-chain Staking](https://www.orbs.com/white-papers/Orbs-PoS-V3-Multi-chain-Staking/)** (March 2022): the current staking model, which added Polygon next to Ethereum.
 - **[TON Vote white paper](https://www.orbs.com/white-papers/ton-vote/)**: the design of TON Vote, now in the [archive](/network/archive).
 
 The full list is on [orbs.com](https://www.orbs.com/white-papers/).
