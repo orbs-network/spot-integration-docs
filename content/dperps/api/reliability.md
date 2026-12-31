@@ -101,14 +101,25 @@ Standard JSON error shape:
 | `404` from request lookup | No recorded request found at this read. Follow the uncertain-outcome procedure above. |
 | `400 INVALID_PAGINATION` | Correct the offset. Do not retry the same unsupported page. |
 | `400 UNSUPPORTED_SYMBOL` | The symbol is not configured on your partner lane (for example a Binance symbol absent from `GET /api/v1/markets`). Do not retry; use only listed symbols. |
+| `400 RISK_CAP_EXCEEDED`, `MAX_OPEN_INTEREST`, `EXCEEDS_MAX_LEVERAGE` | The order is over a lane cap, the market's largest margin bracket or the allowed leverage. Read [`/api/v1/risk-caps/usage`](/api/perps#get-api-v1-risk-caps-usage) and [`/api/v1/leverage/allowed`](/api/perps#get-api-v1-leverage-allowed), then lower the size or leverage. |
+| `400 TEE_ERROR` on an order | The engine rejected the order, or the order never reached it. See [Request IDs and retries](#request-ids-and-retries). |
 | `409 DUPLICATE_ORDER` | Reconcile the existing intent; do not blindly replace the request ID. |
 | `409 REFERRAL_LINK_EXISTS` | The wallet already has a DEX ID link. Read it and compare the code; never try to replace it. |
 | `409 REQUEST_IN_PROGRESS` | The first order with this `requestId` is still executing, awaiting reconciliation, being placed, or its outcome is not yet known. Poll the request lookup, positions and open orders, and retry only with the same `requestId` (re-signed); do not create a new intent or a new `requestId` while the outcome is unknown. For a resting order whose outcome is unknown it stays until reconciled; contact support if it persists. |
 | `503 ORDER_OUTCOME_UNKNOWN` | The TEE's answer for this resting order was lost; it may have been placed. Reconcile as for `REQUEST_IN_PROGRESS` and retry only with the same `requestId`. |
 | `409 REQUEST_ALREADY_FAILED` | The first order with this `requestId` definitely failed: finished without a committed fill (market) or explicitly rejected by the TEE (resting). Check the position and open orders, then a corrected order may use a new `requestId` and signature. |
 | `409 REQUEST_ID_REUSED` | This `requestId` already belongs to a different order. Use a unique `requestId` for every order. |
+| `409 MARKET_HALTED`, `SYMBOL_ADJUSTMENT_IN_PROGRESS` | New orders, including closes, can be refused for now. Refresh market and account state before you act again. |
+| `409 SYMBOL_ADJUSTMENT_CLOSE_ONLY`, `OFFLOT_CLOSE_ONLY` | Opening exposure is restricted. Which reductions are allowed depends on the adjustment and the position. |
+| `409 RESTING_CANCEL_NOT_SUPPORTED` | The order can't be cancelled now. Keep tracking it and its fills before you replace it. |
+| `409 LIQUIDATION_PENDING` | A liquidation is still being resolved. Refresh the account before you try to withdraw again. |
+| `409 RECONCILIATION_HELD` | The account is on hold while its records are reconciled. Wait for the hold to clear. |
+| `503 RECONCILIATION_FUNDING_PENDING`, `RECONCILIATION_WALLET_PENDING`, `RECONCILIATION_UNVERIFIED` | Respect `Retry-After` and reconcile your outstanding writes. |
+| `503 PARTNER_CHAIN_NOT_READY` | The lane exists but isn't running yet. Back off and keep the same lane. |
+| `503 PRICE_UNAVAILABLE` | Wait for fresh prices before you rely on leverage, valuation or usage reads. |
 | `413` or body-size validation error | Keep public API JSON bodies at or below 64 KiB and within their endpoint's schema. Do not send a batch as one order. |
 | `429 RATE_LIMITED` | Respect `Retry-After` if present, reduce concurrency and apply backoff. |
+| `429 USER_ORDER_QUEUE_FULL` | Too many orders for one account at once. Send them one at a time, and respect `Retry-After`. |
 | `502`, `503`, other `5xx`, or network timeout | Back off on reads. Mutations require outcome reconciliation before retry. |
 
 Codes are representative, not an exhaustive fixed enum. Preserve unknown codes and messages in your logs. HTTP success at order submission means the response should be inspected; pending orders and protective triggers may execute later.

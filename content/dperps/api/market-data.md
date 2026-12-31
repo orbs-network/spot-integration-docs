@@ -261,3 +261,5 @@ Candle responses contain `symbol`, `interval`, `klines`; each candle contains `o
 These optional endpoints currently accept alphanumeric symbols ending in `USDT`. They can return `503` when unavailable. Display depth is not a reservation or guarantee of the price/size at which your order will execute.
 
 Depth responses contain `lastUpdateId`, optional millisecond fields `E` and `T`, and `bids`/`asks` arrays. Each level is `[price, quantity]` with human-readable decimal strings. This snapshot is not an account order list.
+
+`openTime` and `closeTime` are Unix millisecond numbers. A few listed markets have characters outside A to Z and 0 to 9 in their name, and both endpoints return `400 INVALID_SYMBOL` for them. An unknown symbol returns `502`.

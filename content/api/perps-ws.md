@@ -14,11 +14,11 @@ One WebSocket carries public market data and private account events. This page l
 ## Connection
 
 - **URL (Global):** `wss://perps-api.orbs.network/ws`.
-- **Origin:** every connection, backends included, must send the exact `Origin` allowlisted at onboarding in the handshake. Missing or unapproved origins are rejected.
+- **Origin:** every connection, backends included, must send the exact `Origin` allowlisted at onboarding in the handshake. A missing or unapproved origin gets HTTP 403.
 - **Messages:** text JSON. The only application commands are `SUBSCRIBE` and `UNSUBSCRIBE`. Keepalive uses protocol ping and pong frames; there is no JSON `PING`.
 - **Context:** the payload's `partnerChainKey` selects the lane, not REST headers. Its value is `PARTNER_ID:CHAIN_ID`: new integrations send `global:42161` on Arbitrum One, and existing ones their confirmed routing ID. Use one connection per account or partner chain context.
 
-```http title="Handshake header"
+```http title="Handshake header (example, use your allowlisted origin)"
 Origin: https://perps.orbs.network
 ```
 
@@ -73,6 +73,10 @@ Success is `SUBSCRIBED` with the accepted `channels` and `user`. `user` is the a
 
 `market_data` values are decimal strings (`symbol`, `price`, `markPrice`, `priceChangePercent`, `high24h`, `low24h`, `volume24h`, `fundingRate`, `nextFundingTime`, `updatedAt`; any but `symbol` and `updatedAt` may be absent). Account events use quantities at `1e8`, prices at `1e18`, and fees, PnL, funding and collateral at `1e6`. Filter `liquidations` by `partnerChainKey` and `data.user` (case insensitive).
 
+- **`ORDER_UPDATE`:** `quantity` is the size originally ordered, not what remains. `status` is `NEW`, `PENDING_ACTIVATION`, `PARTIALLY_FILLED`, `FILLED`, `CANCELED` or `REJECTED`.
+- **`POSITION_UPDATE`:** a closed position arrives with `quantity` and `entryPrice` set to `"0"`.
+- **`FILL`:** `fillId` is the `id` of the same trade in [`/trades`](/api/perps#get-api-v1-user-address-trades), so count it once. `orderId` is `"0"` when no user order caused the fill, such as a liquidation.
+
 ```json title="MARKET_DATA_UPDATE"
 {
   "type": "MARKET_DATA_UPDATE",
@@ -103,7 +107,7 @@ Success is `SUBSCRIBED` with the accepted `channels` and `user`. `user` is the a
     "side": "BUY",
     "quantity": "500000000",
     "price": "2000000000000000000",
-    "fee": "5000",
+    "fee": "10000",
     "realizedPnl": "0",
     "timestamp": 1800000000000
   }

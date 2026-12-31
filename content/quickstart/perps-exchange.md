@@ -14,7 +14,7 @@ Connect a backend to the Orbs dPERPS Perps API on the Global lane: verify config
 The dPERPS Perps API lets a partner backend run a trading account through REST, WebSocket updates and onchain collateral deposits, with no SDK (examples use `viem` and `fetch`). The engine runs in a TEE and the API is beta software. New integrations use the partner ID `global` on Arbitrum One. A partner ID plus a chain is called a lane, and this one is the Global lane (`global:42161`).
 
 :::callout{type="warning"}
-The Global lane uses real USDC on Arbitrum One. Confirm funding instructions with the Orbs team before your first deposit, and use test sized amounts.
+The Global lane uses real USDC on Arbitrum One. There is no public test environment. Confirm funding instructions with the Orbs team before your first deposit, and use test sized amounts.
 :::
 
 ## What you need
@@ -229,7 +229,18 @@ async function sendOrder(session, { requestId, quantity, priceDecimal, ...fields
 :::step
 ### Confirm the result
 
-An HTTP success is not a fill. Read `status` in the response (`NEW`, `PARTIALLY_FILLED`, `FILLED` and others), then check `pendingOrders` and `positions` in `GET /api/v1/user/{address}` and fills in `/trades`. Cancel the test order when you are done.
+An HTTP success is not a fill. Read `status` in the response (`NEW`, `PARTIALLY_FILLED`, `FILLED` and others), then check `pendingOrders` and `positions` in `GET /api/v1/user/{address}` and fills in `/trades`. Cancel the test order when you are done, with the `orderId` from the response:
+
+```js title="cancel-order.js"
+async function cancelOrder(session, orderId) {
+  const timestamp = Date.now();
+  const signature = await sign(session, 'Cancel', {
+    user, orderId: BigInt(orderId), timestamp: BigInt(timestamp),
+  });
+  return api(`/api/v1/order/${encodeURIComponent(orderId)}`, 'DELETE',
+    { requestId: randomUUID(), timestamp, signature });
+}
+```
 
 After a timeout, `409 REQUEST_IN_PROGRESS` or `503 ORDER_OUTCOME_UNKNOWN`, the order may exist. Read `GET /api/v1/user/{address}/request/{requestId}` and the open orders. If they don't settle it, call `sendOrder` again with the same saved intent: under the same `requestId` the API compares the order itself and ignores the new timestamp and signature, so it cannot place a second one. Create a new intent only after `409 REQUEST_ALREADY_FAILED`. If the outcome stays unknown, stop and send the `requestId` to the Orbs team. The full rules are in [Reliability](/dperps/api/reliability#request-ids-and-retries).
 :::

@@ -40,6 +40,8 @@ On Arbitrum One, use REST `https://perps-api.orbs.network`, WebSocket `wss://per
 
 :::callout{type="warning"}
 This deployment uses real USDC on Arbitrum One; confirm funding instructions before the first deposit.
+
+There is no public test environment, so test with the smallest amount the market allows.
 :::
 
 This guide explains how to integrate without the Perpetual Hub UI or a Perpetual Hub SDK. Use HTTPS for account and trading requests, WebSocket for live updates, and your chain's JSON-RPC interface for collateral deposits.
@@ -159,6 +161,10 @@ All paths below are relative to your assigned HTTPS base URL. Send your confirme
 | GET | `/api/v1/user/{address}/transactions` | Deposits and withdrawal requests, including withdrawal progress |
 | GET | `/api/v1/user/{address}/request/{requestId}` | Recorded submission outcome and available execution evidence |
 | POST | `/api/v1/withdraw` | Request a collateral withdrawal |
+| GET | `/api/v1/referrals/fees/{code}` | Trades, volume and fees credited to a DEX ID |
+| GET | `/api/v1/risk-caps/usage` | Open exposure on the lane compared with its caps |
+| GET | `/api/v1/market-data/klines` | Candles, where the deployment supports them |
+| GET | `/api/v1/market-data/depth` | Order book snapshot, where the deployment supports it |
 
 WebSocket uses the separately supplied URL. Deposits use the collateral and deposit contracts; there is no REST deposit-submission endpoint in this integration.
 

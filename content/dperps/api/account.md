@@ -82,6 +82,14 @@ Each position contains:
 
 Use an account refresh after submissions and stream reconnection. A series of separate reads is not an atomic snapshot of all markets and histories.
 
+Prices also come as exact decimal strings, such as `entryPriceDecimal`, `markPriceDecimal` and `liquidationPriceDecimal`.
+
+### Missing prices
+
+If a mark price the account needs is stale or missing, this read still returns HTTP 200 and adds `priceUnavailable`, with the affected `symbols` and a `message`. Values that depend on the price, such as `availableBalance` and `unrealizedPnl`, can then be empty. Treat them as unknown, not as zero.
+
+`liquidationPending: true` means a liquidation on the account is still being resolved.
+
 ## Portfolio summary
 
 `GET /api/v1/user/<ACCOUNT_ADDRESS>/portfolio`
@@ -232,6 +240,20 @@ Illustrative transaction entry, with optional fields omitted:
 Other lifecycle fields are `withdrawalId` (protocol identifier), `eventWithdrawalId` (corresponding bytes32 on-chain identifier), and `availableAt` (cooldown ends, Unix milliseconds). Cooldown expiry is eligibility, not a receipt-time guarantee. Identifiers can be absent on older records; absence is not evidence of a failed payout.
 
 `release` contains `status`, `teeSequence`, and optional `operationId`, `requestId`, `timestamp`, `rollupId`, `rollupStatus`, `txHash`, `confirmedAt`. `timestamp` is Unix milliseconds; `confirmedAt` is Unix milliseconds. Some proof-backed releases lack `operationId`, `requestId`, and `timestamp`; do not manufacture these. A confirmed signed release takes precedence over missing history rows and later failed attempts. The nested release contains no additional debit.
+
+### Payout on the deposit contract
+
+Once a release exists, `withdrawal` can include `payout`, which reports the payment on the deposit contract:
+
+| `payout.status` | Meaning |
+|---|---|
+| `COOLDOWN` | The payment is waiting for its unlock time. |
+| `CLAIMABLE` | The payment is unlocked and not sent yet. The API has no claim call. |
+| `PAUSED` | Withdrawals on the contract are stopped for now. |
+| `PAID` | The contract has paid the account wallet. |
+| `UNAVAILABLE` | The state could not be read. It says nothing about the payment. |
+
+Its units differ from the rest of the record: `payout.amount` is in the token's own decimals, and `payout.unlockAt` is in Unix seconds.
 
 ## Direct request lookup
 
