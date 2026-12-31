@@ -4,12 +4,12 @@ description: "Every Perps API endpoint, with its parameters and example requests
 section: reference
 group: API reference
 order: 34
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Perps REST API
 
-Every endpoint of the Perps API v1, with its parameters and an example. Start with the [Perps API guide](/dperps/api) for the account model and the order of the steps, and come back here to look things up.
+Every endpoint of the Perps API v1, with its parameters and an example. Start with the [Perps API guide](/dperps/api) for the account model and the order of the steps, and come back here to look things up. The same endpoints are in an [OpenAPI file](/openapi/perps.json).
 
 ## Requests
 
