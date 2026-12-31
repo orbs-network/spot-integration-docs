@@ -9,7 +9,7 @@ updated: 2026-12-31
 
 # Order Sink API
 
-Order Sink is the service that accepts and tracks limit, TWAP, stop loss and take profit orders. This page lists its requests. The complete flow, with the code to build and sign an order, is in [API only](/dspot/integrate/api).
+Order Sink is the service that accepts and tracks limit, TWAP, stop loss and take profit orders. This page lists its requests. The complete flow, with the code to build and sign an order, is in [API only](/dspot/integrate/api). The same requests are in an [OpenAPI file](/openapi/order-sink.json).
 
 ## Requests
 

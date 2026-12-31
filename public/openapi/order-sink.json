@@ -1,0 +1,1326 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Orbs Order Sink API",
+    "version": "2026-12-30",
+    "summary": "Signing configuration, order creation and order history for Orbs dSPOT.",
+    "description": "Order Sink accepts and tracks signed dSPOT orders: limit, TWAP and DCA, stop loss and take profit.\n\nThis file is written from the Orbs integration guides, the published `@orbs-network/spot-ui` 2.2.28 source and live responses. If the live service differs, the live service is the authority.\n\nRequests carry no API key. An order is authorized by the wallet's EIP-712 signature in the request body. Send `Accept: application/json`, and `Content-Type: application/json` with a JSON body. Responses can hold fields that aren't listed here: ignore the ones you don't know.\n\nCancelling is an onchain call to the RePermit contract, not an HTTP request, so it isn't part of this file. Production is the only public environment and it uses real funds."
+  },
+  "externalDocs": {
+    "description": "Order Sink API reference",
+    "url": "https://docs.orbs.com/api/order-sink"
+  },
+  "servers": [
+    {
+      "url": "https://order-sink-v2.orbs.network",
+      "description": "Production, all supported chains"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "Configuration",
+      "description": "The EIP-712 template to sign."
+    },
+    {
+      "name": "Orders",
+      "description": "Create orders and read order history."
+    },
+    {
+      "name": "Platforms",
+      "description": "Check an ID from the Orbs Launch Portal."
+    }
+  ],
+  "paths": {
+    "/config": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "operationId": "getConfig",
+        "summary": "Get the signing configuration",
+        "description": "Returns the EIP-712 `domain`, `types`, `primaryType` and a base `order` for one partner on one chain. Fetch it at the start of every create attempt and before a cancel.\n\nA `partner` value the service doesn't know on that chain still returns HTTP 200, with the shared `External` configuration. Before any wallet step, reject the response if you asked for another partner and got `External`. Don't compare full names: `quick` returns `QuickSwap` and `pancake` returns `PancakeSwap`.",
+        "parameters": [
+          {
+            "name": "partner",
+            "in": "query",
+            "required": true,
+            "description": "`external` until you have an ID, `launch` for an ID from the Orbs Launch Portal, or an older ID agreed with Orbs.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "external"
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": true,
+            "description": "Chain ID of the connected wallet.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 137
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The configuration for this partner and chain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                },
+                "example": {
+                  "domain": {
+                    "chainId": 137,
+                    "name": "RePermit",
+                    "verifyingContract": "0x00002a9C4D9497df5Bd31768eC5d30eEf5405000",
+                    "version": "1"
+                  },
+                  "order": {
+                    "permitted": {
+                      "token": "0x0000000000000000000000000000000000000000",
+                      "amount": "0"
+                    },
+                    "spender": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                    "nonce": "0",
+                    "deadline": "0",
+                    "witness": {
+                      "reactor": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                      "executor": "0x000642A0966d9bd49870D9519f76b5cf823f3000",
+                      "exchange": {
+                        "adapter": "0xada00982E8a888a6aa9BFb270591cb54cE7190d0",
+                        "ref": "0x0000000000000000000000000000000000000000",
+                        "share": 0,
+                        "data": "0x"
+                      },
+                      "swapper": "0x0000000000000000000000000000000000000000",
+                      "nonce": "0",
+                      "start": "0",
+                      "deadline": "0",
+                      "chainid": 137,
+                      "exclusivity": 0,
+                      "epoch": 0,
+                      "slippage": 0,
+                      "freshness": 0,
+                      "input": {
+                        "token": "0x0000000000000000000000000000000000000000",
+                        "amount": "0",
+                        "maxAmount": "0"
+                      },
+                      "output": {
+                        "token": "0x0000000000000000000000000000000000000000",
+                        "limit": "0",
+                        "triggerLower": "0",
+                        "triggerUpper": "0",
+                        "recipient": "0x0000000000000000000000000000000000000000"
+                      }
+                    }
+                  },
+                  "partner": "External",
+                  "primaryType": "RePermitWitnessTransferFrom",
+                  "types": {
+                    "Exchange": [
+                      {
+                        "name": "adapter",
+                        "type": "address"
+                      },
+                      {
+                        "name": "ref",
+                        "type": "address"
+                      },
+                      {
+                        "name": "share",
+                        "type": "uint32"
+                      },
+                      {
+                        "name": "data",
+                        "type": "bytes"
+                      }
+                    ],
+                    "Input": [
+                      {
+                        "name": "token",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "maxAmount",
+                        "type": "uint256"
+                      }
+                    ],
+                    "Order": [
+                      {
+                        "name": "reactor",
+                        "type": "address"
+                      },
+                      {
+                        "name": "executor",
+                        "type": "address"
+                      },
+                      {
+                        "name": "exchange",
+                        "type": "Exchange"
+                      },
+                      {
+                        "name": "swapper",
+                        "type": "address"
+                      },
+                      {
+                        "name": "nonce",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "start",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "deadline",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "chainid",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "exclusivity",
+                        "type": "uint32"
+                      },
+                      {
+                        "name": "epoch",
+                        "type": "uint32"
+                      },
+                      {
+                        "name": "slippage",
+                        "type": "uint32"
+                      },
+                      {
+                        "name": "freshness",
+                        "type": "uint32"
+                      },
+                      {
+                        "name": "input",
+                        "type": "Input"
+                      },
+                      {
+                        "name": "output",
+                        "type": "Output"
+                      }
+                    ],
+                    "Output": [
+                      {
+                        "name": "token",
+                        "type": "address"
+                      },
+                      {
+                        "name": "limit",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "triggerLower",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "triggerUpper",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "recipient",
+                        "type": "address"
+                      }
+                    ],
+                    "RePermitWitnessTransferFrom": [
+                      {
+                        "name": "permitted",
+                        "type": "TokenPermissions"
+                      },
+                      {
+                        "name": "spender",
+                        "type": "address"
+                      },
+                      {
+                        "name": "nonce",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "deadline",
+                        "type": "uint256"
+                      },
+                      {
+                        "name": "witness",
+                        "type": "Order"
+                      }
+                    ],
+                    "TokenPermissions": [
+                      {
+                        "name": "token",
+                        "type": "address"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "uint256"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The `chain` parameter is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "chain is required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The chain has no configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "chain configuration not found for chainId: 999999"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/orders/new": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "createOrder",
+        "summary": "Submit a signed order",
+        "description": "Creates an order from the exact EIP-712 message the wallet signed. Success needs both a 2xx status and `success: true`. An accepted order is submitted, not filled.\n\nThis sends a real order that can spend real funds. If the response is lost, look for the same `signature` in every page of `GET /orders` before you sign or submit anything else.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PlatformOnCreate"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              },
+              "example": {
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b",
+                "order": {
+                  "permitted": {
+                    "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                    "amount": "30000000"
+                  },
+                  "spender": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                  "nonce": "1800000000000",
+                  "deadline": "1800003600",
+                  "witness": {
+                    "reactor": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                    "executor": "0x000642A0966d9bd49870D9519f76b5cf823f3000",
+                    "exchange": {
+                      "adapter": "0xada00982E8a888a6aa9BFb270591cb54cE7190d0",
+                      "ref": "0x0000000000000000000000000000000000000000",
+                      "share": 0,
+                      "data": "0x"
+                    },
+                    "swapper": "0x5555555555555555555555555555555555555555",
+                    "nonce": "1800000000000",
+                    "start": "1800000000",
+                    "deadline": "1800003600",
+                    "chainid": 137,
+                    "exclusivity": 0,
+                    "epoch": 60,
+                    "slippage": 100,
+                    "freshness": 30,
+                    "input": {
+                      "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                      "amount": "10000000",
+                      "maxAmount": "30000000"
+                    },
+                    "output": {
+                      "token": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+                      "limit": "0",
+                      "triggerLower": "0",
+                      "triggerUpper": "0",
+                      "recipient": "0x5555555555555555555555555555555555555555"
+                    }
+                  }
+                },
+                "status": "pending"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Read `success` before you treat the order as created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CreateOrderSuccess"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CreateOrderFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "accepted": {
+                    "summary": "Order accepted",
+                    "value": {
+                      "success": true,
+                      "signedOrder": {
+                        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "metadata": {
+                          "chunks": [],
+                          "expectedChunks": 3,
+                          "status": "pending",
+                          "repermitDigest": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                        },
+                        "order": {
+                          "permitted": {
+                            "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                            "amount": "30000000"
+                          },
+                          "spender": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                          "nonce": "1800000000000",
+                          "deadline": "1800003600",
+                          "witness": {
+                            "reactor": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                            "executor": "0x000642A0966d9bd49870D9519f76b5cf823f3000",
+                            "exchange": {
+                              "adapter": "0xada00982E8a888a6aa9BFb270591cb54cE7190d0",
+                              "ref": "0x0000000000000000000000000000000000000000",
+                              "share": 0,
+                              "data": "0x"
+                            },
+                            "swapper": "0x5555555555555555555555555555555555555555",
+                            "nonce": "1800000000000",
+                            "start": "1800000000",
+                            "deadline": "1800003600",
+                            "chainid": 137,
+                            "exclusivity": 0,
+                            "epoch": 60,
+                            "slippage": 100,
+                            "freshness": 30,
+                            "input": {
+                              "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                              "amount": "10000000",
+                              "maxAmount": "30000000"
+                            },
+                            "output": {
+                              "token": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+                              "limit": "0",
+                              "triggerLower": "0",
+                              "triggerUpper": "0",
+                              "recipient": "0x5555555555555555555555555555555555555555"
+                            }
+                          }
+                        },
+                        "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b",
+                        "timestamp": "2027-01-15T08:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "The order was refused. The status and service codes are not published, so read `message` and `code` when they are there and handle a body that isn't JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateOrderFailure"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "operationId": "listOrders",
+        "summary": "Read order history",
+        "description": "Returns orders newest first, 50 per page by default. To read everything, start at `page=1` and continue until `page` equals `totalPages`.\n\nFor an account's history send `swapper`, `chainId` and `exchange`, plus `platform` with a Launch Portal ID. For one known order send `hash` and `chainId`. A request with neither `swapper` nor `hash` returns 403. The partner goes in `exchange`: don't send `partner`.",
+        "parameters": [
+          {
+            "name": "swapper",
+            "in": "query",
+            "required": false,
+            "description": "Order owner, equal to `order.witness.swapper`. Required unless you send `hash`.",
+            "schema": {
+              "$ref": "#/components/schemas/Address"
+            },
+            "example": "0x5555555555555555555555555555555555555555"
+          },
+          {
+            "name": "chainId",
+            "in": "query",
+            "required": true,
+            "description": "Chain the orders execute on.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 137
+          },
+          {
+            "name": "exchange",
+            "in": "query",
+            "required": false,
+            "description": "Partner used at submission: `external`, `launch` for a Launch Portal ID, or an older ID. Send it with every history request. It isn't needed with `hash`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "external"
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Launch Portal ID sent at submission, with its exact upper and lower case. Filters the `launch` orders to your platform.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hash",
+            "in": "query",
+            "required": false,
+            "description": "Order hash, for a single order. The filter also accepts part of a hash, so compare the returned `hash` with the one you asked for.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Orders per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of orders. `orders` is empty when nothing matches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdersPage"
+                },
+                "example": {
+                  "count": 1,
+                  "filters": {
+                    "chainId": "137",
+                    "exchange": "0xada00982E8a888a6aa9BFb270591cb54cE7190d0",
+                    "swapper": "0x5555555555555555555555555555555555555555"
+                  },
+                  "limit": 50,
+                  "orders": [
+                    {
+                      "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "metadata": {
+                        "chunks": [],
+                        "expectedChunks": 3,
+                        "status": "pending",
+                        "repermitDigest": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                      },
+                      "order": {
+                        "permitted": {
+                          "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                          "amount": "30000000"
+                        },
+                        "spender": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                        "nonce": "1800000000000",
+                        "deadline": "1800003600",
+                        "witness": {
+                          "reactor": "0x000000b33fE4fB9d999Dd684F79b110731c3d000",
+                          "executor": "0x000642A0966d9bd49870D9519f76b5cf823f3000",
+                          "exchange": {
+                            "adapter": "0xada00982E8a888a6aa9BFb270591cb54cE7190d0",
+                            "ref": "0x0000000000000000000000000000000000000000",
+                            "share": 0,
+                            "data": "0x"
+                          },
+                          "swapper": "0x5555555555555555555555555555555555555555",
+                          "nonce": "1800000000000",
+                          "start": "1800000000",
+                          "deadline": "1800003600",
+                          "chainid": 137,
+                          "exclusivity": 0,
+                          "epoch": 60,
+                          "slippage": 100,
+                          "freshness": 30,
+                          "input": {
+                            "token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                            "amount": "10000000",
+                            "maxAmount": "30000000"
+                          },
+                          "output": {
+                            "token": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+                            "limit": "0",
+                            "triggerLower": "0",
+                            "triggerUpper": "0",
+                            "recipient": "0x5555555555555555555555555555555555555555"
+                          }
+                        }
+                      },
+                      "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b",
+                      "timestamp": "2027-01-15T08:00:00Z"
+                    }
+                  ],
+                  "page": 1,
+                  "timestamp": "2027-01-15T08:00:05Z",
+                  "total": 1,
+                  "totalPages": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`exchange` isn't a known partner on the chain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "unknown exchange key \"example\""
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request has neither `swapper` nor `hash`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Access denied !"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/platforms/{platformId}": {
+      "servers": [
+        {
+          "url": "https://agents-sink.orbs.network",
+          "description": "Production platform registry"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Platforms"
+        ],
+        "operationId": "getPlatform",
+        "summary": "Check a Launch Portal ID",
+        "description": "Returns HTTP 200 once an ID from the Orbs Launch Portal is registered. This endpoint is on `https://agents-sink.orbs.network`, not on the Order Sink host.",
+        "parameters": [
+          {
+            "name": "platformId",
+            "in": "path",
+            "required": true,
+            "description": "The ID, URL encoded, with its exact upper and lower case.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "YOUR_ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ID is registered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Platform"
+                },
+                "example": {
+                  "uuid": "YOUR_ID",
+                  "partner_id": "YOUR_ID",
+                  "app_name": "Example app",
+                  "wallet": "0x1111111111111111111111111111111111111111",
+                  "feeBps": 0,
+                  "integration_mode": "api"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The ID isn't registered, or its case is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "platform not found"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "PlatformOnCreate": {
+        "name": "platform",
+        "in": "query",
+        "required": false,
+        "description": "Your ID from the Orbs Launch Portal, with its exact upper and lower case. Send it only when the order was built from the `partner=launch` configuration.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "YOUR_ID"
+      }
+    },
+    "responses": {
+      "UnexpectedError": {
+        "description": "Any other failure. The body isn't documented, so don't assume it is JSON."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "Error body of the read endpoints.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Readable reason. The wording can change."
+          }
+        }
+      },
+      "Address": {
+        "type": "string",
+        "description": "EVM address.",
+        "pattern": "^0x[0-9a-fA-F]{40}$"
+      },
+      "Hex": {
+        "type": "string",
+        "description": "Hex data, `0x` when empty.",
+        "pattern": "^0x[0-9a-fA-F]*$"
+      },
+      "Bytes32": {
+        "type": "string",
+        "description": "32 bytes of hex data.",
+        "pattern": "^0x[0-9a-fA-F]{64}$"
+      },
+      "UintString": {
+        "type": "string",
+        "description": "Unsigned integer as a decimal string. Token amounts are in the token's base units.",
+        "pattern": "^[0-9]+$"
+      },
+      "Config": {
+        "type": "object",
+        "required": [
+          "domain",
+          "order",
+          "primaryType",
+          "types"
+        ],
+        "properties": {
+          "domain": {
+            "$ref": "#/components/schemas/Eip712Domain"
+          },
+          "order": {
+            "$ref": "#/components/schemas/RePermitOrder",
+            "description": "Base order. Keep `spender`, `reactor`, `executor`, `exchange` and `exclusivity` as returned and fill in the zero fields."
+          },
+          "partner": {
+            "type": "string",
+            "description": "Display name of the configuration that was used."
+          },
+          "primaryType": {
+            "type": "string",
+            "examples": [
+              "RePermitWitnessTransferFrom"
+            ]
+          },
+          "types": {
+            "type": "object",
+            "description": "EIP-712 type map. Pass it to the wallet unchanged.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "type"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Eip712Domain": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "name",
+          "verifyingContract",
+          "version"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "verifyingContract": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The RePermit contract. Token approvals go to this address, and so does an onchain cancel."
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "RePermitOrder": {
+        "type": "object",
+        "description": "The EIP-712 message of a dSPOT order. `types` from `GET /config` defines the exact fields and their order.",
+        "required": [
+          "permitted",
+          "spender",
+          "nonce",
+          "deadline",
+          "witness"
+        ],
+        "properties": {
+          "permitted": {
+            "type": "object",
+            "required": [
+              "token",
+              "amount"
+            ],
+            "properties": {
+              "token": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "amount": {
+                "$ref": "#/components/schemas/UintString",
+                "description": "Total input the order may spend."
+              }
+            }
+          },
+          "spender": {
+            "$ref": "#/components/schemas/Address",
+            "description": "The reactor. Don't approve this address."
+          },
+          "nonce": {
+            "$ref": "#/components/schemas/UintString"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/UintString",
+            "description": "Unix seconds."
+          },
+          "witness": {
+            "type": "object",
+            "required": [
+              "reactor",
+              "executor",
+              "exchange",
+              "swapper",
+              "nonce",
+              "start",
+              "deadline",
+              "chainid",
+              "exclusivity",
+              "epoch",
+              "slippage",
+              "freshness",
+              "input",
+              "output"
+            ],
+            "properties": {
+              "reactor": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "executor": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "exchange": {
+                "type": "object",
+                "description": "Partner settings from `GET /config`. Don't change them.",
+                "required": [
+                  "adapter",
+                  "ref",
+                  "share",
+                  "data"
+                ],
+                "properties": {
+                  "adapter": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "ref": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "share": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/Hex"
+                  }
+                }
+              },
+              "swapper": {
+                "$ref": "#/components/schemas/Address",
+                "description": "The wallet that signs the order."
+              },
+              "nonce": {
+                "$ref": "#/components/schemas/UintString"
+              },
+              "start": {
+                "$ref": "#/components/schemas/UintString",
+                "description": "Unix seconds."
+              },
+              "deadline": {
+                "$ref": "#/components/schemas/UintString",
+                "description": "Unix seconds."
+              },
+              "chainid": {
+                "type": "integer"
+              },
+              "exclusivity": {
+                "type": "integer"
+              },
+              "epoch": {
+                "type": "integer",
+                "description": "Seconds between fills, 0 for a single fill."
+              },
+              "slippage": {
+                "type": "integer",
+                "description": "Basis points: 100 is 1%."
+              },
+              "freshness": {
+                "type": "integer",
+                "description": "Maximum age of the price data in seconds."
+              },
+              "input": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "amount",
+                  "maxAmount"
+                ],
+                "properties": {
+                  "token": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "amount": {
+                    "$ref": "#/components/schemas/UintString",
+                    "description": "Input per fill."
+                  },
+                  "maxAmount": {
+                    "$ref": "#/components/schemas/UintString",
+                    "description": "Total input."
+                  }
+                }
+              },
+              "output": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "limit",
+                  "triggerLower",
+                  "triggerUpper",
+                  "recipient"
+                ],
+                "properties": {
+                  "token": {
+                    "$ref": "#/components/schemas/Address"
+                  },
+                  "limit": {
+                    "$ref": "#/components/schemas/UintString",
+                    "description": "Minimum output per fill, `0` for market execution."
+                  },
+                  "triggerLower": {
+                    "$ref": "#/components/schemas/UintString",
+                    "description": "Stop loss trigger as an output amount per fill, `0` when unused."
+                  },
+                  "triggerUpper": {
+                    "$ref": "#/components/schemas/UintString",
+                    "description": "Take profit trigger as an output amount per fill, `0` when unused."
+                  },
+                  "recipient": {
+                    "$ref": "#/components/schemas/Address"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": [
+          "signature",
+          "order",
+          "status"
+        ],
+        "properties": {
+          "signature": {
+            "type": "string",
+            "description": "Complete EIP-712 signature, not separate v, r and s. 65 bytes for a regular wallet. An ERC-1271 signature from a contract account can be longer.",
+            "pattern": "^0x(?:[0-9a-fA-F]{2}){65,}$"
+          },
+          "order": {
+            "$ref": "#/components/schemas/RePermitOrder",
+            "description": "The exact object the wallet signed, with every field that `types` lists. Never rebuild or change it after signing."
+          },
+          "status": {
+            "type": "string",
+            "const": "pending"
+          }
+        }
+      },
+      "CreateOrderSuccess": {
+        "type": "object",
+        "required": [
+          "success",
+          "signedOrder"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "signedOrder": {
+            "$ref": "#/components/schemas/Order"
+          }
+        }
+      },
+      "CreateOrderFailure": {
+        "type": "object",
+        "description": "Neither `message` nor `code` is guaranteed.",
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        }
+      },
+      "OrdersPage": {
+        "type": "object",
+        "required": [
+          "orders",
+          "page",
+          "limit",
+          "count",
+          "total",
+          "totalPages",
+          "filters",
+          "timestamp"
+        ],
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size that was used."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Orders on this page."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Orders that match the filters."
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "filters": {
+            "type": "object",
+            "description": "The filters the service applied. `exchange` holds adapter addresses here, not the partner ID.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Response time.",
+            "format": "date-time"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "hash",
+          "metadata",
+          "order",
+          "signature",
+          "timestamp"
+        ],
+        "properties": {
+          "hash": {
+            "$ref": "#/components/schemas/Bytes32",
+            "description": "Order ID for tracking. It isn't the digest used to cancel."
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/OrderMetadata"
+          },
+          "order": {
+            "$ref": "#/components/schemas/RePermitOrder"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Hex"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Time the service accepted the order.",
+            "format": "date-time"
+          }
+        }
+      },
+      "OrderMetadata": {
+        "type": "object",
+        "description": "Tracking data added by the service. It can include other diagnostic fields: don't build on them.",
+        "required": [
+          "repermitDigest"
+        ],
+        "properties": {
+          "repermitDigest": {
+            "$ref": "#/components/schemas/Bytes32",
+            "description": "Pass this to `cancel(bytes32[])` on the RePermit contract to cancel the order."
+          },
+          "status": {
+            "type": "string",
+            "description": "`pending` and `eligible` are open. `completed`, `partially_completed` and `failed` are final. Treat a value you don't know as open.",
+            "examples": [
+              "pending",
+              "eligible",
+              "completed",
+              "partially_completed",
+              "failed"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "Reason behind the status, such as `Cancelled by contract`."
+          },
+          "expectedChunks": {
+            "type": "integer",
+            "description": "Number of fills the order plans."
+          },
+          "chunks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Chunk"
+            },
+            "description": "Fill attempts, successful or not."
+          },
+          "lastPriceCheck": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextEligibleTime": {
+            "type": "string",
+            "description": "Earliest time of the next fill.",
+            "format": "date-time"
+          },
+          "orderType": {
+            "type": "string",
+            "description": "Display name of the order type."
+          },
+          "platformId": {
+            "type": "string",
+            "description": "Launch Portal ID of the order, empty when there is none."
+          },
+          "displayOnlyInputTokenPriceUSD": {
+            "type": "string",
+            "description": "USD price with 18 decimals, as an integer string. For display only."
+          },
+          "displayOnlyOrderTotalUSD": {
+            "type": "string",
+            "description": "For display only."
+          },
+          "protocolFee": {
+            "type": "object",
+            "required": [
+              "feeBps",
+              "wallet"
+            ],
+            "properties": {
+              "feeBps": {
+                "type": "number"
+              },
+              "wallet": {
+                "$ref": "#/components/schemas/Address"
+              }
+            }
+          }
+        }
+      },
+      "Chunk": {
+        "type": "object",
+        "description": "One fill attempt. A failed attempt can have no amounts and no transaction hash.",
+        "required": [
+          "status",
+          "timestamp"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "`success` for a fill, `error` for a failed attempt.",
+            "examples": [
+              "success",
+              "error"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "inAmount": {
+            "$ref": "#/components/schemas/UintString",
+            "description": "Input spent by this fill."
+          },
+          "outAmount": {
+            "$ref": "#/components/schemas/UintString",
+            "description": "Output of this fill."
+          },
+          "inToken": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "outToken": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "txHash": {
+            "$ref": "#/components/schemas/Bytes32"
+          },
+          "settled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "Platform": {
+        "type": "object",
+        "required": [
+          "feeBps"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "partner_id": {
+            "type": "string"
+          },
+          "app_name": {
+            "type": "string"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Wallet registered with the platform."
+          },
+          "feeBps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Platform fee in basis points."
+          },
+          "integration_mode": {
+            "type": "string",
+            "examples": [
+              "api",
+              "ui"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

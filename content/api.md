@@ -52,9 +52,16 @@ You can check a dSPOT order in the [EIP-712 Order Preview](https://playground.or
 
 Order Sink has no published rate limit. Perps partners get a request budget at onboarding. [Ask Orbs](/help) before you send heavy traffic.
 
-## No OpenAPI file yet
+## OpenAPI files
 
-Orbs doesn't publish an OpenAPI or AsyncAPI file. If a response differs from these pages, trust the response and [report the difference](/help).
+Use these files to generate a client, import the endpoints into an API tool, or give an AI agent exact request and response types. Both are OpenAPI 3.1.
+
+- [Order Sink OpenAPI file](/openapi/order-sink.json)
+- [Perps REST OpenAPI file](/openapi/perps.json)
+
+A generated client doesn't sign for you: each write still needs its EIP-712 signature. There is no AsyncAPI file for the WebSocket.
+
+If a response differs from these files or pages, trust the response and [report the difference](/help).
 
 ## Next steps
 

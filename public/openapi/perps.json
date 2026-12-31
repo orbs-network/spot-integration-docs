@@ -1,0 +1,4949 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Orbs Perps REST API",
+    "version": "2026-12-30",
+    "summary": "Markets, trading, account data and withdrawals for Orbs dPERPS, API v1.",
+    "description": "REST API v1 for Orbs dPERPS.\n\nThis file is written from the Orbs integration guides, Orbs' public frontend source and live responses. If the live service differs, the live service is the authority.\n\nThere is no API key. Every request sends three routing headers, and every write carries an EIP-712 signature from the account wallet or its registered session key in the JSON body. Bodies can be up to 64 KiB. Without the headers a request can succeed on another lane.\n\nQuantities use `1e8`, money `1e6` and returned prices `1e18`, all as integer strings. Timestamps are Unix milliseconds. Responses can hold fields that aren't listed here: ignore the ones you don't know. Error codes are examples, not a fixed list.\n\nDeposits are onchain transactions, so they aren't part of this file, and neither is the WebSocket. There is no public test environment: the Global lane uses real USDC on Arbitrum One."
+  },
+  "externalDocs": {
+    "description": "Perps REST API reference",
+    "url": "https://docs.orbs.com/api/perps"
+  },
+  "servers": [
+    {
+      "url": "https://perps-api.orbs.network",
+      "description": "Production"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "Configuration",
+      "description": "Lane, markets and risk settings."
+    },
+    {
+      "name": "Session",
+      "description": "Session key registration."
+    },
+    {
+      "name": "DEX ID",
+      "description": "Check a DEX ID, link wallets to it and read credited trades."
+    },
+    {
+      "name": "Market data",
+      "description": "Prices, funding rates, candles and depth."
+    },
+    {
+      "name": "Trading",
+      "description": "Orders and leverage."
+    },
+    {
+      "name": "Account",
+      "description": "Balances, positions and valuation."
+    },
+    {
+      "name": "History",
+      "description": "Fills, funding, order activity, transactions and request lookup."
+    },
+    {
+      "name": "Withdrawals",
+      "description": "Payout requests."
+    }
+  ],
+  "paths": {
+    "/api/v1/config": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "operationId": "getConfig",
+        "summary": "Get chain and contract addresses",
+        "description": "Chain, deposit contract and collateral token of the lane. Compare `chainId` and `contractAddress` with your own values before you fund an account.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lane configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                },
+                "example": {
+                  "chainId": 42161,
+                  "contractAddress": "0xd2c8793397036f6D2F60A93D3eB28295a3F1B102",
+                  "usdcAddress": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/markets": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "operationId": "listMarkets",
+        "summary": "List markets and execution filters",
+        "description": "Market catalogue with the execution filters of the lane. The response is an array, not an object. Symbols without filter fields can't be traded on the lane.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Market catalogue.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Market"
+                  }
+                },
+                "example": [
+                  {
+                    "symbol": "SOLUSDT",
+                    "baseAsset": "SOL",
+                    "quoteAsset": "USDT",
+                    "displayName": "SOL/USDT",
+                    "pricePrecision": 4,
+                    "quantityPrecision": 2,
+                    "tickSize": "0.0100",
+                    "stepSize": "0.01",
+                    "minQty": "0.01",
+                    "minNotional": "5"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "503": {
+            "description": "The filters can't be read right now, sent with `Cache-Control: no-store`. Retry, and don't treat it as an empty catalogue. Codes: `SYMBOL_FILTERS_UNAVAILABLE`, `PARTNER_CHAIN_NOT_READY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/risk-config": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "operationId": "getRiskConfig",
+        "summary": "Get leverage, margin and fee tiers",
+        "description": "Public leverage limits, maintenance margin brackets, trading fee tiers and optional risk caps. Informational: it doesn't reserve capacity.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Risk configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskConfig"
+                },
+                "example": {
+                  "symbols": {
+                    "XRPUSDT": {
+                      "defaultLeverage": 20,
+                      "maxLeverage": 100,
+                      "mmBrackets": [
+                        {
+                          "maxNotional": "40000000000",
+                          "mmrBps": 50,
+                          "cum": "0",
+                          "maxLeverage": 100
+                        }
+                      ]
+                    }
+                  },
+                  "feeTiers": [
+                    {
+                      "tierLevel": 0,
+                      "totalFeeRateBps": 10
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/risk-caps/usage": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "operationId": "getRiskCapsUsage",
+        "summary": "Get open notional against the caps",
+        "description": "Current open notional of the lane compared with its risk caps, refreshed about once a second. It takes no query parameters and doesn't reserve capacity.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage per lane and symbol.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskCapsUsage"
+                },
+                "example": {
+                  "totalOpenNotional": "2200000000",
+                  "maxTotalOpenNotional": "200000000000",
+                  "totalRemaining": "197800000000",
+                  "symbols": {
+                    "BTCUSDT": {
+                      "positionNotional": "2200000000",
+                      "pendingOpenNotional": "0",
+                      "openNotional": "2200000000",
+                      "maxOpenNotional": "250000000000",
+                      "maxOrderNotional": "100000000000",
+                      "openRemaining": "247800000000"
+                    }
+                  },
+                  "timestamp": 1800000000000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "503": {
+            "description": "Required prices aren't fresh, or the lane isn't ready. Codes: `PRICE_UNAVAILABLE`, `PARTNER_CHAIN_NOT_READY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "registerSession",
+        "summary": "Register or replace the session key",
+        "description": "Registers the session key that signs routine trading. The account wallet signs the `Login` type. One session is active per account and lane: a new login replaces it. No access token is returned.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "address": "0x1111111111111111111111111111111111111111",
+                "sessionPublicKey": "0x04aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "sessionExpiresAt": 1800604800000,
+                "timestamp": 1800000000000,
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The session key is registered. Use it only after `success: true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "success": true,
+                  "partnerChainKey": "global:42161",
+                  "partnerId": "global",
+                  "chainId": "42161",
+                  "sessionExpiresAt": 1800604800000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_TIMESTAMP`, `TIMESTAMP_EXPIRED`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/referrals/check/{code}": {
+      "get": {
+        "tags": [
+          "DEX ID"
+        ],
+        "operationId": "checkDexId",
+        "summary": "Check a DEX ID",
+        "description": "An unregistered code also returns HTTP 200, so read `valid`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/DexId"
+          },
+          {
+            "$ref": "#/components/parameters/ReferralPartnerId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registration status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DexIdCheck"
+                },
+                "example": {
+                  "valid": false,
+                  "code": "EXAMPLE_DEX1",
+                  "partnerId": "global"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_ID`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid partnerId",
+                  "code": "INVALID_PARTNER_ID"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/referrals/user/{address}": {
+      "get": {
+        "tags": [
+          "DEX ID"
+        ],
+        "operationId": "getDexIdLink",
+        "summary": "Read a wallet's DEX ID link",
+        "description": "An unlinked wallet that owns no code returns only an empty `referredUsers` array.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/ReferralPartnerId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The wallet's link and codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DexIdSummary"
+                },
+                "example": {
+                  "linkedCode": {
+                    "code": "EXAMPLE_DEX1",
+                    "referrerAddress": "0x2222222222222222222222222222222222222222",
+                    "linkedAt": 1800000000000
+                  },
+                  "referredUsers": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PARTNER_ID`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/referrals/fees/{code}": {
+      "get": {
+        "tags": [
+          "DEX ID"
+        ],
+        "operationId": "getDexIdFees",
+        "summary": "Read trades credited to a DEX ID",
+        "description": "Trades, volume and fees of the wallets linked to a DEX ID in the window from `fromMs` up to, but not including, `toMs`. Only trades made after the link count. An unregistered code also returns HTTP 200, so read `valid`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/DexId"
+          },
+          {
+            "$ref": "#/components/parameters/ReferralPartnerId"
+          },
+          {
+            "name": "fromMs",
+            "in": "query",
+            "required": true,
+            "description": "Start of the window, Unix milliseconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1800000000000
+          },
+          {
+            "name": "toMs",
+            "in": "query",
+            "required": true,
+            "description": "End of the window, Unix milliseconds. It must be greater than `fromMs`.",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1800086400000
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals and one row per linked wallet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DexIdFees"
+                },
+                "example": {
+                  "valid": true,
+                  "partnerId": "global",
+                  "chainId": "42161",
+                  "code": "EXAMPLE_DEX1",
+                  "creatorAddress": "0x2222222222222222222222222222222222222222",
+                  "fromMs": 1800000000000,
+                  "toMs": 1800086400000,
+                  "totals": {
+                    "linkedUsers": 1,
+                    "tradingUsers": 1,
+                    "tradeCount": 2,
+                    "fees": "100000",
+                    "volume": "100000000"
+                  },
+                  "users": [
+                    {
+                      "userAddress": "0x1111111111111111111111111111111111111111",
+                      "linkedAt": 1800000000000,
+                      "tradeCount": 2,
+                      "fees": "100000",
+                      "volume": "100000000"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_ID`, `INVALID_FROM_MS`, `INVALID_TO_MS`, `INVALID_TIME_RANGE`, `REFERRAL_FEES_LANE_MISMATCH`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid partnerId",
+                  "code": "INVALID_PARTNER_ID"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/referrals/link": {
+      "post": {
+        "tags": [
+          "DEX ID"
+        ],
+        "operationId": "linkDexId",
+        "summary": "Link a wallet to a DEX ID",
+        "description": "Permanently links a wallet to a registered DEX ID. Ask the wallet owner for explicit consent first. The account wallet signs the `LinkReferralCode` type. There is no `requestId`: after a 409 or a timeout, read the wallet's link again and compare the stored code.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DexIdLinkRequest"
+              },
+              "example": {
+                "partnerId": "global",
+                "user": "0x1111111111111111111111111111111111111111",
+                "code": "EXAMPLE_DEX1",
+                "timestamp": 1800000000000,
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The link is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DexIdLink"
+                },
+                "example": {
+                  "partnerId": "global",
+                  "userAddress": "0x1111111111111111111111111111111111111111",
+                  "code": "EXAMPLE_DEX1",
+                  "referrerAddress": "0x2222222222222222222222222222222222222222",
+                  "linkedAt": 1800000000000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_TIMESTAMP`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The wallet already has a link. Codes: `REFERRAL_LINK_EXISTS`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/prices": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "operationId": "listPrices",
+        "summary": "Get mark prices",
+        "description": "Latest cached mark prices. A missing symbol has no current value: it isn't zero.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mark prices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "prices"
+                  ],
+                  "properties": {
+                    "prices": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MarkPrice"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "prices": [
+                    {
+                      "symbol": "XRPUSDT",
+                      "price": "2000000",
+                      "priceDecimal": "2",
+                      "timestamp": 1800000000000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/market-data": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "operationId": "listMarketData",
+        "summary": "Get display prices and funding rates",
+        "description": "Display prices, 24 hour statistics and funding rates as decimal strings.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One entry per market.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "markets"
+                  ],
+                  "properties": {
+                    "markets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MarketData"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "markets": [
+                    {
+                      "symbol": "XRPUSDT",
+                      "price": "2.0000",
+                      "markPrice": "2.0001",
+                      "priceChangePercent": "1.25",
+                      "high24h": "2.1000",
+                      "low24h": "1.9000",
+                      "volume24h": "1200000.0",
+                      "fundingRate": "0.0001",
+                      "nextFundingTime": 1800028800000,
+                      "updatedAt": 1800000000000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "partnerChainKey does not match partnerId and chainId",
+                  "code": "INVALID_PARTNER_CHAIN_KEY"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/market-data/klines": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "operationId": "listKlines",
+        "summary": "Get candles",
+        "description": "Candle data, where the deployment supports it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/CandleSymbol"
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": true,
+            "description": "Candle interval.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "3m",
+                "5m",
+                "15m",
+                "30m",
+                "1h",
+                "2h",
+                "4h",
+                "8h",
+                "12h",
+                "1d",
+                "3d",
+                "1w",
+                "1M"
+              ]
+            },
+            "example": "1h"
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "required": false,
+            "description": "Unix milliseconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "endTime",
+            "in": "query",
+            "required": false,
+            "description": "Unix milliseconds.",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Number of candles.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1500,
+              "default": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candles, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Klines"
+                },
+                "example": {
+                  "symbol": "XRPUSDT",
+                  "interval": "1h",
+                  "klines": [
+                    {
+                      "openTime": 1799996400000,
+                      "open": "2.0000",
+                      "high": "2.0100",
+                      "low": "1.9900",
+                      "close": "2.0050",
+                      "volume": "13236721.9",
+                      "closeTime": 1799999999999
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_SYMBOL`, `INVALID_INTERVAL`, `INVALID_LIMIT`, `INVALID_START_TIME`, `INVALID_TIME_RANGE`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "unsupported kline interval",
+                  "code": "INVALID_INTERVAL"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "502": {
+            "description": "The candle source refused or failed, for example for a symbol it doesn't list. Codes: `MARKET_KLINES_UPSTREAM_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "failed to fetch market klines",
+                  "code": "MARKET_KLINES_UPSTREAM_ERROR"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/market-data/depth": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "operationId": "getDepth",
+        "summary": "Get order book depth",
+        "description": "Order book snapshot, where the deployment supports it. It doesn't reserve or guarantee a price or size.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/CandleSymbol"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Levels per side.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                5,
+                10,
+                20,
+                50,
+                100,
+                500,
+                1000
+              ],
+              "default": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Depth snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Depth"
+                },
+                "example": {
+                  "lastUpdateId": 12585126152894,
+                  "E": 1800000000000,
+                  "T": 1800000000000,
+                  "bids": [
+                    [
+                      "1.9999",
+                      "37218.0"
+                    ]
+                  ],
+                  "asks": [
+                    [
+                      "2.0000",
+                      "42448.5"
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_SYMBOL`, `INVALID_LIMIT`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "limit must be one of 5, 10, 20, 50, 100, 500, or 1000",
+                  "code": "INVALID_LIMIT"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "502": {
+            "description": "The depth source refused or failed, for example for a symbol it doesn't list. Codes: `MARKET_DEPTH_UPSTREAM_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "failed to fetch market depth",
+                  "code": "MARKET_DEPTH_UPSTREAM_ERROR"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/leverage/allowed": {
+      "get": {
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "getAllowedLeverage",
+        "summary": "Get the current leverage cap",
+        "description": "Highest leverage the lane allows for a symbol now. `aggregateNotional` covers the open positions of every account on the lane in that symbol, so the cap can change without any action from you. It isn't reserved capacity.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Symbol"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cap and the bracket behind it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllowedLeverage"
+                },
+                "example": {
+                  "symbol": "XRPUSDT",
+                  "allowedLeverage": 100,
+                  "symbolMaxLeverage": 100,
+                  "tierMaxLeverage": 100,
+                  "aggregateNotional": "0",
+                  "tierIndex": 1,
+                  "tierMaxNotional": "40000000000"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_SYMBOL`, `UNSUPPORTED_SYMBOL`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "symbol query parameter is required",
+                  "code": "INVALID_SYMBOL"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "503": {
+            "description": "Required prices aren't fresh, or the lane isn't ready. Codes: `PRICE_UNAVAILABLE`, `PARTNER_CHAIN_NOT_READY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/leverage": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "setLeverage",
+        "summary": "Change leverage for a symbol",
+        "description": "Changes the account's leverage for one symbol. Signed with the `Leverage` type. There is no `requestId`: confirm the change in the account's `leveragePreferences`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeverageRequest"
+              },
+              "example": {
+                "user": "0x1111111111111111111111111111111111111111",
+                "symbol": "XRPUSDT",
+                "leverage": 5,
+                "timestamp": 1800000000000,
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Leverage changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeverageResponse"
+                },
+                "example": {
+                  "symbol": "XRPUSDT",
+                  "leverage": 5
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_TIMESTAMP`, `TIMESTAMP_EXPIRED`, `UNSUPPORTED_SYMBOL`, `INSUFFICIENT_MARGIN`, `EXCEEDS_MAX_LEVERAGE`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/order": {
+      "post": {
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "createOrder",
+        "summary": "Submit an order",
+        "description": "Submits an order, an order with attached take profit and stop loss, or a replacement. Signed with the `Order` type, or `BracketOrder` when `bracket` is present.\n\nThis can open a real position with real funds. After a timeout or a 5xx the outcome is unknown: look the request up and reconcile before you send anything else. A new `requestId` can place a second order.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              },
+              "examples": {
+                "limit": {
+                  "summary": "Limit order",
+                  "value": {
+                    "requestId": "partner-order-0001",
+                    "order": {
+                      "user": "0x1111111111111111111111111111111111111111",
+                      "symbol": "XRPUSDT",
+                      "orderType": "LIMIT",
+                      "side": "BUY",
+                      "quantity": "500000000",
+                      "priceDecimal": "2",
+                      "stopPrice": "0",
+                      "reduceOnly": false,
+                      "closePosition": false,
+                      "timeInForce": "GTC",
+                      "timestamp": 1800000000000,
+                      "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The order was accepted, or an accepted order with the same `requestId` was returned again with `replayed: true`. Read `status`: accepted doesn't mean filled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                },
+                "example": {
+                  "orderId": "1234567890123456789",
+                  "user": "0x1111111111111111111111111111111111111111",
+                  "symbol": "XRPUSDT",
+                  "orderType": "LIMIT",
+                  "side": "BUY",
+                  "quantity": "500000000",
+                  "price": "2000000000000000000",
+                  "reduceOnly": false,
+                  "closePosition": false,
+                  "timeInForce": "GTC",
+                  "timestamp": 1800000000000,
+                  "status": "NEW"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_QUANTITY`, `INVALID_PRICE`, `INVALID_STOP_PRICE`, `PRICE_CONFLICT`, `INVALID_TIMESTAMP`, `TIMESTAMP_EXPIRED`, `UNSUPPORTED_SYMBOL`, `INSUFFICIENT_BALANCE`, `INSUFFICIENT_MARGIN`, `RISK_CAP_EXCEEDED`, `MAX_OPEN_INTEREST`, `EXCEEDS_MAX_LEVERAGE`, `TEE_ERROR`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account or the order to replace wasn't found. Codes: `USER_NOT_FOUND`, `ORDER_NOT_FOUND`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The order conflicts with an earlier request or with the state of the market. `REQUEST_IN_PROGRESS` means the first order may exist: retry only with the same `requestId`. Only `REQUEST_ALREADY_FAILED` means a corrected order can use a new `requestId`. Codes: `REQUEST_IN_PROGRESS`, `REQUEST_ALREADY_FAILED`, `REQUEST_ID_REUSED`, `DUPLICATE_ORDER`, `MARKET_HALTED`, `SYMBOL_ADJUSTMENT_IN_PROGRESS`, `SYMBOL_ADJUSTMENT_CLOSE_ONLY`, `OFFLOT_CLOSE_ONLY`, `RESTING_CANCEL_NOT_SUPPORTED`, `RECONCILIATION_HELD`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "503": {
+            "description": "The service can't confirm or accept the order now. With `ORDER_OUTCOME_UNKNOWN` a resting order may exist: reconcile and retry only with the same `requestId`. Codes: `ORDER_OUTCOME_UNKNOWN`, `PARTNER_CHAIN_NOT_READY`, `PRICE_UNAVAILABLE`, `RECONCILIATION_FUNDING_PENDING`, `RECONCILIATION_WALLET_PENDING`, `RECONCILIATION_UNVERIFIED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/order/{orderId}": {
+      "delete": {
+        "tags": [
+          "Trading"
+        ],
+        "operationId": "cancelOrder",
+        "summary": "Cancel an open order",
+        "description": "Cancels an open order. The body is signed with the `Cancel` type and doesn't repeat `orderId`. A cancel doesn't undo a fill that already happened. After a timeout or a 5xx the outcome is unknown: look the request up and reconcile before you send anything else.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "description": "Decimal order ID.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "example": "1234567890123456789"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              },
+              "example": {
+                "requestId": "partner-cancel-0001",
+                "timestamp": 1800000000000,
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The order after the cancel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                },
+                "example": {
+                  "orderId": "1234567890123456789",
+                  "user": "0x1111111111111111111111111111111111111111",
+                  "symbol": "XRPUSDT",
+                  "orderType": "LIMIT",
+                  "side": "BUY",
+                  "quantity": "500000000",
+                  "price": "2000000000000000000",
+                  "reduceOnly": false,
+                  "closePosition": false,
+                  "timeInForce": "GTC",
+                  "timestamp": 1800000000000,
+                  "status": "CANCELED"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_TIMESTAMP`, `TIMESTAMP_EXPIRED`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order wasn't found. Check fills and cancels before you assume it never existed. Codes: `ORDER_NOT_FOUND`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The order can't be cancelled in its current state. Codes: `RESTING_CANCEL_NOT_SUPPORTED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "getAccount",
+        "summary": "Get the account, positions and open orders",
+        "description": "Current balances, positions, pending orders and pending withdrawals. A wallet with no account returns zero balances.\n\nWhen a required mark price is missing the response is still HTTP 200, with `priceUnavailable`, and account figures can be empty.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current account state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                },
+                "example": {
+                  "user": {
+                    "address": "0x1111111111111111111111111111111111111111",
+                    "balance": "1000000000",
+                    "nonce": 0,
+                    "feeTier": 0
+                  },
+                  "positions": [],
+                  "pendingOrders": [],
+                  "pendingWithdrawals": [],
+                  "availableBalance": "1000000000",
+                  "marginUsed": "0",
+                  "maintenanceMargin": "0",
+                  "marginBalance": "1000000000",
+                  "unrealizedPnl": "0",
+                  "leveragePreferences": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/portfolio": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "getPortfolio",
+        "summary": "Get the account valuation",
+        "description": "Account valuation and traded volume. Money fields use `1e6`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current summary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portfolio"
+                },
+                "example": {
+                  "userAddress": "0x1111111111111111111111111111111111111111",
+                  "totalValue": "1000000000",
+                  "totalEquity": "1000000000",
+                  "perpsEquity": "1000000000",
+                  "walletBalance": "1000000000",
+                  "availableBalance": "1000000000",
+                  "marginUsed": "0",
+                  "maintenanceMargin": "0",
+                  "unrealizedPnl": "0",
+                  "realizedPnl": "0",
+                  "totalPnl": "0",
+                  "totalDeposits": "1000000000",
+                  "totalWithdrawals": "0",
+                  "totalPositionUsdValue": "0",
+                  "volume24h": "0",
+                  "volume14d": "0",
+                  "volume30d": "0",
+                  "volumeAllTime": "0",
+                  "feeTier": 0,
+                  "totalFeeRateBps": 10,
+                  "timestamp": 1800000000000,
+                  "source": "sql_current"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "503": {
+            "description": "Required prices aren't fresh, or the lane isn't ready. Codes: `PRICE_UNAVAILABLE`, `PARTNER_CHAIN_NOT_READY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/risk-preview": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "getRiskPreview",
+        "summary": "Get risk inputs for one symbol",
+        "description": "Inputs for a risk estimate. It isn't an approval or a quote.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/Symbol"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Risk inputs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskPreview"
+                },
+                "example": {
+                  "user": "0x1111111111111111111111111111111111111111",
+                  "symbol": "XRPUSDT",
+                  "walletBalance": "1000000000",
+                  "upnlOthers": "0",
+                  "maintenanceMarginOthers": "0",
+                  "feeTier": 0,
+                  "feeRateBps": 10,
+                  "aggregateNotional": "0",
+                  "mmBrackets": [
+                    {
+                      "maxNotional": "40000000000",
+                      "mmrBps": 50,
+                      "cum": "0",
+                      "maxLeverage": 100
+                    }
+                  ],
+                  "timestamp": 1800000000000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_SYMBOL`, `UNSUPPORTED_SYMBOL`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/trades": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "operationId": "listTrades",
+        "summary": "List fills",
+        "description": "Executed fills, newest first. `id` equals the `fillId` of the WebSocket `FILL` event.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of fills.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradesPage"
+                },
+                "example": {
+                  "trades": [
+                    {
+                      "id": 101,
+                      "symbol": "XRPUSDT",
+                      "side": "BUY",
+                      "quantity": "500000000",
+                      "price": "2000000000000000000",
+                      "fee": "10000",
+                      "realizedPnl": "0",
+                      "isClose": false,
+                      "timestamp": 1800000000000
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 20,
+                  "offset": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PAGINATION`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/funding": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "operationId": "listFunding",
+        "summary": "List funding payments",
+        "description": "Recorded funding charges and credits, newest first. A positive `amount` was paid by the account, a negative one was received.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of funding records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingPage"
+                },
+                "example": {
+                  "funding": [
+                    {
+                      "id": 151,
+                      "operationType": "FUNDING",
+                      "userAddress": "0x1111111111111111111111111111111111111111",
+                      "symbol": "XRPUSDT",
+                      "side": "PAY",
+                      "amount": "250000",
+                      "status": "SUCCESS",
+                      "timestamp": 1800000000000
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 20,
+                  "offset": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PAGINATION`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/orders/history": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "operationId": "listOrderHistory",
+        "summary": "List order activity",
+        "description": "Order activity, newest first. It includes funding records, so don't count them again from `/funding`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of activity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderHistoryPage"
+                },
+                "example": {
+                  "orders": [
+                    {
+                      "id": 301,
+                      "operationType": "CREATE_LIMIT_ORDER",
+                      "requestId": "partner-order-0001",
+                      "userAddress": "0x1111111111111111111111111111111111111111",
+                      "symbol": "XRPUSDT",
+                      "status": "SUCCESS",
+                      "timestamp": 1800000000000
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 20,
+                  "offset": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PAGINATION`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/transactions": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "operationId": "listTransactions",
+        "summary": "List deposits and withdrawals",
+        "description": "Deposits and withdrawal requests, newest first. A withdrawal stays one row, with its progress in `withdrawal`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of transactions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionsPage"
+                },
+                "example": {
+                  "transactions": [
+                    {
+                      "id": 201,
+                      "operationType": "WITHDRAWAL",
+                      "requestId": "partner-withdraw-0001",
+                      "userAddress": "0x1111111111111111111111111111111111111111",
+                      "amount": "10000000",
+                      "fee": "1000000",
+                      "status": "SUCCESS",
+                      "timestamp": 1800000000000,
+                      "withdrawal": {
+                        "status": "RELEASE_ACCEPTED",
+                        "availableAt": 1800043200000,
+                        "release": {
+                          "status": "SUCCESS",
+                          "teeSequence": 250
+                        }
+                      }
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 20,
+                  "offset": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PAGINATION`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/user/{address}/request/{requestId}": {
+      "get": {
+        "tags": [
+          "History"
+        ],
+        "operationId": "getRequest",
+        "summary": "Look up a submitted request",
+        "description": "Recorded outcome of one request ID. A recorded success wins over later rejected retries. A 404 doesn't prove that nothing happened.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          },
+          {
+            "$ref": "#/components/parameters/Address"
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "Your request ID, URL encoded.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "partner-order-0001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recorded request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRecord"
+                },
+                "example": {
+                  "id": 301,
+                  "operationType": "CREATE_LIMIT_ORDER",
+                  "requestId": "partner-order-0001",
+                  "userAddress": "0x1111111111111111111111111111111111111111",
+                  "symbol": "XRPUSDT",
+                  "status": "SUCCESS",
+                  "timestamp": 1800000000000,
+                  "orderExecution": {
+                    "eventOrderId": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    "latestEvent": "ORDER_PLACED",
+                    "teeSequence": 350
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_ADDRESS`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "invalid address format",
+                  "code": "INVALID_ADDRESS"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "404": {
+            "description": "No record of this request yet. A plain text 404 means the URL is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestNotFound"
+                },
+                "example": {
+                  "error": "request not found",
+                  "requestId": "partner-order-0001"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/api/v1/withdraw": {
+      "post": {
+        "tags": [
+          "Withdrawals"
+        ],
+        "operationId": "requestWithdrawal",
+        "summary": "Request a withdrawal",
+        "description": "Requests a payout to the account wallet. The account wallet signs the `Withdrawal` type, not the session key, with `recipient` equal to `user`.\n\nThis moves real funds. After a timeout or a 5xx the outcome is unknown: look the request up and reconcile before you send anything else. A new signature can create a second withdrawal.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PartnerId"
+          },
+          {
+            "$ref": "#/components/parameters/ChainId"
+          },
+          {
+            "$ref": "#/components/parameters/PartnerChainKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawRequest"
+              },
+              "example": {
+                "requestId": "bfa60617-5a13-46cb-9ae8-619df8abc102",
+                "user": "0x1111111111111111111111111111111111111111",
+                "amount": "10000000",
+                "isMax": false,
+                "timestamp": 1800000000000,
+                "signature": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The request was accepted. It isn't a completed payout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawResponse"
+                },
+                "example": {
+                  "withdrawalId": "EXAMPLE_WITHDRAWAL_ID",
+                  "user": "0x1111111111111111111111111111111111111111",
+                  "amount": "10000000",
+                  "timestamp": 1800000000000,
+                  "status": "PENDING"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid. Codes: `INVALID_REQUEST`, `INVALID_TIMESTAMP`, `TIMESTAMP_EXPIRED`, `INSUFFICIENT_BALANCE`, `INVALID_PARTNER_CHAIN_KEY`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "timestamp is invalid or expired",
+                  "code": "INVALID_TIMESTAMP"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Routing errors carry the same JSON body with this content type."
+                },
+                "example": "{\"error\":\"partnerChainKey does not match partnerId and chainId\",\"code\":\"INVALID_PARTNER_CHAIN_KEY\"}"
+              }
+            }
+          },
+          "401": {
+            "description": "The signature doesn't match the signer, domain, partner hash, fields or scales. It can also be reported as a validation error. Codes: `INVALID_SIGNATURE`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account has an unresolved liquidation. Refresh the account before another attempt. Codes: `LIQUIDATION_PENDING`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/BodyTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "PartnerId": {
+        "name": "X-Partner-ID",
+        "in": "header",
+        "required": true,
+        "description": "Routing ID: `global` for new integrations, or the confirmed ID of an existing one.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "global"
+      },
+      "ChainId": {
+        "name": "X-Chain-ID",
+        "in": "header",
+        "required": true,
+        "description": "Chain ID of the lane. `42161` is Arbitrum One.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "example": "42161"
+      },
+      "PartnerChainKey": {
+        "name": "X-Partner-Chain-Key",
+        "in": "header",
+        "required": true,
+        "description": "`PARTNER_ID:CHAIN_ID`, matching the other two headers.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "global:42161"
+      },
+      "Address": {
+        "name": "address",
+        "in": "path",
+        "required": true,
+        "description": "Account wallet address.",
+        "schema": {
+          "$ref": "#/components/schemas/Address"
+        },
+        "example": "0x1111111111111111111111111111111111111111"
+      },
+      "Symbol": {
+        "name": "symbol",
+        "in": "query",
+        "required": true,
+        "description": "Exact market symbol from `GET /api/v1/markets`.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "XRPUSDT"
+      },
+      "CandleSymbol": {
+        "name": "symbol",
+        "in": "query",
+        "required": true,
+        "description": "Uppercase alphanumeric symbol ending in `USDT`.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+USDT$"
+        },
+        "example": "XRPUSDT"
+      },
+      "DexId": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "description": "DEX ID, trimmed and uppercase.",
+        "schema": {
+          "$ref": "#/components/schemas/DexId"
+        },
+        "example": "EXAMPLE_DEX1"
+      },
+      "ReferralPartnerId": {
+        "name": "partnerId",
+        "in": "query",
+        "required": true,
+        "description": "`global` for new integrations. Older integrations use their own routing ID.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "global"
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Page size. A value outside the range falls back to 20.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "description": "Records to skip. Older records past the maximum can't be read.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 0
+        }
+      }
+    },
+    "responses": {
+      "RateLimited": {
+        "description": "Too many requests, or too many orders waiting for one account. Wait for `Retry-After` when it's there. Codes: `RATE_LIMITED`, `USER_ORDER_QUEUE_FULL`.",
+        "headers": {
+          "Retry-After": {
+            "description": "How long to wait. It isn't always sent.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "The service or the lane isn't available right now. Back off on reads. Codes: `PARTNER_CHAIN_NOT_READY`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BodyTooLarge": {
+        "description": "The JSON body is over 64 KiB. It can also be reported as a validation error."
+      },
+      "UnexpectedError": {
+        "description": "Any other response, normally a failure. The body can be something other than JSON."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "Standard error body. Proxies can return a body that isn't JSON.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Readable reason. The wording can change."
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine readable code. The codes in this file are examples, not a fixed list."
+          },
+          "details": {
+            "description": "Optional extra data."
+          }
+        }
+      },
+      "RequestNotFound": {
+        "type": "object",
+        "required": [
+          "error",
+          "requestId"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "Address": {
+        "type": "string",
+        "description": "EVM address.",
+        "pattern": "^0x[0-9a-fA-F]{40}$"
+      },
+      "Bytes32": {
+        "type": "string",
+        "description": "32 bytes of hex data.",
+        "pattern": "^0x[0-9a-fA-F]{64}$"
+      },
+      "Signature": {
+        "type": "string",
+        "description": "EIP-712 signature as a hex string.",
+        "pattern": "^0x[0-9a-fA-F]+$"
+      },
+      "Quantity": {
+        "type": "string",
+        "description": "Integer string at `1e8` per base unit.",
+        "pattern": "^-?[0-9]+$"
+      },
+      "Money": {
+        "type": "string",
+        "description": "Integer string at `1e6`.",
+        "pattern": "^-?[0-9]+$"
+      },
+      "AccountMoney": {
+        "type": "string",
+        "description": "Integer string at `1e6`. It can be empty while a required price is missing.",
+        "pattern": "^(-?[0-9]+)?$"
+      },
+      "Price18": {
+        "type": "string",
+        "description": "Integer string at `1e18` per quote unit.",
+        "pattern": "^[0-9]+$"
+      },
+      "LegacyPrice": {
+        "type": "string",
+        "description": "Integer string at `1e6`. Send it only when the price is exactly representable, otherwise `\"0\"` or nothing.",
+        "pattern": "^[0-9]+$"
+      },
+      "Decimal": {
+        "type": "string",
+        "description": "Exact decimal string.",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+      },
+      "DexId": {
+        "type": "string",
+        "description": "DEX ID, trimmed and uppercase.",
+        "pattern": "^[A-Z0-9_-]{1,30}$"
+      },
+      "Side": {
+        "type": "string",
+        "enum": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      "OrderType": {
+        "type": "string",
+        "enum": [
+          "MARKET",
+          "LIMIT",
+          "STOP_MARKET",
+          "TAKE_PROFIT_MARKET",
+          "STOP",
+          "STOP_LOSS_LIMIT",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_LIMIT"
+        ]
+      },
+      "TimeInForce": {
+        "type": "string",
+        "enum": [
+          "GTC",
+          "IOC",
+          "FOK"
+        ]
+      },
+      "Config": {
+        "type": "object",
+        "required": [
+          "chainId",
+          "contractAddress",
+          "usdcAddress"
+        ],
+        "properties": {
+          "chainId": {
+            "type": "integer"
+          },
+          "contractAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Deposit contract."
+          },
+          "usdcAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Collateral token of the lane, whatever token that is. Read its decimals onchain."
+          }
+        }
+      },
+      "Market": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "baseAsset",
+          "quoteAsset",
+          "displayName",
+          "pricePrecision",
+          "quantityPrecision"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "baseAsset": {
+            "type": "string"
+          },
+          "quoteAsset": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "pricePrecision": {
+            "type": "integer",
+            "description": "For display only. It isn't the tick size."
+          },
+          "quantityPrecision": {
+            "type": "integer",
+            "description": "For display only. It isn't the step size."
+          },
+          "tickSize": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Limit, stop and bracket prices must be exact multiples."
+          },
+          "stepSize": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Quantities of non-market orders must be exact multiples."
+          },
+          "minQty": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Smallest quantity of a non-market order."
+          },
+          "minNotional": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Smallest notional of an order that adds exposure."
+          },
+          "adjustment": {
+            "type": "string",
+            "description": "Set while a contract size adjustment limits the market.",
+            "enum": [
+              "close_only",
+              "in_progress"
+            ]
+          }
+        }
+      },
+      "RiskConfig": {
+        "type": "object",
+        "required": [
+          "symbols"
+        ],
+        "properties": {
+          "symbols": {
+            "type": "object",
+            "description": "Keyed by symbol.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "defaultLeverage",
+                "mmBrackets"
+              ],
+              "properties": {
+                "defaultLeverage": {
+                  "type": "integer"
+                },
+                "maxLeverage": {
+                  "type": "integer"
+                },
+                "mmBrackets": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarginBracket"
+                  }
+                }
+              }
+            }
+          },
+          "feeTiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "tierLevel",
+                "totalFeeRateBps"
+              ],
+              "properties": {
+                "tierLevel": {
+                  "type": "integer"
+                },
+                "totalFeeRateBps": {
+                  "type": "number",
+                  "description": "The trader's total trading fee rate on this tier, in basis points."
+                }
+              }
+            }
+          },
+          "riskCaps": {
+            "type": "object",
+            "properties": {
+              "maxTotalOpenNotional": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "defaultSymbolCaps": {
+                "$ref": "#/components/schemas/SymbolCaps"
+              },
+              "symbols": {
+                "type": "object",
+                "description": "Per symbol caps. An entry replaces the whole default entry.",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/SymbolCaps"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SymbolCaps": {
+        "type": "object",
+        "properties": {
+          "maxOpenNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maxOrderNotional": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "MarginBracket": {
+        "type": "object",
+        "required": [
+          "mmrBps"
+        ],
+        "properties": {
+          "maxNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "mmrBps": {
+            "type": "number",
+            "description": "Maintenance margin rate in basis points."
+          },
+          "cum": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maxLeverage": {
+            "type": "integer"
+          }
+        }
+      },
+      "RiskCapsUsage": {
+        "type": "object",
+        "description": "Remaining values are left out where no cap is set.",
+        "required": [
+          "totalOpenNotional",
+          "symbols"
+        ],
+        "properties": {
+          "totalOpenNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maxTotalOpenNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalRemaining": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "symbols": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "openNotional"
+              ],
+              "properties": {
+                "positionNotional": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "pendingOpenNotional": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "openNotional": {
+                  "$ref": "#/components/schemas/Money",
+                  "description": "Positions plus pending orders that add exposure, at `1e6`."
+                },
+                "maxOpenNotional": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "maxOrderNotional": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "openRemaining": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "bracketMaxNotional": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "bracketHeadroom": {
+                  "$ref": "#/components/schemas/Money"
+                }
+              }
+            }
+          },
+          "priceTimestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "address",
+          "sessionPublicKey",
+          "sessionExpiresAt",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Account wallet, `user` in the typed message."
+          },
+          "sessionPublicKey": {
+            "type": "string",
+            "description": "Full uncompressed 65 byte secp256k1 public key, `0x04` first. Not an address.",
+            "pattern": "^0x04[0-9a-fA-F]{128}$"
+          },
+          "sessionExpiresAt": {
+            "type": "integer",
+            "description": "Unix milliseconds, at most 14 days after `timestamp`.",
+            "format": "int64"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        }
+      },
+      "SignedTimestamp": {
+        "type": "integer",
+        "description": "Unix milliseconds. At most 30 seconds old and 2 seconds ahead of service time.",
+        "format": "int64"
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "sessionExpiresAt"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "partnerChainKey": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "string"
+          },
+          "sessionExpiresAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "DexIdCheck": {
+        "type": "object",
+        "description": "A malformed code returns `valid: false` alone.",
+        "required": [
+          "valid"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "description": "`true` when the code is registered."
+          },
+          "code": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "creatorAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Wallet that owns the code."
+          }
+        }
+      },
+      "DexIdSummary": {
+        "type": "object",
+        "required": [
+          "referredUsers"
+        ],
+        "properties": {
+          "linkedCode": {
+            "type": "object",
+            "description": "Absent for an unlinked wallet.",
+            "required": [
+              "code",
+              "referrerAddress",
+              "linkedAt"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "referrerAddress": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "linkedAt": {
+                "type": "integer",
+                "description": "Unix milliseconds.",
+                "format": "int64"
+              }
+            }
+          },
+          "createdCode": {
+            "type": "object",
+            "description": "Present when the wallet owns a code.",
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer",
+                "description": "Unix milliseconds.",
+                "format": "int64"
+              }
+            }
+          },
+          "referredUsers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "userAddress",
+                "linkedAt"
+              ],
+              "properties": {
+                "userAddress": {
+                  "$ref": "#/components/schemas/Address"
+                },
+                "linkedAt": {
+                  "type": "integer",
+                  "description": "Unix milliseconds.",
+                  "format": "int64"
+                }
+              }
+            },
+            "description": "Wallets linked to the code this wallet owns."
+          }
+        }
+      },
+      "DexIdFees": {
+        "type": "object",
+        "required": [
+          "valid",
+          "partnerId",
+          "chainId",
+          "fromMs",
+          "toMs",
+          "totals",
+          "users"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "creatorAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "fromMs": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "toMs": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "totals": {
+            "type": "object",
+            "required": [
+              "linkedUsers",
+              "tradingUsers",
+              "tradeCount",
+              "fees",
+              "volume"
+            ],
+            "properties": {
+              "linkedUsers": {
+                "type": "integer"
+              },
+              "tradingUsers": {
+                "type": "integer"
+              },
+              "tradeCount": {
+                "type": "integer"
+              },
+              "fees": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "volume": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "feeTenthsBps": {
+                "type": "integer",
+                "description": "Registered rate of the subpartner in tenths of a basis point."
+              },
+              "feeRecipient": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "subpartnerFee": {
+                "$ref": "#/components/schemas/Money",
+                "description": "Accrued share of the fees at `1e6`, for IDs created in the Launch Portal. It isn't proof of a payout."
+              }
+            }
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "userAddress",
+                "tradeCount",
+                "fees",
+                "volume"
+              ],
+              "properties": {
+                "userAddress": {
+                  "$ref": "#/components/schemas/Address"
+                },
+                "linkedAt": {
+                  "type": "integer",
+                  "description": "Unix milliseconds.",
+                  "format": "int64"
+                },
+                "tradeCount": {
+                  "type": "integer"
+                },
+                "fees": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "volume": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "subpartnerFee": {
+                  "$ref": "#/components/schemas/Money"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DexIdLinkRequest": {
+        "type": "object",
+        "required": [
+          "partnerId",
+          "user",
+          "code",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "partnerId": {
+            "type": "string",
+            "description": "The same value as in the signed message, `global` for new integrations."
+          },
+          "user": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Account wallet."
+          },
+          "code": {
+            "$ref": "#/components/schemas/DexId"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds, within five minutes of service time.",
+            "format": "int64"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        }
+      },
+      "DexIdLink": {
+        "type": "object",
+        "required": [
+          "partnerId",
+          "userAddress",
+          "code",
+          "referrerAddress",
+          "linkedAt"
+        ],
+        "properties": {
+          "partnerId": {
+            "type": "string"
+          },
+          "userAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "code": {
+            "type": "string"
+          },
+          "referrerAddress": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Wallet that owns the code."
+          },
+          "linkedAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "MarkPrice": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "priceDecimal",
+          "timestamp"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "Truncated integer string at `1e6`. Use `priceDecimal`.",
+            "pattern": "^[0-9]+$",
+            "deprecated": true
+          },
+          "priceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "MarketData": {
+        "type": "object",
+        "description": "Fields other than `symbol` and `updatedAt` can be absent. Don't read an absent field as zero.",
+        "required": [
+          "symbol",
+          "updatedAt"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "markPrice": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "priceChangePercent": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "`1.25` means 1.25%."
+          },
+          "high24h": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "low24h": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "volume24h": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "fundingRate": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "`0.0001` means 0.01%."
+          },
+          "nextFundingTime": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "Klines": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "interval",
+          "klines"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "klines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "openTime",
+                "open",
+                "high",
+                "low",
+                "close",
+                "volume",
+                "closeTime"
+              ],
+              "properties": {
+                "openTime": {
+                  "type": "integer",
+                  "description": "Unix milliseconds.",
+                  "format": "int64"
+                },
+                "open": {
+                  "$ref": "#/components/schemas/Decimal"
+                },
+                "high": {
+                  "$ref": "#/components/schemas/Decimal"
+                },
+                "low": {
+                  "$ref": "#/components/schemas/Decimal"
+                },
+                "close": {
+                  "$ref": "#/components/schemas/Decimal"
+                },
+                "volume": {
+                  "$ref": "#/components/schemas/Decimal"
+                },
+                "closeTime": {
+                  "type": "integer",
+                  "description": "Unix milliseconds.",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Depth": {
+        "type": "object",
+        "required": [
+          "lastUpdateId",
+          "bids",
+          "asks"
+        ],
+        "properties": {
+          "lastUpdateId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "E": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "T": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "bids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepthLevel"
+            }
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepthLevel"
+            }
+          }
+        }
+      },
+      "DepthLevel": {
+        "type": "array",
+        "description": "Price, then quantity.",
+        "items": {
+          "$ref": "#/components/schemas/Decimal"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "AllowedLeverage": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "allowedLeverage",
+          "symbolMaxLeverage",
+          "tierMaxLeverage",
+          "aggregateNotional",
+          "tierIndex",
+          "tierMaxNotional"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "allowedLeverage": {
+            "type": "integer"
+          },
+          "symbolMaxLeverage": {
+            "type": "integer"
+          },
+          "tierMaxLeverage": {
+            "type": "integer"
+          },
+          "aggregateNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tierIndex": {
+            "type": "integer"
+          },
+          "tierMaxNotional": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "LeverageRequest": {
+        "type": "object",
+        "required": [
+          "user",
+          "symbol",
+          "leverage",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "integer",
+            "description": "Whole number multiplier.",
+            "minimum": 1
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        }
+      },
+      "LeverageResponse": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "leverage"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "leverage": {
+            "type": "integer"
+          },
+          "stateRoot": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer"
+          }
+        }
+      },
+      "OrderRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "order"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Your ID for this order, and its idempotency key. Use a new one for each new intent and keep it for retries."
+          },
+          "order": {
+            "$ref": "#/components/schemas/OrderInput"
+          }
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "description": "Prices are signed at `1e18`, whichever price field you send.",
+        "required": [
+          "user",
+          "symbol",
+          "orderType",
+          "side",
+          "quantity",
+          "reduceOnly",
+          "closePosition",
+          "timeInForce",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Account wallet."
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "orderType": {
+            "$ref": "#/components/schemas/OrderType"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Positive integer string at `1e8`.",
+            "pattern": "^[0-9]+$"
+          },
+          "price": {
+            "$ref": "#/components/schemas/LegacyPrice"
+          },
+          "priceDecimal": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Exact limit price on the tick grid. It must match a nonzero `price`."
+          },
+          "stopPrice": {
+            "$ref": "#/components/schemas/LegacyPrice"
+          },
+          "stopPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Exact trigger price on the tick grid. It must match a nonzero `stopPrice`."
+          },
+          "reduceOnly": {
+            "type": "boolean",
+            "description": "Only reduce an existing position."
+          },
+          "closePosition": {
+            "type": "boolean",
+            "description": "Close the existing position."
+          },
+          "timeInForce": {
+            "$ref": "#/components/schemas/TimeInForce"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature",
+            "description": "`Order` signature, or `BracketOrder` with `bracket`."
+          },
+          "bracket": {
+            "$ref": "#/components/schemas/Bracket"
+          },
+          "replacement": {
+            "$ref": "#/components/schemas/Replacement"
+          }
+        }
+      },
+      "Bracket": {
+        "type": "object",
+        "description": "Attached exits. Send one leg or both.",
+        "required": [
+          "bracketSignature"
+        ],
+        "properties": {
+          "takeProfit": {
+            "$ref": "#/components/schemas/BracketLeg"
+          },
+          "stopLoss": {
+            "$ref": "#/components/schemas/BracketLeg"
+          },
+          "bracketSignature": {
+            "$ref": "#/components/schemas/Signature",
+            "description": "The same `BracketOrder` signature as `order.signature`."
+          }
+        }
+      },
+      "BracketLeg": {
+        "type": "object",
+        "description": "Give the trigger as `stopPrice` or `stopPriceDecimal`.",
+        "required": [
+          "orderType"
+        ],
+        "properties": {
+          "orderType": {
+            "$ref": "#/components/schemas/OrderType"
+          },
+          "stopPrice": {
+            "$ref": "#/components/schemas/LegacyPrice"
+          },
+          "stopPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "price": {
+            "$ref": "#/components/schemas/LegacyPrice"
+          },
+          "priceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "timeInForce": {
+            "$ref": "#/components/schemas/TimeInForce"
+          }
+        }
+      },
+      "Replacement": {
+        "type": "object",
+        "required": [
+          "orderId",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Order to replace.",
+            "pattern": "^[0-9]+$"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature",
+            "description": "`Cancel` signature for the old order."
+          }
+        }
+      },
+      "CancelRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Your ID for this cancel."
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        }
+      },
+      "OrderResponse": {
+        "type": "object",
+        "description": "`stateRoot`, `sequenceNumber` and `teeSignature` are verification data, not order IDs.",
+        "required": [
+          "orderId",
+          "user",
+          "symbol",
+          "orderType",
+          "side",
+          "quantity",
+          "price",
+          "reduceOnly",
+          "closePosition",
+          "timeInForce",
+          "timestamp",
+          "status"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Decimal order ID. Keep it as a string."
+          },
+          "user": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "orderType": {
+            "$ref": "#/components/schemas/OrderType"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "stopPrice": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "priceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "stopPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "reduceOnly": {
+            "type": "boolean"
+          },
+          "closePosition": {
+            "type": "boolean"
+          },
+          "timeInForce": {
+            "$ref": "#/components/schemas/TimeInForce"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "description": "Don't treat a value you don't know as final: look the request up.",
+            "examples": [
+              "NEW",
+              "PENDING_ACTIVATION",
+              "PARTIALLY_FILLED",
+              "FILLED",
+              "CANCELED",
+              "EXPIRED",
+              "REJECTED"
+            ]
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "`true` when an order with this `requestId` was already accepted."
+          },
+          "entryPrice": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "parentOrderId": {
+            "type": "string"
+          },
+          "bracketGroupId": {
+            "type": "string"
+          },
+          "attachedRole": {
+            "type": "string"
+          },
+          "stateRoot": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer"
+          },
+          "teeSignature": {
+            "type": "string"
+          }
+        }
+      },
+      "PendingOrder": {
+        "description": "An open order. The two extra fields are for display only and never change `status`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OrderResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "executionStatus": {
+                "type": "string",
+                "examples": [
+                  "EXECUTING",
+                  "ATTEMPT_FAILED",
+                  "OUTCOME_UNKNOWN",
+                  "NO_FILL_RETRY_PENDING",
+                  "NO_FILL_ATTEMPTS_EXHAUSTED",
+                  "NO_MORE_ATTEMPTS"
+                ]
+              },
+              "lastRefusal": {
+                "$ref": "#/components/schemas/LastRefusal"
+              }
+            }
+          }
+        ]
+      },
+      "LastRefusal": {
+        "type": "object",
+        "description": "Why the order was last held back.",
+        "required": [
+          "code",
+          "message",
+          "since",
+          "lastAt",
+          "heldSince",
+          "count"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Read a code you don't know as temporarily held back.",
+            "examples": [
+              "WAITING_FOR_BOOK",
+              "PRICE_AGREEMENT",
+              "INSUFFICIENT_MARGIN"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "since": {
+            "type": "integer",
+            "description": "When the current code started, Unix milliseconds.",
+            "format": "int64"
+          },
+          "lastAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "heldSince": {
+            "type": "integer",
+            "description": "When the order was first held back, Unix milliseconds.",
+            "format": "int64"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "nextAttemptAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "maxAttempts": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "type": "string"
+              },
+              "bookPrice": {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              "markPrice": {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              "markAt": {
+                "type": "integer",
+                "description": "Unix milliseconds.",
+                "format": "int64"
+              },
+              "orderPrice": {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              "orderPriceKind": {
+                "type": "string"
+              },
+              "deviationBps": {
+                "type": "string"
+              },
+              "bandBps": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Position": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "quantity",
+          "entryPrice",
+          "accumulatedFunding",
+          "openTimestamp"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity",
+            "description": "Integer string at `1e8`. Positive is long, negative is short."
+          },
+          "entryPrice": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "entryPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "markPrice": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "markPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "liquidationPrice": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "liquidationPriceDecimal": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "initialMargin": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maintenanceMargin": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "allocatedMargin": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lockedMMR": {
+            "type": "number",
+            "description": "Basis points."
+          },
+          "accumulatedFunding": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "openTimestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds. `0` means unknown.",
+            "format": "int64"
+          }
+        }
+      },
+      "PendingWithdrawal": {
+        "type": "object",
+        "required": [
+          "withdrawalId",
+          "recipient",
+          "amount",
+          "requestedAt",
+          "availableAt"
+        ],
+        "properties": {
+          "withdrawalId": {
+            "type": "string"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "availableAt": {
+            "type": "integer",
+            "description": "When the payout can be released, not a promised arrival time.",
+            "format": "int64"
+          }
+        }
+      },
+      "Account": {
+        "type": "object",
+        "required": [
+          "user",
+          "positions",
+          "pendingOrders",
+          "pendingWithdrawals"
+        ],
+        "properties": {
+          "user": {
+            "type": "object",
+            "required": [
+              "address",
+              "balance",
+              "nonce"
+            ],
+            "properties": {
+              "address": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "balance": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "nonce": {
+                "type": "integer",
+                "description": "Account metadata. It isn't a signing nonce."
+              },
+              "feeTier": {
+                "type": "integer"
+              }
+            }
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            }
+          },
+          "pendingOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingOrder"
+            }
+          },
+          "pendingWithdrawals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingWithdrawal"
+            }
+          },
+          "availableBalance": {
+            "$ref": "#/components/schemas/AccountMoney"
+          },
+          "marginUsed": {
+            "$ref": "#/components/schemas/AccountMoney"
+          },
+          "maintenanceMargin": {
+            "$ref": "#/components/schemas/AccountMoney"
+          },
+          "marginBalance": {
+            "$ref": "#/components/schemas/AccountMoney"
+          },
+          "unrealizedPnl": {
+            "$ref": "#/components/schemas/AccountMoney"
+          },
+          "leveragePreferences": {
+            "type": "object",
+            "description": "Symbol to leverage. Left out until the account sets one.",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "priceUnavailable": {
+            "type": "object",
+            "description": "Markets without a usable price.",
+            "required": [
+              "symbols",
+              "message"
+            ],
+            "properties": {
+              "symbols": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "liquidationPending": {
+            "type": "boolean",
+            "description": "`true` while a liquidation is still being resolved."
+          }
+        }
+      },
+      "Portfolio": {
+        "type": "object",
+        "required": [
+          "userAddress",
+          "walletBalance",
+          "totalEquity",
+          "perpsEquity",
+          "totalValue",
+          "availableBalance",
+          "marginUsed",
+          "maintenanceMargin",
+          "unrealizedPnl",
+          "realizedPnl",
+          "totalPnl",
+          "totalPositionUsdValue",
+          "volume24h",
+          "volume14d",
+          "volume30d",
+          "volumeAllTime",
+          "feeTier",
+          "totalFeeRateBps",
+          "timestamp",
+          "source"
+        ],
+        "properties": {
+          "userAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "walletBalance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalEquity": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "perpsEquity": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalValue": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Gross display value at `1e6`. It isn't equity."
+          },
+          "availableBalance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "marginUsed": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maintenanceMargin": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "unrealizedPnl": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "realizedPnl": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalPnl": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalDeposits": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalWithdrawals": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "totalPositionUsdValue": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "volume24h": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "volume14d": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "volume30d": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "volumeAllTime": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "feeTier": {
+            "type": "integer"
+          },
+          "totalFeeRateBps": {
+            "type": "number"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "source": {
+            "type": "string",
+            "description": "Informational label."
+          }
+        }
+      },
+      "RiskPreview": {
+        "type": "object",
+        "required": [
+          "user",
+          "symbol",
+          "walletBalance",
+          "upnlOthers",
+          "maintenanceMarginOthers",
+          "feeTier",
+          "feeRateBps",
+          "aggregateNotional",
+          "timestamp"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "walletBalance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "upnlOthers": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "maintenanceMarginOthers": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "feeTier": {
+            "type": "integer"
+          },
+          "feeRateBps": {
+            "type": "number"
+          },
+          "aggregateNotional": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "mmBrackets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarginBracket"
+            }
+          },
+          "existingPosition": {
+            "type": "object",
+            "required": [
+              "quantity",
+              "entryPrice",
+              "lockedMMR"
+            ],
+            "properties": {
+              "quantity": {
+                "$ref": "#/components/schemas/Quantity"
+              },
+              "entryPrice": {
+                "$ref": "#/components/schemas/Price18"
+              },
+              "lockedMMR": {
+                "type": "number"
+              }
+            }
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "Trade": {
+        "type": "object",
+        "description": "`fee` and `realizedPnl` are left out when they weren't recorded.",
+        "required": [
+          "id",
+          "symbol",
+          "side",
+          "quantity",
+          "price",
+          "isClose",
+          "timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "History record ID, not an order ID."
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "realizedPnl": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "isClose": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          }
+        }
+      },
+      "ActivityRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "operationType",
+          "status",
+          "timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique together with `operationType`."
+          },
+          "operationType": {
+            "type": "string",
+            "examples": [
+              "OPEN_POSITION",
+              "CLOSE_POSITION",
+              "CREATE_LIMIT_ORDER",
+              "FILL_ORDER",
+              "CANCEL_ORDER",
+              "FUNDING",
+              "DEPOSIT",
+              "WITHDRAWAL"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "userAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "description": "`BUY` or `SELL` for orders, `PAY` or `RECEIVE` for funding."
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price18"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "fee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "realizedPnl": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "status": {
+            "type": "string",
+            "description": "Result of the request, not proof of a complete fill or payout.",
+            "examples": [
+              "SUCCESS",
+              "REJECTED"
+            ]
+          },
+          "rejectReason": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "teeSequence": {
+            "type": "integer"
+          },
+          "stateRoot": {
+            "type": "string"
+          },
+          "rollupId": {
+            "type": "integer"
+          },
+          "extraData": {
+            "type": "string",
+            "description": "Activity specific data without a fixed format."
+          },
+          "accountingStatus": {
+            "type": "string",
+            "description": "`UNAVAILABLE` when the amounts can't be established. Don't read them as zero.",
+            "examples": [
+              "UNAVAILABLE"
+            ]
+          },
+          "withdrawal": {
+            "$ref": "#/components/schemas/WithdrawalProgress"
+          }
+        }
+      },
+      "RequestRecord": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActivityRecord"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "orderExecution": {
+                "type": "object",
+                "description": "Execution evidence, when there is any. `TRADE_FILLED` alone doesn't prove a complete fill.",
+                "required": [
+                  "eventOrderId",
+                  "latestEvent",
+                  "teeSequence"
+                ],
+                "properties": {
+                  "eventOrderId": {
+                    "$ref": "#/components/schemas/Bytes32",
+                    "description": "Onchain event ID. It isn't the `orderId` used to cancel."
+                  },
+                  "latestEvent": {
+                    "type": "string",
+                    "examples": [
+                      "ORDER_PLACED",
+                      "TRADE_FILLED",
+                      "ORDER_CANCELLED",
+                      "ORDER_REPLACED"
+                    ]
+                  },
+                  "teeSequence": {
+                    "type": "integer"
+                  },
+                  "rollupId": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WithdrawalProgress": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "examples": [
+              "REQUEST_REJECTED",
+              "REQUEST_ACCEPTED",
+              "RELEASE_FAILED",
+              "RELEASE_ACCEPTED",
+              "ROLLUP_CONFIRMED",
+              "FEE_ONLY",
+              "LINK_UNAVAILABLE"
+            ]
+          },
+          "withdrawalId": {
+            "type": "string"
+          },
+          "eventWithdrawalId": {
+            "$ref": "#/components/schemas/Bytes32"
+          },
+          "availableAt": {
+            "type": "integer",
+            "description": "When the payout can be released.",
+            "format": "int64"
+          },
+          "release": {
+            "type": "object",
+            "required": [
+              "status",
+              "teeSequence"
+            ],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "teeSequence": {
+                "type": "integer"
+              },
+              "operationId": {
+                "type": "integer"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "integer",
+                "description": "Unix milliseconds.",
+                "format": "int64"
+              },
+              "rollupId": {
+                "type": "integer"
+              },
+              "rollupStatus": {
+                "type": "string"
+              },
+              "txHash": {
+                "$ref": "#/components/schemas/Bytes32"
+              },
+              "confirmedAt": {
+                "type": "integer",
+                "description": "Unix milliseconds.",
+                "format": "int64"
+              }
+            }
+          },
+          "payout": {
+            "type": "object",
+            "description": "Onchain payout state.",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "examples": [
+                  "UNAVAILABLE",
+                  "COOLDOWN",
+                  "CLAIMABLE",
+                  "PAUSED",
+                  "PAID"
+                ]
+              },
+              "chainId": {
+                "type": "integer"
+              },
+              "contractAddress": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "sequence": {
+                "type": "string"
+              },
+              "recipient": {
+                "$ref": "#/components/schemas/Address"
+              },
+              "amount": {
+                "type": "string",
+                "description": "Integer string in the token's own decimals, not `1e6`.",
+                "pattern": "^[0-9]+$"
+              },
+              "unlockAt": {
+                "type": "integer",
+                "description": "Unix seconds, unlike the other times.",
+                "format": "int64"
+              }
+            }
+          }
+        }
+      },
+      "TradesPage": {
+        "type": "object",
+        "description": "One page of fills.",
+        "required": [
+          "trades",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "trades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Trade"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Full record count, including records past the last offset you can request."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size that was used. Advance `offset` by this value."
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "FundingPage": {
+        "type": "object",
+        "description": "One page of funding records.",
+        "required": [
+          "funding",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "funding": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityRecord"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Full record count, including records past the last offset you can request."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size that was used. Advance `offset` by this value."
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "OrderHistoryPage": {
+        "type": "object",
+        "description": "One page of order activity.",
+        "required": [
+          "orders",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityRecord"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Full record count, including records past the last offset you can request."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size that was used. Advance `offset` by this value."
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "TransactionsPage": {
+        "type": "object",
+        "description": "One page of deposits and withdrawals.",
+        "required": [
+          "transactions",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityRecord"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Full record count, including records past the last offset you can request."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size that was used. Advance `offset` by this value."
+          },
+          "offset": {
+            "type": "integer"
+          }
+        }
+      },
+      "WithdrawRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "user",
+          "amount",
+          "isMax",
+          "timestamp",
+          "signature"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Your ID for this withdrawal. It doesn't make a retry safe."
+          },
+          "user": {
+            "$ref": "#/components/schemas/Address",
+            "description": "Account wallet, also the recipient."
+          },
+          "amount": {
+            "type": "string",
+            "description": "Payout at `1e6`, without the fee.",
+            "pattern": "^[0-9]+$"
+          },
+          "isMax": {
+            "type": "boolean",
+            "description": "Set it for a maximum withdrawal. It's part of the signature, and `amount` still has to be explicit."
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/SignedTimestamp"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        }
+      },
+      "WithdrawResponse": {
+        "type": "object",
+        "required": [
+          "withdrawalId",
+          "user",
+          "amount",
+          "timestamp",
+          "status"
+        ],
+        "properties": {
+          "withdrawalId": {
+            "type": "string",
+            "description": "Can be empty for a fee only request."
+          },
+          "user": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix milliseconds.",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "description": "`PENDING` means accepted, not paid. A fee only request can return `EXECUTED`.",
+            "examples": [
+              "PENDING",
+              "EXECUTED"
+            ]
+          },
+          "stateRoot": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer"
+          },
+          "teeSignature": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
