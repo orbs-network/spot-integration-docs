@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { loadGuides } from '../lib/guides.ts';
 import { resolveHash, resolveMovedHash } from '../lib/headings.ts';
 import { isIntegrationStart } from '../lib/integrations.ts';
@@ -6,8 +7,9 @@ import { MOVED_PAGES } from '../lib/moved-pages.ts';
 import { REFERENCE_EXAMPLES } from '../lib/reference-examples.ts';
 
 const guides = loadGuides();
-// Generated files that pages can link to.
+// Files that pages can link to: the generated ones and the published OpenAPI files.
 const FILES = new Set(['/llms.txt', '/llms-full.txt', '/AGENTS.md',
+  ...fs.readdirSync(new URL('../public/openapi/', import.meta.url)).map(file => `/openapi/${file}`),
   ...guides.filter(isIntegrationStart).map(guide => `${guide.route}/llms.txt`)]);
 const byRoute = new Map(guides.map(guide => [guide.route, guide]));
 let linkCount = 0;
