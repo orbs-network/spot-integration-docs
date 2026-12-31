@@ -4,7 +4,7 @@ description: "The three requests that configure, create and list dSPOT orders, a
 section: reference
 group: API reference
 order: 32
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Order Sink API
@@ -36,7 +36,7 @@ Returns what the wallet needs to sign an order: the EIP-712 `domain`, `types` an
 | Parameter | Required | Meaning |
 | --- | --- | --- |
 | `partner` | Yes | `external`, `launch` or an older partner ID. |
-| `chain` | Yes | The chain ID of the connected wallet, such as `137`. |
+| `chain` | Yes | The chain ID of the connected wallet, such as `137`. Without it the service returns HTTP 400, and HTTP 404 for a chain with no configuration. |
 
 ```bash title="config-request.sh"
 curl "https://order-sink-v2.orbs.network/config?partner=external&chain=137" \
@@ -80,7 +80,7 @@ The addresses in this example are placeholders, and `types` is shortened.
 - **Fill in:** the fields that are zero. [Strategy recipes](/dspot/integrate/api#strategy-recipes) has the values for each order type.
 
 :::callout{type="warning" title="Check the partner before you sign"}
-`partner` is the display name of the configuration that was used. An unknown partner still returns HTTP 200, with the shared `external` configuration. If you sent an older ID and got `External`, stop. Some display names are longer than the ID: `quick` returns `QuickSwap`.
+`partner` is the display name of the configuration that was used. An unknown partner still returns HTTP 200, with the shared `external` configuration. If you sent an older ID and got `External`, stop. Some display names are longer than the ID: `quick` returns `QuickSwap` and `pancake` returns `PancakeSwap`.
 :::
 
 ## POST /orders/new
@@ -89,7 +89,7 @@ Submits a signed order. With a Launch Portal ID, build the order from the `partn
 
 | Body field | Meaning |
 | --- | --- |
-| `signature` | The complete 65-byte EIP-712 signature, as one hex string. |
+| `signature` | The complete EIP-712 signature, as one hex string. It is 65 bytes for a regular wallet, and can be longer for a [contract wallet](/dspot/guides/sltp-wallet#which-wallets-can-sign). |
 | `order` | The exact `message` that the wallet signed. Don't rebuild or change it. |
 | `status` | Always `"pending"`. |
 
@@ -122,14 +122,15 @@ Lists the orders of one wallet on one chain, newest first.
 
 | Parameter | Required | Meaning |
 | --- | --- | --- |
-| `swapper` | Yes | The wallet that signed the orders. Without it the service returns HTTP 403. |
+| `swapper` | Yes, unless you send `hash` | The wallet that signed the orders. With neither, the service returns HTTP 403. |
+| `hash` | No | The hash of one order. Part of a hash also matches, so check that the `hash` you get back is the one you asked for. |
 | `chainId` | Yes | The chain the orders run on. |
 | `exchange` | Yes | The partner used at submission, not an adapter address. An unknown one returns HTTP 400 `unknown exchange key`. |
 | `platform` | With a Launch Portal ID | The ID sent at submission. |
 | `page` | No | The page number, from 1. |
 | `limit` | No | Orders per page. The default is 50. |
 
-Don't send `partner` here. To read everything, continue until `page` equals `totalPages`.
+Don't send `partner` here. To read everything, continue until `page` equals `totalPages`. `count` is the number of orders on this page, and `total` is the number on all pages.
 
 ```bash title="orders-request.sh"
 curl --get 'https://order-sink-v2.orbs.network/orders' \
@@ -149,7 +150,7 @@ curl --get 'https://order-sink-v2.orbs.network/orders' \
         "lastPriceCheck": "2026-08-23T09:00:00.000Z",
         "nextEligibleTime": "2026-08-23T10:00:00.000Z",
         "status": "pending",
-        "description": "TWAP market order",
+        "orderType": "TWAP (Market)",
         "displayOnlyInputTokenPriceUSD": "2500000000000000000000",
         "repermitDigest": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
       },
@@ -160,12 +161,13 @@ curl --get 'https://order-sink-v2.orbs.network/orders' \
   ],
   "page": 1,
   "limit": 50,
+  "count": 1,
   "total": 1,
   "totalPages": 1
 }
 ```
 
-`metadata.status` starts as `pending`. [Order statuses](/concepts/order-lifecycle#order-statuses) explains each value. `displayOnlyInputTokenPriceUSD` has 18 decimals and is for display only, never for calculations.
+`metadata.status` starts as `pending`. [Order statuses](/concepts/order-lifecycle#order-statuses) explains each value. Treat a status you don't recognize as open. To see which trades filled, read `metadata.chunks`. `displayOnlyInputTokenPriceUSD` has 18 decimals and is for display only, never for calculations.
 
 ## Cancel an order
 

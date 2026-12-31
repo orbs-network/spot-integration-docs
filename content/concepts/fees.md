@@ -4,7 +4,7 @@ description: "The two fees a dSPOT trade can carry, where each one is set, and h
 section: dspot
 group: Concepts
 order: 83
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Fees
@@ -24,7 +24,7 @@ The quote has the exact amounts. `feeAmount` includes `protocolFeeAmount` and `p
 
 ## Advanced orders
 
-Limit, TWAP, stop loss and take profit orders can show an estimate before signing. Pass `displayFeePercent`, and the SDK returns it in `form.fees`.
+Limit, TWAP, stop loss and take profit orders can show an estimate before signing. Pass `client.platformFeePercent + client.protocolFeePercent` as `displayFeePercent`, and the SDK returns the estimate in `form.fees`. Fees come out of every fill, so a TWAP pays them on each trade.
 
 It is only a display value. It doesn't collect a fee, and leaving it out doesn't make the order free. Never change a signed amount to match it.
 

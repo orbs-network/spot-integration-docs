@@ -4,7 +4,7 @@ description: "Set your platform fee in the Orbs Launch Portal, show it to users 
 section: dspot
 group: How-to guides
 order: 75
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Set your fee
@@ -59,7 +59,7 @@ Pass `displayFeePercent` to `AdvancedOrdersProvider` or `calculateOrder()`. The 
 )}
 ```
 
-The client has the two rates behind the estimate: `client.platformFeePercent` is your fee and `client.protocolFeePercent` is the protocol's. `displayFeePercent` changes only what users see. It doesn't collect a fee, and leaving it out doesn't mean the order is free.
+The client has the two rates behind the estimate: `client.platformFeePercent` is your fee and `client.protocolFeePercent` is the protocol's. To show both, pass `client.platformFeePercent + client.protocolFeePercent`. `displayFeePercent` changes only what users see. It doesn't collect a fee, and leaving it out doesn't mean the order is free.
 :::
 ::::
 

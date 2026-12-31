@@ -4,7 +4,7 @@ description: "The fields a user signs, the limits they set on every fill, and wh
 section: dspot
 group: Concepts
 order: 81
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # How orders protect users
@@ -34,7 +34,7 @@ The other fields come from the partner configuration, so pass them to the wallet
 
 ## The lowest price a fill can have
 
-At every fill, the contracts take the current oracle price and subtract the signed slippage. The fill must deliver at least that amount, or `output.limit` if that is higher.
+At every fill, the contracts take a signed oracle price no older than `freshness` and subtract the signed slippage. The user must receive at least that amount, or `output.limit` if that is higher, after fees and the cost of the fill.
 
 A market order signs no limit, so its floor moves with the market. If the price falls before the fill, the floor falls with it.
 

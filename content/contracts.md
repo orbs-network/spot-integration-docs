@@ -4,7 +4,7 @@ description: "The dSPOT and dPERPS contract addresses, what each contract does, 
 section: reference
 group: Resources
 order: 14
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Contracts and addresses
@@ -39,7 +39,9 @@ RePermit is the only contract here that a user approves to spend tokens. The ord
 
 ## Adapters and fee contracts
 
-Each order also names an exchange adapter in `witness.exchange.adapter`. Adapters and fee contracts depend on the partner, and sometimes on the chain, so they are only in the [configuration file](https://github.com/orbs-network/spot/blob/master/config.json). Your partner configuration returns the right ones.
+Each order also names an exchange adapter in `witness.exchange.adapter`. Adapters and fee contracts depend on the partner, and sometimes on the chain, so they are in the [configuration file](https://github.com/orbs-network/spot/blob/master/config.json). Your partner configuration returns the right ones.
+
+The file also lists adapters shared by every chain, under `"*".adapter`: Velora, Ring, LiFi and Magpie.
 
 ## dPERPS contract
 

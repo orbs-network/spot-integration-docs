@@ -4,7 +4,7 @@ description: "Let users split a large trade over time, or buy a fixed amount on 
 section: dspot
 group: How-to guides
 order: 72
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Add TWAP or recurring buys to an app
@@ -94,7 +94,7 @@ const form = calculateOrder({
 :::::step
 ### Offer a price limit
 
-Without a limit, each trade fills at the market price and only the price protection bounds it. With one, a trade also needs the signed minimum output, and is skipped if the price doesn't allow it in its interval. In React, use `useLimitPrice()`. In TypeScript, set `isMarketOrder: false` with `limitPriceUi` or `limitPricePercent`.
+Without a limit, each trade fills at the market price and only the price protection bounds it. With one, a trade also needs the signed minimum output, and is skipped if the price doesn't allow it in its interval. In React, the form starts with a limit at the current market price: change it with `useLimitPrice()`, or pass `overrides={{ state: { isMarketOrder: true } }}` to the provider to start without one. In TypeScript, set `isMarketOrder: false` with `limitPriceUi` or `limitPricePercent`.
 :::::
 
 :::::step

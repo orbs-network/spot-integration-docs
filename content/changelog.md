@@ -4,7 +4,7 @@ description: "Changes to dSPOT, dPERPS, the SDKs and these docs, newest first"
 section: reference
 group: Help
 order: 62
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Changelog
@@ -13,7 +13,19 @@ This page lists the changes that can affect an integration. Release dates come f
 
 ## 29 December 2026: SDK 2.2.28
 
-`spot-ui` 2.2.28 and `spot-react` 2.2.23 are the versions these docs use. The day before, `spot-ui` 2.2.27 and `spot-react` 2.2.22 added `isPlatformActivationPending`, which tells you that a Launch Portal ID isn't registered yet. See [Check that your ID is registered](/partner-id#check-that-your-id-is-registered).
+`spot-ui` 2.2.28 and `spot-react` 2.2.23 are the versions these docs use.
+
+**Check your code if you call `getTokensUsd()`.** It now returns prices keyed by checksummed address. Earlier versions used lowercase keys, so an old lookup returns `undefined`. `getTokenUsd()` is unchanged.
+
+```ts
+import { getTokensUsd } from "@orbs-network/spot-ui";
+import { getAddress } from "viem";
+
+const prices = await getTokensUsd({ tokenAddresses: [tokenAddress], chainId });
+const priceUsd = prices[getAddress(tokenAddress)]; // was prices[tokenAddress.toLowerCase()]
+```
+
+The day before, `spot-ui` 2.2.27 and `spot-react` 2.2.22 added `isPlatformActivationPending`, which tells you that a Launch Portal ID isn't registered yet. See [Check that your ID is registered](/partner-id#check-that-your-id-is-registered).
 
 ## 21 December 2026: Launch Portal IDs in the SDKs, and protocol 2.18.0
 

@@ -4,7 +4,7 @@ description: "One skill prepares dSPOT orders for a user. The others help coding
 section: ai
 group: Build with AI
 order: 20
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Agent skills
@@ -23,6 +23,8 @@ npm install @orbs-network/spot-skill
 :::
 
 :::tab{title="OpenClaw"}
+ClawHub still has the older version 2.5.5, which lists fewer chains. Use npm or the URL for the current one.
+
 ```bash
 openclaw skills install @eranp-orbs/spot-advanced-swap-orders
 ```
@@ -35,7 +37,7 @@ https://orbs-network.github.io/spot/skill/SKILL.md
 :::
 ::::
 
-You can also read it on [GitHub](https://github.com/orbs-network/spot/tree/master/skill), [ClawHub](https://clawhub.ai/eranp-orbs/spot-advanced-swap-orders) or the [hosted page](https://orbs-network.github.io/spot/).
+You can also read it on [GitHub](https://github.com/orbs-network/spot/tree/master/skill) or the [hosted page](https://orbs-network.github.io/spot/).
 
 ## What the order skill does
 
@@ -63,6 +65,7 @@ These skills help an agent add Orbs to your app:
 | [spot-advanced-orders-integration](https://github.com/orbs-network/spot-ui/tree/master/skills/spot-advanced-orders-integration) | Limit, TWAP, stop loss and take profit without React | `@orbs-network/spot-ui` |
 | [spot-advanced-orders-react-integration](https://github.com/orbs-network/spot-ui/tree/master/skills/spot-advanced-orders-react-integration) | The same orders in a React app | `@orbs-network/spot-react` |
 | [liquidity-hub-to-spot-swap-migration](https://github.com/orbs-network/spot-ui/tree/master/skills/liquidity-hub-to-spot-swap-migration) | Replacing `liquidity-hub-sdk` | `@orbs-network/spot-ui` |
+| [spot-api-integration](https://github.com/orbs-network/agent-skills/blob/master/skills/spot-api-integration/SKILL.md) | dSPOT orders over HTTP, without an SDK | GitHub only |
 | [perpetual-hub-api-integration](https://github.com/orbs-network/agent-skills/blob/master/skills/perpetual-hub-api-integration/SKILL.md) | The Perps API | GitHub only |
 
 The SDK packages include their skills, so the copy in `node_modules` matches your installed version. Point the agent at that copy:

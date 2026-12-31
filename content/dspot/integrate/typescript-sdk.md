@@ -4,7 +4,7 @@ description: "Calculate and submit orders without React"
 section: dspot
 group: Integrate orders
 order: 50
-updated: 2026-12-30
+updated: 2026-12-31
 integration: advanced-orders-sdk
 hashAliases:
   quickstart: integration-setup
@@ -84,6 +84,8 @@ Read the installed version-matched `node_modules/@orbs-network/spot-ui/dist/inte
 Import `createClient` from `@orbs-network/spot-ui`, then call `const client = await createClient("external", chain.id)` inside your async operation. Use the connected wallet's chain and use `"external"` or the partner provided by the Orbs team. The submission, history, and cancellation examples below include this call directly.
 
 `createClient()` returns a new client while sharing validated configuration and in-flight requests through a bounded 60-second cache. Reuse clients or initialization promises in your host data layer by partner and chain; allow failed initialization to be retried.
+
+If your app has a content security policy, allow the hosts that `createClient()` reads, because a blocked request makes it fail: `order-sink-v2.orbs.network`, `raw.githubusercontent.com`, and `agents-sink.orbs.network` when you pass a `platform`.
 
 The arguments depend on the partner ID you have:
 
